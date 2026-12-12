@@ -9,7 +9,7 @@ const start=source.indexOf('      // User-selected manifest only.');
 const end=source.indexOf('      function openRouteModal(){',start);
 assert(start>=0&&end>start);
 function setup(){
-  const ids=Object.fromEntries(['routeProjectProposal','routeProjectApply','routeProjectName','routeProjectPath','routeProjectFramework','routeProjectStatus','routeProjectFile','routeProjectAddressAssist','routeProjectPort','routeProjectHost','routeProjectAddressApply','routeProjectAddressStatus','routeName','routeBase','routeUpstream'].map(id=>[id,{value:'',textContent:'',hidden:false,disabled:false,addEventListener(){}}]));
+  const ids=Object.fromEntries(['routeProjectProposal','routeProjectApply','routeProjectName','routeProjectPath','routeProjectFramework','routeProjectStatus','routeProjectFile','routeManualEntry','routeProjectAddressAssist','routeProjectPort','routeProjectHost','routeProjectAddressApply','routeProjectAddressStatus','routeName','routeBase','routeUpstream'].map(id=>[id,{value:'',textContent:'',hidden:false,disabled:false,addEventListener(){}}]));
   let invalidated=0,message='';
   const api=new Function('routeField','invalidateRouteReview','uncertainRouteMessage','let routeModalOpen=true, routeInstalling=false, routeInstallUncertain=false;\n'+source.slice(start,end)+'return {parseProjectManifest,readProjectManifest,applyProjectProposal,applyProjectAddress,resetProjectIntake,lockProjectIntake,close(){routeModalOpen=false;resetProjectIntake()},install(){routeInstalling=true;clearProjectProposal("Installation in progress.");lockProjectIntake(true)},uncertain(){routeInstallUncertain=true}}')(id=>ids[id],m=>{invalidated++;message=m},()=> 'Outcome uncertain; no automatic retry.');
   return {...api,ids,invalidated:()=>invalidated,message:()=>message};
