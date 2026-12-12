@@ -773,6 +773,13 @@
 #routeModal .route-authorization label.checkbox-row{margin:0}
 @media(max-width:600px){#routeModal .route-required-grid,#routeModal .route-advanced-body{grid-template-columns:minmax(0,1fr)}}
 @media(forced-colors:active){#routeModal .route-advanced,#routeModal .route-authorization{border-color:CanvasText}}
+/* Project-first entry and explicit manual alternative. */
+#routeModal .project-entry-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+#routeModal .project-entry-actions button{min-height:44px}
+#routeModal .project-entry-actions span{font-size:12px;color:var(--muted)}
+#routeModal #routeProjectTitle:focus-visible{outline:2px solid var(--route-focus);outline-offset:4px;border-radius:3px}
+@media(max-width:480px){#routeModal .project-entry-actions button{width:100%}}
+@media(forced-colors:active){#routeModal #routeProjectTitle:focus-visible{outline-color:Highlight}}
     </style>
     <script>
       // Inline config and theme management
@@ -978,8 +985,9 @@
         </div>
         <div class="modal-body">
           <section class="project-intake" aria-labelledby="routeProjectTitle">
-            <div class="project-intake-header"><span class="project-intake-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M4 8h9l3 4h12v14H4zM11 18l-3 3 3 3m10-6 3 3-3 3m-5-6-2 6"/></svg></span><div><h3 id="routeProjectTitle">Start with your project</h3><p>Choose a package.json to suggest a name and application path. The file is read locally in this browser, not uploaded. Or enter the connection manually below.</p></div></div>
+            <div class="project-intake-header"><span class="project-intake-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M4 8h9l3 4h12v14H4zM11 18l-3 3 3 3m10-6 3 3-3 3m-5-6-2 6"/></svg></span><div><h3 id="routeProjectTitle" tabindex="-1">Start with your project</h3><p>Choose a package.json to suggest a name and application path. The file is read locally in this browser, not uploaded. Or enter the connection manually below.</p></div></div>
             <div class="project-file-row"><label for="routeProjectFile">Project manifest (optional)</label><input type="file" id="routeProjectFile" accept=".json,application/json" aria-describedby="routeProjectStatus"></div>
+            <div class="project-entry-actions"><button type="button" id="routeManualEntry">Enter details manually</button><span>Skip the optional manifest.</span></div>
             <p id="routeProjectStatus" role="status" aria-live="polite">No manifest selected. Choose a manifest or enter the connection manually.</p>
             <div class="project-proposal" id="routeProjectProposal" hidden>
               <dl class="project-facts">
@@ -1614,6 +1622,7 @@
       }
       function lockProjectIntake(locked) {
         routeField('routeProjectFile').disabled = locked;
+        routeField('routeManualEntry').disabled = locked;
         routeField('routeProjectApply').disabled = locked || !projectProposal || !projectProposal.name;
         syncProjectAddressAssist();
       }
@@ -1655,6 +1664,11 @@
       });
       routeField('routeProjectApply').addEventListener('click', applyProjectProposal);
       routeField('routeProjectAddressApply').addEventListener('click', applyProjectAddress);
+      function focusManualRouteEntry() {
+        if (!routeModalOpen || routeInstalling) return;
+        const missing = routeChecklistFields().find(field => !field.entered);
+        routeField(missing ? missing.id : 'routeName').focus();
+      }
       function openRouteModal(){
         if (routeInstalling || routeModalOpen || !routeModal) return;
         invalidateRouteReview(routeInstallUncertain ? uncertainRouteMessage() : 'Review the connection before installation is available.');
@@ -1666,7 +1680,8 @@
         routeModalBackground.forEach(([el]) => { el.inert = true; });
         routeModal.classList.add('open');
         routeModalOpen = true;
-        routeField('routeName').focus();
+        routeModal.querySelector('.modal-body').scrollTop = 0;
+        routeField('routeProjectTitle').focus({preventScroll:true});
       }
       function closeRouteModal(){
         if (routeInstalling) return;
@@ -1695,6 +1710,9 @@
         if (!first) {
           e.preventDefault();
           routeModal.querySelector('[role="dialog"]').focus();
+        } else if (document.activeElement === routeField('routeProjectTitle')) {
+          e.preventDefault();
+          (e.shiftKey ? first : routeField('routeProjectFile')).focus();
         } else if (!controls.includes(document.activeElement)) {
           e.preventDefault();
           (e.shiftKey ? last : first).focus();
@@ -1715,6 +1733,7 @@
         });
       }
       routeField('routeChecklistNext').addEventListener('click', focusMissingRouteField);
+      routeField('routeManualEntry').addEventListener('click', focusManualRouteEntry);
       syncRouteReview();
       
       // Check Route — bounded authenticated ai/audit only; never claim repair.
