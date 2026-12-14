@@ -9,9 +9,9 @@ const start=source.indexOf('      // User-selected manifest only.');
 const end=source.indexOf('      function openRouteModal(){',start);
 assert(start>=0&&end>start);
 function setup(){
-  const ids=Object.fromEntries(['routeProjectProposal','routeProjectApply','routeProjectName','routeProjectPath','routeProjectFramework','routeProjectStatus','routeProjectFile','routeManualEntry','routeProjectAddressAssist','routeProjectPort','routeProjectHost','routeProjectAddressApply','routeProjectAddressStatus','routeName','routeBase','routeUpstream'].map(id=>[id,{value:'',textContent:'',hidden:false,disabled:false,addEventListener(){}}]));
+  const ids=Object.fromEntries(['routeProjectProposal','routeProjectApply','routeProjectName','routeProjectPath','routeProjectFramework','routeProjectStatus','routeProjectFile','routeManualEntry','routeProjectAddressAssist','routeProjectPort','routeProjectHost','routeProjectAddressApply','routeProjectAddressStatus','routeProjectAddressPreview','routeProjectAddressPreviewLabel','routeProjectAddressPreviewValue','routeName','routeBase','routeUpstream'].map(id=>[id,{value:'',textContent:'',dataset:{},hidden:false,disabled:false,addEventListener(){}}]));
   let invalidated=0,message='';
-  const api=new Function('routeField','invalidateRouteReview','uncertainRouteMessage','let routeModalOpen=true, routeInstalling=false, routeInstallUncertain=false;\n'+source.slice(start,end)+'return {parseProjectManifest,readProjectManifest,applyProjectProposal,applyProjectAddress,resetProjectIntake,lockProjectIntake,close(){routeModalOpen=false;resetProjectIntake()},install(){routeInstalling=true;clearProjectProposal("Installation in progress.");lockProjectIntake(true)},uncertain(){routeInstallUncertain=true}}')(id=>ids[id],m=>{invalidated++;message=m},()=> 'Outcome uncertain; no automatic retry.');
+  const api=new Function('routeField','invalidateRouteReview','uncertainRouteMessage','let routeModalOpen=true, routeInstalling=false, routeInstallUncertain=false;\n'+source.slice(start,end)+'return {syncProjectAddressPreview,parseProjectManifest,readProjectManifest,applyProjectProposal,applyProjectAddress,resetProjectIntake,lockProjectIntake,close(){routeModalOpen=false;resetProjectIntake()},install(){routeInstalling=true;clearProjectProposal("Installation in progress.");lockProjectIntake(true)},uncertain(){routeInstallUncertain=true}}')(id=>ids[id],m=>{invalidated++;message=m},()=> 'Outcome uncertain; no automatic retry.');
   return {...api,ids,invalidated:()=>invalidated,message:()=>message};
 }
 const file=(data,name='package.json',size=100)=>({name,size,text:async()=>JSON.stringify(data)});
@@ -52,4 +52,18 @@ test('reselection clears port/host clues; lock and uncertain review remain prote
  await h.readProjectManifest(file({name:'other'}));assert(h.ids.routeProjectAddressAssist.hidden);assert.equal(h.ids.routeProjectHost.value,'');assert.equal(h.ids.routeProjectPort.textContent,'');h.applyProjectAddress();assert.equal(h.ids.routeUpstream.value,'');
  await h.readProjectManifest(file(sample));h.ids.routeProjectHost.value='studio-web';h.uncertain();h.applyProjectAddress();assert.match(h.message(),/Outcome uncertain/);
  h.ids.routeUpstream.value='';h.install();h.applyProjectAddress();assert(h.ids.routeProjectAddressApply.disabled);assert.equal(h.ids.routeUpstream.value,'');
+});
+
+
+test('address preview uses exact proposed value without editing or authorizing a connection',async()=>{
+ const h=setup();await h.readProjectManifest(file({name:'studio',dependencies:{vite:'6'},scripts:{dev:'vite --port 5173'}}));
+ const state=()=>h.ids.routeProjectAddressPreview.dataset.state,value=()=>h.ids.routeProjectAddressPreviewValue.textContent;
+ assert.equal(state(),'waiting');h.ids.routeProjectHost.value='https://studio';h.syncProjectAddressPreview();assert.equal(state(),'invalid');
+ h.ids.routeProjectHost.value=' studio-web ';h.syncProjectAddressPreview();assert.equal(state(),'ready');assert.equal(value(),'http://studio-web:5173');assert.equal(h.ids.routeUpstream.value,'');assert.equal(h.invalidated(),0);
+ const expected=value();h.applyProjectAddress();assert.equal(h.ids.routeUpstream.value,expected);assert.equal(state(),'preserved');assert.equal(h.invalidated(),1);
+ h.ids.routeUpstream.value='';h.syncProjectAddressPreview();assert.equal(state(),'ready');assert.equal(value(),expected);
+});
+test('existing addresses are preserved, and changing manifest clears previous preview',async()=>{
+ const h=setup();h.ids.routeUpstream.value='http://existing:80';await h.readProjectManifest(file({name:'studio',dependencies:{next:'15'},scripts:{dev:'next dev -p 3000'}}));h.ids.routeProjectHost.value='studio';h.syncProjectAddressPreview();assert.equal(h.ids.routeProjectAddressPreview.dataset.state,'preserved');h.applyProjectAddress();assert.equal(h.invalidated(),0);assert.equal(h.ids.routeUpstream.value,'http://existing:80');
+ await h.readProjectManifest(file({name:'other'}));assert(h.ids.routeProjectAddressAssist.hidden);assert.equal(h.ids.routeProjectAddressPreviewValue.textContent,'');
 });
