@@ -13,7 +13,8 @@ from playwright.sync_api import sync_playwright
 from tests.visuals.status_browser_harness import StatusBrowser, load_fixture
 
 ROOT = Path(__file__).resolve().parents[2]
-PIXELS = Path("/private/tmp/pierloom-rel02-pixels")
+# Worktree-relative so hosted Linux CI can create it. /private/tmp does not exist there.
+PIXELS = ROOT / "docs" / "receipts" / "evidence" / "pierloom-rel02-integrated"
 
 
 def verified_audit(body):
