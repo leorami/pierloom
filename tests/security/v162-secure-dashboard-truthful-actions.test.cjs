@@ -125,7 +125,18 @@ test('route check evidence stays bound to the requested route and prevents dupli
   const els = {
     btnAudit: { disabled: false },
     auditRoute: { value: '/alpha/' },
-    routeCheckEvidence: { hidden: true, textContent: '', dataset: {} }
+    routeCheckEvidence: { hidden: true, textContent: '', dataset: {} },
+    routeConnection: { hidden: true, dataset: {} },
+    routeConnectionState: { textContent: '' },
+    routeConnectionNext: { textContent: '' },
+    'routeConnection-app': { textContent: '' },
+    'routeConnection-app-state': { textContent: '' },
+    'routeConnection-route': { textContent: '' },
+    'routeConnection-route-state': { textContent: '' },
+    'routeConnection-proxy': { textContent: '' },
+    'routeConnection-proxy-state': { textContent: '' },
+    'routeConnection-destination': { textContent: '' },
+    'routeConnection-destination-state': { textContent: '' }
   };
   const pending = [], posts = [], statuses = [];
   const output = { style: {} };
@@ -153,6 +164,9 @@ test('route check evidence stays bound to the requested route and prevents dupli
   assert.equal(els.btnAudit.disabled, false);
   assert.equal(els.routeCheckEvidence.textContent, 'Route /alpha/: Reachable — no repair attempted');
   assert.equal(els.routeCheckEvidence.dataset.observation, 'reachable');
+  assert.equal(els.routeConnection.dataset.connectionState, 'observed');
+  assert.notEqual(els.routeConnection.dataset.connectionState, 'verified');
+  assert.match(els.routeConnectionNext.textContent, /not a verified local HEAD/);
   const second = click();
   pending.shift().resolve({ ok: false, summary: { reachable: true } });
   await second;
@@ -163,12 +177,16 @@ test('route check evidence stays bound to the requested route and prevents dupli
   await third;
   assert.match(els.routeCheckEvidence.textContent, /repair was not authorized/);
   assert.equal(els.routeCheckEvidence.dataset.observation, 'unexpected');
+  assert.equal(els.routeConnection.dataset.connectionState, 'observed');
+  assert.match(els.routeConnectionNext.textContent, /Repair was not authorized/);
   assert.equal(els.btnAudit.disabled, false);
   const fourth = click();
   pending.shift().reject(Error('network unavailable'));
   await fourth;
   assert.match(els.routeCheckEvidence.textContent, /\/beta\/: Check unavailable/);
   assert.equal(els.routeCheckEvidence.dataset.observation, 'unavailable');
+  assert.equal(els.routeConnection.dataset.connectionState, 'unavailable');
+  assert.equal(els['routeConnection-destination-state'].textContent, 'Unknown');
   assert.equal(els.btnAudit.disabled, false);
   assert.ok(posts.every(x => x.path === 'ai/audit' && Object.keys(x.body).sort().join(',') === 'timeout,url,wait'));
 });
