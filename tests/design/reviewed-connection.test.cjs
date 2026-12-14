@@ -24,12 +24,14 @@ test('confirmed preview displays returned and submitted differences without inst
  assert(!h.ids.routeReviewedSummary.hidden);assert.equal(h.ids.routeReviewedPath.textContent,'/studio/');assert.equal(h.ids.routeSubmittedPath.textContent,'/studio');
  assert.equal(h.ids.routeReviewedUpstream.textContent,'http://studio-web:5173');assert.equal(h.ids.routeSubmittedUpstream.textContent,'http://studio-web:5173/');
  assert(!h.ids.routeSubmittedPathRow.hidden);assert(!h.ids.routeSubmittedUpstreamRow.hidden);
+ assert.match(h.ids.routeReviewMessage.textContent,/Both returned values differ/);
  assert(!h.ids.routeInstall.disabled);assert(!h.ids.routeInstall.checked);assert(h.ids.btnCreateRoute.disabled);
  assert.equal(h.ids.routeBase.value,'/studio');assert.equal(h.ids.routeUpstream.value,'http://studio-web:5173/');
 });
 test('equal values omit submitted duplicates; raw configuration evidence remains',async()=>{
  const h=setup(p=>({...receipt,basePath:p.basePath,upstream:p.upstream}));await h.preview();
  assert(h.ids.routeSubmittedPathRow.hidden);assert(h.ids.routeSubmittedUpstreamRow.hidden);assert.equal(h.ids.routeSubmittedPath.textContent,'');
+ assert.match(h.ids.routeReviewMessage.textContent,/Returned path and service address match the submitted values/);
  assert(!h.ids.routePreviewEvidence.hidden);assert.match(h.ids.routePreviewText.textContent,/location \/studio\/ \{\}/);
 });
 test('edit invalidation clears every prior reviewed value and consent',async()=>{
@@ -54,4 +56,18 @@ test('returned and submitted values remain literal, not HTML',async()=>{
  const h=setup(()=>({...receipt,basePath:'<img onerror=alert(1)>'}));await h.preview();assert.equal(h.ids.routeReviewedPath.textContent,'<img onerror=alert(1)>');
  const renderer=block('      function renderReviewedRouteSummary(', '      function clearRoutePreviewEvidence()');
  assert(!/innerHTML|insertAdjacentHTML/.test(renderer));
+});
+
+
+test('a single differing value is named in live review feedback and does not authorize installation',async()=>{
+ for(const [key,phrase] of [['basePath','Returned path differs'],['upstream','Returned service address differs']]){
+  const h=setup(p=>({...receipt,basePath:p.basePath,upstream:p.upstream,[key]:receipt[key]}));await h.preview();
+  assert(h.ids.routeReviewMessage.textContent.includes(phrase));assert.match(h.ids.routeReviewMessage.textContent,/No route installed/);
+  assert.equal(h.ids.routeSubmittedPathRow.hidden,key!=='basePath');assert.equal(h.ids.routeSubmittedUpstreamRow.hidden,key!=='upstream');
+  assert(!h.ids.routeInstall.checked);assert(h.ids.btnCreateRoute.disabled);
+ }
+});
+test('difference labels are textual and use forced-color fallback',()=>{
+ const html=block('<section class="review-receipt"','<details id="routePreviewEvidence"');
+ assert.match(html,/Different from submitted path/);assert.match(html,/Different from submitted address/);assert.match(source,/receipt-submitted strong[^\n]*color:CanvasText/);
 });
