@@ -393,6 +393,8 @@ class ConnectContrastBrowser(unittest.TestCase):
         return shot
 
     def assert_authority_unchanged(self, page, script):
+        self.assertEqual(page.evaluate("() => document.activeElement && document.activeElement.id"), "routeProjectTitle")
+        page.locator("#routeManualEntry").click()
         self.assertEqual(page.evaluate("() => document.activeElement && document.activeElement.id"), "routeName")
         consent = page.locator("#routeInstall")
         self.assertEqual(consent.evaluate("el => el.type"), "checkbox")
