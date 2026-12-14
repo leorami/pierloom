@@ -1052,7 +1052,7 @@
               <section class="project-address-assist" id="routeProjectAddressAssist" aria-labelledby="routeProjectAddressTitle" hidden><div class="project-address-head"><span class="project-address-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h6"/></svg></span><div><h4 id="routeProjectAddressTitle">Build a proposed service address</h4><p><span class="project-port-clue" id="routeProjectPort"></span> · package.json scripts.dev</p></div></div><p>Declared port only. Enter the hostname reachable from Pierloom, not necessarily your browser. No service has been checked.</p><div class="project-address-fields"><div><label for="routeProjectHost">Service hostname</label><input id="routeProjectHost" type="text" maxlength="253" placeholder="studio-web" autocomplete="off" spellcheck="false" aria-describedby="routeProjectAddressPreview routeProjectAddressStatus"></div></div><dl class="project-address-preview" id="routeProjectAddressPreview" data-state="waiting"><dt id="routeProjectAddressPreviewLabel">Proposed HTTP address</dt><dd id="routeProjectAddressPreviewValue">Enter a service hostname.</dd></dl><button type="button" class="project-address-action" id="routeProjectAddressApply" aria-describedby="routeProjectAddressPreview">Fill empty HTTP address</button><p id="routeProjectAddressStatus" role="status" aria-live="polite">Nothing filled yet. The upstream URL remains editable.</p></section>
             </div>
           </section>
-          <section class="connection-checklist" id="routeChecklist" aria-labelledby="routeChecklistTitle"><div class="connection-checklist-head"><span class="connection-checklist-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 11h6M9 15h6M9 18h4"/></svg></span><div><h3 id="routeChecklistTitle">Connection details</h3><p id="routeChecklistStatus" class="connection-checklist-status" role="status" aria-live="polite">0 of 3 entered. Next: application name.</p></div></div><ul class="connection-checklist-items" aria-label="Required connection details"><li id="routeChecklistName" data-entry="needed"><span class="connection-checklist-label">Application name</span><span class="connection-checklist-entry">Needed</span></li><li id="routeChecklistPath" data-entry="needed"><span class="connection-checklist-label">Application path</span><span class="connection-checklist-entry">Needed</span></li><li id="routeChecklistUpstream" data-entry="needed"><span class="connection-checklist-label">Service address</span><span class="connection-checklist-entry">Needed</span></li></ul><div class="connection-checklist-foot"><p>Entered means a value is present, not validated or reviewed.</p><button id="routeChecklistNext" type="button">Go to missing field</button></div></section>
+          <section class="connection-checklist" id="routeChecklist" aria-labelledby="routeChecklistTitle"><div class="connection-checklist-head"><span class="connection-checklist-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 11h6M9 15h6M9 18h4"/></svg></span><div><h3 id="routeChecklistTitle">Connection details</h3><p id="routeChecklistStatus" class="connection-checklist-status" role="status" aria-live="polite">0 of 3 entered. Next: application name.</p></div></div><ul class="connection-checklist-items" aria-label="Required connection details"><li id="routeChecklistName" data-entry="needed"><span class="connection-checklist-label">Application name</span><span class="connection-checklist-entry">Needed</span></li><li id="routeChecklistPath" data-entry="needed"><span class="connection-checklist-label">Application path</span><span class="connection-checklist-entry">Needed</span></li><li id="routeChecklistUpstream" data-entry="needed"><span class="connection-checklist-label">Service address</span><span class="connection-checklist-entry">Needed</span></li></ul><div class="connection-checklist-foot"><p>Entered means a value is present, not validated or reviewed.</p><button id="routeChecklistNext" type="button">Go to application name</button></div></section>
           <div class="modal-grid route-required-grid">
           <div class="input-group">
             <label for="routeName">Application name (config file)</label>
@@ -1491,12 +1491,18 @@
         const message = (fields.filter(field => field.entered).length) + ' of 3 entered. ' + (missing ? 'Next: ' + missing.label + '.' : 'Review the connection before installation.');
         const status = routeField('routeChecklistStatus');
         if (status.textContent !== message) status.textContent = message;
-        routeField('routeChecklistNext').disabled = routeInstalling || !missing;
+        const next = routeField('routeChecklistNext');
+        const label = missing ? 'Go to ' + missing.label : 'Go to connection review';
+        if (next.textContent !== label) next.textContent = label;
+        next.disabled = routeInstalling;
       }
-      function focusMissingRouteField() {
+      function focusNextRouteStep() {
         if (!routeModalOpen || routeInstalling) return;
         const missing = routeChecklistFields().find(field => !field.entered);
-        if (missing) routeField(missing.id).focus();
+        if (missing) { routeField(missing.id).focus(); return; }
+        // Navigate only: reviewing remains a separate explicit action.
+        const review = routeField('btnPreviewRoute');
+        (review.disabled ? routeField('routeReviewMessage') : review).focus();
       }
       // Compare the exact values used by applyPreset; do not change the draft.
       function syncPresetImpact() {
@@ -1602,6 +1608,7 @@
         const payload = collectRoutePayload(false);
         if (!payload.name || !payload.basePath || !payload.upstream) {
           routeMessage('Enter an application name, path and running address first.');
+          if (routeModalOpen) focusNextRouteStep();
           return;
         }
         const draft = JSON.stringify(payload);
@@ -1891,7 +1898,7 @@
           if (e.target === routeModal){ closeRouteModal(); }
         });
       }
-      routeField('routeChecklistNext').addEventListener('click', focusMissingRouteField);
+      routeField('routeChecklistNext').addEventListener('click', focusNextRouteStep);
       routeField('routeManualEntry').addEventListener('click', focusManualRouteEntry);
       syncRouteReview();
       
