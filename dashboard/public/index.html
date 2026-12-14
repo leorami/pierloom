@@ -780,6 +780,23 @@
 #routeModal #routeProjectTitle:focus-visible{outline:2px solid var(--route-focus);outline-offset:4px;border-radius:3px}
 @media(max-width:480px){#routeModal .project-entry-actions button{width:100%}}
 @media(forced-colors:active){#routeModal #routeProjectTitle:focus-visible{outline-color:Highlight}}
+/* Show returned preview values separately from the editable draft. */
+#routeModal .review-receipt{margin:14px 0;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--panel);min-width:0;overflow-wrap:anywhere;--receipt-accent:#a3c8ff;--receipt-note:#b7c5db}
+:root[data-theme="light"] #routeModal .review-receipt{--receipt-accent:#245bb8;--receipt-note:#465875}
+#routeModal .review-receipt[hidden],#routeModal .review-receipt [hidden]{display:none}
+#routeModal .review-receipt-head{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
+#routeModal .review-receipt-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid currentColor;border-radius:10px;color:var(--receipt-accent);background:var(--chip)}
+#routeModal .review-receipt-icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#routeModal .review-receipt h3{margin:0 0 3px;font-size:15px;color:var(--heading)}
+#routeModal .review-receipt p{margin:0;font-size:12px;line-height:1.5;color:var(--receipt-note)}
+#routeModal .review-receipt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+#routeModal .review-receipt-grid>div{padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--bg);min-width:0}
+#routeModal .review-receipt-grid dt{font-size:12px;font-weight:650;color:var(--receipt-note);margin:0 0 5px}
+#routeModal .review-receipt-grid dd{margin:0;color:var(--text);font-size:14px;font-weight:650;overflow-wrap:anywhere}
+#routeModal .review-receipt-grid .receipt-submitted{margin:7px 0 0;padding-top:7px;border-top:1px dashed var(--receipt-note);font-size:12px;font-weight:400;color:var(--receipt-note)}
+#routeModal .review-receipt-grid .receipt-submitted span{display:block;overflow-wrap:anywhere}
+@media(max-width:540px){#routeModal .review-receipt-grid{grid-template-columns:minmax(0,1fr)}#routeModal .review-receipt{padding:10px}}
+@media(forced-colors:active){#routeModal .review-receipt-icon{display:none}#routeModal .review-receipt,#routeModal .review-receipt-grid>div{border-color:CanvasText}#routeModal .review-receipt p,#routeModal .review-receipt-grid dt,#routeModal .review-receipt-grid .receipt-submitted{color:CanvasText}}
     </style>
     <script>
       // Inline config and theme management
@@ -1045,6 +1062,7 @@
           <section class="draft-path-evidence" id="routeDraftPathEvidence" data-path-state="empty" aria-labelledby="routeDraftPathEvidenceTitle"><span class="draft-path-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 4h9l4 4v4M14 4v5h4M5 4v16h7M8 9h3m-3 4h3"/><circle cx="16" cy="16" r="4"/><path d="m19 19 3 3"/></svg></span><div class="draft-path-copy"><h3 id="routeDraftPathEvidenceTitle">Saved route inventory</h3><p id="routeDraftPathStatus" class="draft-path-status" role="status" aria-live="polite">Enter an application path to compare.</p><p id="routeDraftPathTime" class="draft-path-time" hidden></p><p class="draft-path-note">Checks exact paths and trailing-slash variants only. Verify current configuration before installing; other conflicts may exist.</p></div></section>
           <section class="pri-view" aria-labelledby="routeDraftTitle"><div class="pri-heading"><h3 class="pri-title" id="routeDraftTitle">Proposed route</h3><span class="pri-draft">Draft only</span></div><div class="pri-grid"><div class="pri-node pri-path"><span class="pri-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><circle cx="16" cy="16" r="11"/><path d="M5 16h22M16 5c6 6 6 16 0 22M16 5c-6 6-6 16 0 22"/></svg></span><div class="pri-content"><span class="pri-label">Application path</span><span class="pri-value" id="routeDraft-path">Not entered</span></div></div><span class="pri-connector" aria-hidden="true"></span><div class="pri-node pri-proxy"><span class="pri-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><rect x="4" y="4" width="9" height="9" rx="2"/><rect x="19" y="19" width="9" height="9" rx="2"/><path d="M13 8.5h7a4 4 0 0 1 4 4V19M8.5 13v7a4 4 0 0 0 4 4H19"/></svg></span><div class="pri-content"><span class="pri-label">Pierloom proxy</span><span class="pri-value" id="routeDraft-proxy">Route mapping</span></div></div><span class="pri-connector" aria-hidden="true"></span><div class="pri-node pri-upstream"><span class="pri-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><rect x="3" y="5" width="26" height="20" rx="3"/><path d="m9 11 5 4-5 4m9 0h5M12 29h8"/></svg></span><div class="pri-content"><span class="pri-label">Upstream service</span><span class="pri-value" id="routeDraft-upstream">Not entered</span></div></div></div><p class="pri-note">Illustration of the draft, not a reachability check. An installed route may be exposed through the existing tunnel.</p></section>
           <p id="routeReviewMessage" tabindex="-1" role="status" aria-live="polite" style="margin:12px 0;color:var(--muted)">Review the connection before installation is available.</p>
+          <section class="review-receipt" id="routeReviewedSummary" aria-labelledby="routeReviewedTitle" hidden><div class="review-receipt-head"><span class="review-receipt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg></span><div><h3 id="routeReviewedTitle">Server preview</h3><p>Returned configuration values. Nothing installed; reachability not checked.</p></div></div><dl class="review-receipt-grid"><div><dt>Returned application path</dt><dd id="routeReviewedPath"></dd><dd class="receipt-submitted" id="routeSubmittedPathRow" hidden>Submitted path<span id="routeSubmittedPath"></span></dd></div><div><dt>Returned service address</dt><dd id="routeReviewedUpstream"></dd><dd class="receipt-submitted" id="routeSubmittedUpstreamRow" hidden>Submitted address<span id="routeSubmittedUpstream"></span></dd></div></dl></section>
           <details id="routePreviewEvidence" hidden style="margin:12px 0;min-width:0">
             <summary>Review generated configuration</summary>
             <pre id="routePreviewText" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;margin:8px 0;font-size:12px"></pre>
@@ -1429,7 +1447,23 @@
         routeField('btnCreateRoute').disabled = !available || !consent.checked;
         syncRouteIllustration();
       }
+      // Presentation of the existing confirmed preview; never an additional approval gate.
+      function clearReviewedRouteSummary() {
+        routeField('routeReviewedSummary').hidden = true;
+        for (const id of ['routeReviewedPath','routeReviewedUpstream','routeSubmittedPath','routeSubmittedUpstream']) routeField(id).textContent = '';
+        for (const id of ['routeSubmittedPathRow','routeSubmittedUpstreamRow']) routeField(id).hidden = true;
+      }
+      function renderReviewedRouteSummary(data, submitted) {
+        for (const [key, suffix] of [['basePath','Path'],['upstream','Upstream']]) {
+          routeField('routeReviewed' + suffix).textContent = data[key];
+          const changed = data[key] !== submitted[key];
+          routeField('routeSubmitted' + suffix).textContent = changed ? submitted[key] : '';
+          routeField('routeSubmitted' + suffix + 'Row').hidden = !changed;
+        }
+        routeField('routeReviewedSummary').hidden = false;
+      }
       function clearRoutePreviewEvidence() {
+        clearReviewedRouteSummary();
         routeField('routePreviewText').textContent = '';
         routeField('routePreviewEvidence').hidden = true;
         routeField('routePreviewEvidence').open = false;
@@ -1487,6 +1521,7 @@
           }
           reviewedRouteDraft = draft;
           renderRoutePreviewEvidence(res);
+          renderReviewedRouteSummary(res, payload);
           setRouteDownload(res.config, payload.name + '.conf');
           routeMessage(routeInstallUncertain ? uncertainRouteMessage() :
             'Review ready: ' + res.basePath + ' → ' + res.upstream + '. No route installed. Check the installation option only if this connection and its possible exposure are intended.');
