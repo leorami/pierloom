@@ -10,11 +10,11 @@ const collect=block('      function collectRoutePayload(','      function showRo
 const review=block('      // Route creator — review is a UI intent boundary','      function uncertainRouteMessage()');
 const handler=block("      document.getElementById('btnPreviewRoute').onclick", "      document.getElementById('btnCreateRoute').onclick");
 function setup(respond){
- const ids=Object.fromEntries(['routeName','routeBase','routeUpstream','routeRedirect','routeWebsockets','routePrefixHeader','routeDraft-path','routeDraft-upstream','routeInstall','btnCreateRoute','btnPreviewRoute','routeReviewMessage','routePreviewText','routePreviewEvidence','routeReviewedSummary','routeReviewedPath','routeReviewedUpstream','routeSubmittedPathRow','routeSubmittedPath','routeSubmittedUpstreamRow','routeSubmittedUpstream'].map(id=>[id,{value:'',textContent:'',checked:false,disabled:false,hidden:true,open:false}]));
+ const ids=Object.fromEntries(['routeName','routeBase','routeUpstream','routeRedirect','routeWebsockets','routePrefixHeader','routeDraft-path','routeDraft-upstream','routeInstall','btnCreateRoute','btnPreviewRoute','routeReviewMessage','routePreviewText','routePreviewEvidence','routeReviewedSummary','routeReviewedPath','routeReviewedUpstream','routeSubmittedPathRow','routeSubmittedPath','routeSubmittedUpstreamRow','routeSubmittedUpstream','routeActionState','routeActionStateTitle','routeActionStateDetail'].map(id=>[id,{value:'',textContent:'',dataset:{},checked:false,disabled:false,hidden:true,open:false}]));
  ids.routeName.value='studio';ids.routeBase.value='/studio';ids.routeUpstream.value='http://studio-web:5173/';
  const calls=[];
  const post=async (name,payload)=>{calls.push({name,payload});return respond(payload)};
- const api=new Function('document','setRouteDownload','post','let routeModalOpen=false;\nconst uncertainRouteMessage=()=> "Uncertain";\n'+collect+review+handler+'return {syncRouteReview,invalidateRouteReview,uncertain(){routeInstallUncertain=true}}')({getElementById:id=>ids[id]},()=>{},post);
+ const api=new Function('document','setRouteDownload','post','let routeModalOpen=false;\nconst uncertainRouteMessage=()=> "Uncertain";\n'+collect+review+handler+'return {syncRouteReview,invalidateRouteReview,uncertain(){routeInstallUncertain=true},installing(){routeInstalling=true}}')({getElementById:id=>ids[id]},()=>{},post);
  return {...api,ids,calls,preview:()=>ids.btnPreviewRoute.onclick()};
 }
 const receipt={ok:true,installed:null,config:'location /studio/ {}',basePath:'/studio/',upstream:'http://studio-web:5173'};
@@ -70,4 +70,17 @@ test('a single differing value is named in live review feedback and does not aut
 test('difference labels are textual and use forced-color fallback',()=>{
  const html=block('<section class="review-receipt"','<details id="routePreviewEvidence"');
  assert.match(html,/Different from submitted path/);assert.match(html,/Different from submitted address/);assert.match(source,/receipt-submitted strong[^\n]*color:CanvasText/);
+});
+
+
+test('persistent action state mirrors existing gate without granting consent',async()=>{
+ const h=setup(()=>receipt);const state=()=>h.ids.routeActionState.dataset.state;
+ h.syncRouteReview();assert.equal(state(),'review');assert(h.ids.btnCreateRoute.disabled);
+ await h.preview();assert.equal(state(),'consent');assert(h.ids.btnCreateRoute.disabled);
+ h.ids.routeInstall.checked=true;h.syncRouteReview();assert.equal(state(),'ready');assert(!h.ids.btnCreateRoute.disabled);assert.match(h.ids.routeActionStateDetail.textContent,/Reachability is not verified/);
+ h.ids.routeBase.value='/other';h.invalidateRouteReview('Changed');assert.equal(state(),'review');assert(h.ids.btnCreateRoute.disabled);assert(!h.ids.routeInstall.checked);
+});
+test('uncertain and installing outcomes supersede review and consent guidance',async()=>{
+ const h=setup(()=>receipt);await h.preview();h.ids.routeInstall.checked=true;h.uncertain();h.syncRouteReview();assert.equal(h.ids.routeActionState.dataset.state,'uncertain');assert(h.ids.btnCreateRoute.disabled);assert.match(h.ids.routeActionStateDetail.textContent,/reload before retrying/);
+ h.installing();h.syncRouteReview();assert.equal(h.ids.routeActionState.dataset.state,'installing');assert(h.ids.btnCreateRoute.disabled);assert.match(h.ids.routeActionStateDetail.textContent,/Do not retry/);
 });
