@@ -9,12 +9,14 @@ function block(a,b){const start=source.indexOf(a),end=source.indexOf(b,start);as
 const presets=block('      const PRESETS = {','      function setRouteDownload');
 const comparison=block('      // Compare the exact values used by applyPreset;','      function syncRouteIllustration()');
 const apply=block('      function applyPreset(key)','      async function post');
+const handler=block("      document.getElementById('btnApplyPreset').onclick = () => {",'      const routeModal =');
 const names=['Name','Path','Address','Redirect','Websockets','Prefix'];
 function setup(){
- const ids=Object.fromEntries(['routePreset','routeName','routeBase','routeUpstream','routeRedirect','routeWebsockets','routePrefixHeader','routePresetImpact','routePresetImpactStatus',...names.flatMap(n=>['routePresetCurrent'+n,'routePresetProposed'+n])].map(id=>[id,{value:'',checked:false,hidden:true,textContent:'',dataset:{}}]));
+ const ids=Object.fromEntries(['btnApplyPreset','routePreset','routeName','routeBase','routeUpstream','routeRedirect','routeWebsockets','routePrefixHeader','routePresetImpact','routePresetImpactStatus',...names.flatMap(n=>['routePresetCurrent'+n,'routePresetProposed'+n])].map(id=>[id,{value:'',checked:false,hidden:true,disabled:false,textContent:'',dataset:{}}]));
  const document={getElementById:id=>ids[id]};
- const api=new Function('document','routeField',presets+comparison+apply+'return {syncPresetImpact,applyPreset,PRESETS};')(document,id=>ids[id]);
- return {...api,ids};
+ const invalidations=[];
+ const api=new Function('document','routeField','invalidateRouteReview',presets+comparison+apply+handler+'let routeInstalling=false,routeInstallUncertain=false;function uncertainRouteMessage(){return "Uncertain";}return {syncPresetImpact,applyPreset,PRESETS,setInstalling:value=>{routeInstalling=value},setUncertain:value=>{routeInstallUncertain=value}};')(document,id=>ids[id],message=>invalidations.push(message));
+ return {...api,ids,invalidations};
 }
 test('unselected or non-own preset never displays a comparison',()=>{const h=setup();for(const key of ['','constructor','__proto__','missing']){h.ids.routePreset.value=key;h.syncPresetImpact();assert(h.ids.routePresetImpact.hidden)}});
 test('all presets accurately predict the existing apply implementation without mutation',()=>{
@@ -39,3 +41,19 @@ test('comparison is accessible and separate from installation authority',()=>{
  assert.match(html,/role="status" aria-live="polite"/);assert.match(html,/scope="col"/);assert.equal((html.match(/scope="row"/g)||[]).length,6);
  assert.match(html,/does not install a route/);assert(!/<button\b|<input\b/.test(html));assert.match(source,/syncRouteChecklist\(\);\s+syncPresetImpact\(\);/);
 });
+
+test('an unavailable preset cannot be applied or invalidate an existing review',()=>{
+ const h=setup();h.ids.routeName.value='existing';h.ids.routeBase.value='/existing/';h.ids.routeUpstream.value='http://existing:3000';
+ for(const key of ['','constructor','__proto__','missing']){
+  h.ids.routePreset.value=key;h.syncPresetImpact();assert.equal(h.ids.btnApplyPreset.disabled,true);
+  h.ids.btnApplyPreset.onclick();assert.deepEqual(h.invalidations,[]);assert.equal(h.ids.routeName.value,'existing');assert.equal(h.ids.routeBase.value,'/existing/');assert.equal(h.ids.routeUpstream.value,'http://existing:3000');
+ }
+});
+test('selection enables Apply only outside installation; valid apply preserves review invalidation',()=>{
+ const h=setup();h.ids.routePreset.value='vite';h.ids.routeName.value='existing';h.syncPresetImpact();assert.equal(h.ids.btnApplyPreset.disabled,false);
+ h.setInstalling(true);h.syncPresetImpact();assert.equal(h.ids.btnApplyPreset.disabled,true);h.ids.btnApplyPreset.onclick();assert.deepEqual(h.invalidations,[]);assert.equal(h.ids.routeName.value,'existing');
+ h.setInstalling(false);h.syncPresetImpact();assert.equal(h.ids.btnApplyPreset.disabled,false);h.ids.btnApplyPreset.onclick();assert.equal(h.ids.routeName.value,h.PRESETS.vite.name);assert.deepEqual(h.invalidations,['Preset applied. Review the connection before installing.']);
+ h.setUncertain(true);h.ids.btnApplyPreset.onclick();assert.equal(h.invalidations.at(-1),'Uncertain');
+ h.ids.routePreset.value='';h.syncPresetImpact();assert.equal(h.ids.btnApplyPreset.disabled,true);
+});
+test('Apply is disabled in initial markup until a valid preset is selected',()=>{assert.match(source,/<button id="btnApplyPreset"[^>]*\bdisabled\b/)});
