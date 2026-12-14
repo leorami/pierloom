@@ -1,5 +1,5 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <title>Dev Proxy Reports</title>
@@ -33,6 +33,22 @@
       .pagination-info{color:var(--muted);font-size:13px;margin-bottom:12px}
       .empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
       .empty-state svg{width:64px;height:64px;margin-bottom:16px;opacity:0.5}
+      .reports-scroll-hint{display:none;color:var(--muted);font-size:12px;margin:0 0 8px}
+      @media(max-width:620px){.reports-scroll-hint{display:block}}
+      .reports-scroll{overflow-x:auto;max-width:100%}
+      .reports-scroll table{min-width:560px}
+      .reports-scroll:focus-visible,.retention summary:focus-visible,.retention button:focus-visible{outline:3px solid var(--lnk);outline-offset:3px}
+      .retention{margin-top:24px;border-top:1px solid var(--border);padding-top:16px}
+      .retention summary{cursor:pointer;color:var(--heading);font-weight:700;min-height:44px;padding:10px 0}
+      .retention p{margin:0 0 12px;line-height:1.5;color:var(--text, var(--heading))}
+      .retention-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+      .retention-actions button{min-height:44px;text-align:left;white-space:normal;background:var(--btnBg);color:var(--btnText);border:1px solid var(--btnBorder);transition:background .2s}
+      .retention-actions button:hover{background:var(--btnBgHover);transform:none}
+      .retention-actions button.danger{background:var(--btnBg);color:var(--btnText);border:1px solid #ef4444}
+      .retention-actions button.danger:hover{background:var(--btnBgHover)}
+      .retention-actions button span{display:block;font-weight:400;font-size:12px;margin-top:4px;line-height:1.45}
+      .pagination{flex-wrap:wrap}
+      @media(prefers-reduced-motion:reduce){.retention-actions button{transition:none}}
     </style>
   </head>
   <body data-page="reports">
@@ -44,11 +60,10 @@
         <h2>Reports Management</h2>
         <div class="toolbar">
           <button id="refresh">Refresh</button>
-          <button id="prune7" class="warning">Prune > 7 days</button>
-          <button id="prune30" class="warning">Prune > 30 days</button>
-          <button id="pruneAllButLatest" class="danger">Keep Latest Only</button>
         </div>
         <div id="pagination-info" class="pagination-info"></div>
+        <p class="reports-scroll-hint">Scroll across to see all report details.</p>
+        <div class="reports-scroll" role="region" aria-label="Report list" tabindex="0">
         <table>
           <thead>
             <tr>
@@ -62,7 +77,17 @@
             <tr><td colspan="4" style="text-align:center;padding:40px;color:var(--muted)">Loading reports...</td></tr>
           </tbody>
         </table>
+        </div>
         <div class="pagination" id="pagination-controls"></div>
+        <details class="retention">
+          <summary>Manage report retention</summary>
+          <p>These actions permanently delete stored reports. Review the scope before confirming.</p>
+          <div class="retention-actions">
+            <button id="prune7">Delete reports older than 7 days<span>Keeps reports from the last 7 days.</span></button>
+            <button id="prune30">Delete reports older than 30 days<span>Keeps reports from the last 30 days.</span></button>
+            <button id="pruneAllButLatest" class="danger">Keep latest of each kind<span>Deletes all other reports.</span></button>
+          </div>
+        </details>
       </div>
     </div>
 
@@ -268,8 +293,8 @@
       document.getElementById('prune7').onclick = async () => {
         const confirmed = await window.DTP.showDialog({
           type: 'confirm',
-          title: 'Prune Reports',
-          message: 'Delete all reports older than 7 days?'
+          title: 'Delete older reports?',
+          message: 'Permanently delete all reports older than 7 days? This cannot be undone.'
         });
         if (!confirmed) return;
         try {
@@ -284,8 +309,8 @@
       document.getElementById('prune30').onclick = async () => {
         const confirmed = await window.DTP.showDialog({
           type: 'confirm',
-          title: 'Prune Reports',
-          message: 'Delete all reports older than 30 days?'
+          title: 'Delete older reports?',
+          message: 'Permanently delete all reports older than 30 days? This cannot be undone.'
         });
         if (!confirmed) return;
         try {
@@ -300,8 +325,8 @@
       document.getElementById('pruneAllButLatest').onclick = async () => {
         const confirmed = await window.DTP.showDialog({
           type: 'confirm',
-          title: 'Prune All Except Latest',
-          message: 'Delete all reports except the latest of each kind? This cannot be undone!'
+          title: 'Keep only the latest reports?',
+          message: 'Permanently delete all reports except the latest of each kind? This cannot be undone.'
         });
         if (!confirmed) return;
         try {
