@@ -790,6 +790,7 @@
 #routeModal .route-authorization label.checkbox-row{margin:0}
 #routeModal .route-action-state{flex:1 0 100%;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;min-width:0;margin:0;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--panel);color:var(--text);font-size:12px;line-height:1.45;overflow-wrap:anywhere;box-sizing:border-box}
 #routeModal .route-action-state strong{font-size:13px;color:var(--heading)}
+@media(max-width:480px){#routeModal .modal-footer>button{flex:1 0 100%;min-height:44px}}
 #routeModal .route-action-state[data-state="ready"]{border-inline-start:3px solid #9ce7d5}
 :root[data-theme="light"] #routeModal .route-action-state[data-state="ready"]{border-inline-start-color:#08766d}
 #routeModal .route-action-state[data-state="uncertain"]{border-inline-start:3px solid #f7c36f}
@@ -1121,7 +1122,7 @@
           </section>
         </div>
         <div class="modal-footer">
-          <p class="route-action-state" id="routeActionState" data-state="review" role="status" aria-live="polite"><strong id="routeActionStateTitle">Review required</strong><span id="routeActionStateDetail">A current successful review is required before installation.</span></p>
+          <p class="route-action-state" id="routeActionState" data-state="review" role="status" aria-live="polite" aria-atomic="true"><strong id="routeActionStateTitle">Review required</strong><span id="routeActionStateDetail">A current successful review is required before installation.</span></p>
           <button type="button" id="btnPreviewRoute" class="primary">Review connection</button>
           <button type="button" id="btnCreateRoute" disabled aria-describedby="routeActionState">Install reviewed route</button>
         </div>
