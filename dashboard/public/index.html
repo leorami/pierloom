@@ -1553,7 +1553,7 @@
           routeField('routeSubmitted' + suffix + 'Row').hidden = !changed;
         }
         routeField('routeReviewedSummary').hidden = false;
-        return differences.length === 2 ? 'Both returned values differ from the submitted path and service address. Compare them below.' : differences.length === 1 ? 'Returned ' + differences[0] + ' differs from the submitted value. Compare it below.' : 'Returned path and service address match the submitted values.';
+        return differences.length === 2 ? 'Both returned values differ. Compare the path and address below.' : differences.length === 1 ? 'Returned ' + differences[0] + ' differs from the submitted value. Compare it below.' : 'Returned path and service address match the submitted values.';
       }
       function clearRoutePreviewEvidence() {
         clearReviewedRouteSummary();
