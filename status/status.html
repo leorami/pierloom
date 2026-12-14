@@ -184,10 +184,16 @@
       .settings-row label{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px}
       .settings-actions{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
       /* Custom checkbox */
-      input[type="checkbox"].toggle-checkbox{appearance:none;width:40px;height:22px;background:var(--border);border-radius:11px;position:relative;cursor:pointer;transition:background .2s;border:1px solid var(--border)}
+      input[type="checkbox"].toggle-checkbox{appearance:none;width:40px;height:22px;background:var(--choice-border, var(--border));border-radius:11px;position:relative;cursor:pointer;transition:background .2s;border:1px solid var(--choice-border, var(--border))}
       input[type="checkbox"].toggle-checkbox:checked{background:var(--ok);border-color:var(--ok)}
-      input[type="checkbox"].toggle-checkbox::before{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:white;top:2px;left:2px;transition:transform .2s;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+      input[type="checkbox"].toggle-checkbox::before{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:var(--choice-fill, Canvas);top:2px;left:2px;transition:transform .2s;box-shadow:0 2px 4px rgba(0,0,0,.2)}
       input[type="checkbox"].toggle-checkbox:checked::before{transform:translateX(18px)}
+      input[type="checkbox"].toggle-checkbox:focus-visible{outline:2px solid var(--choice-accent, Highlight);outline-offset:2px}
+      input[type="checkbox"].toggle-checkbox:disabled{opacity:.55;cursor:not-allowed}
+      @media (forced-colors: active){
+        input[type="checkbox"].toggle-checkbox{appearance:auto;background:ButtonFace;border-color:ButtonText;forced-color-adjust:auto}
+        input[type="checkbox"].toggle-checkbox::before{content:none}
+      }
       /* Compact input */
       .compact-input{padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:12px;width:70px;text-align:center}
       .compact-input:focus{outline:none;border-color:var(--lnk);box-shadow:0 0 0 2px rgba(127,176,255,.2)}
@@ -624,7 +630,7 @@
         *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
       }
     </style>
-    <link rel="stylesheet" href="/status/common.v230-e33b10aaa0b4.css" data-dtp-shared-style="v230" />
+    <link rel="stylesheet" href="/status/common.v230-f96f79b66b28.css" data-dtp-shared-style="v230" />
     <style>
       /* Approved Applications experience: evidence-first, stable order, quiet cards. */
       body[data-page="status"] .container{max-width:1380px}
@@ -736,7 +742,7 @@
       }
     </style>
     <script src="/status/config.js"></script>
-    <script src="/status/common.v230-f96fc1830d7e.js"></script>
+    <script src="/status/common.v230-52fe914776d6.js"></script>
   
     <style data-workspace-grammar>
       body > header nav[aria-label="Workspace"] a {

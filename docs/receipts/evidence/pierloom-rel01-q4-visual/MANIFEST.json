@@ -1,0 +1,146 @@
+{
+  "syntheticOnly": true,
+  "ownerData": false,
+  "files": [
+    {
+      "file": "applications-desktop-dark.png",
+      "sha256": "a17a67ebe0a9067e06fdefeafe93c4538871a55320b147234839b4a3e661893f",
+      "bytes": 144366,
+      "overflow": false,
+      "textChunks": []
+    },
+    {
+      "file": "health-desktop-dark.png",
+      "sha256": "e2f34c87b49067ff8c9300b76dd1c922ba77bab6ebf8d2433476b60a433d0c28",
+      "bytes": 146631,
+      "overflow": false,
+      "textChunks": []
+    },
+    {
+      "file": "reports-desktop-dark.png",
+      "sha256": "cde14fe2a0b9093e7075b8fb64669ed020505d6cab385ea950556a342dc498be",
+      "bytes": 112479,
+      "overflow": false,
+      "textChunks": []
+    },
+    {
+      "file": "routes-modal-desktop-dark.png",
+      "sha256": "11bbd72645e834d6533ce6ae21d926f0d033cf1dfa99c78e07eb5a6c20aebf08",
+      "bytes": 169592,
+      "overflow": false,
+      "textChunks": []
+    },
+    {
+      "file": "notifications-desktop-dark.png",
+      "sha256": "eb48d76a9756ed12ef2f585da8f83c60088ed693d0ef3f976d9443018d44b3c2",
+      "bytes": 151896,
+      "overflow": false,
+      "textChunks": []
+    },
+    {
+      "file": "applications-mobile-dark.png",
+      "sha256": "f43794ee1a9a9b8ff118d6563a9105e84b4989ecd396cb18fab470d8c5d0fb18",
+      "bytes": 97869,
+      "overflow": false,
+      "textChunks": []
+    },
+    {
+      "file": "health-mobile-dark.png",
+      "sha256": "fae0ff7558846b777a5f6e73aafc7e3037a1d1bcd1f11d2697adf48151d25c80",
+      "bytes": 83391,
+      "overflow": false,
+      "textChunks": []
+    },
+    {
+      "file": "reports-mobile-dark.png",
+      "sha256": "1cd5d717b5194f422255cd9f7645bd8122424675a868de6cc22f81e6c56b528e",
+      "bytes": 67367,
+      "overflow": false,
+      "textChunks": []
+    },
+    {
+      "file": "routes-modal-mobile-dark.png",
+      "sha256": "d58f180381e79d8b8d89db4873f1aa5d0c6a567db6810e90f8e70eb7a755e55b",
+      "bytes": 66428,
+      "overflow": false,
+      "textChunks": []
+    },
+    {
+      "file": "notifications-mobile-dark.png",
+      "sha256": "c01a3c0dcc373c8c5520374b66cd37d84edb6f8e9473c81674f05a2d9ec8560f",
+      "bytes": 72201,
+      "overflow": false,
+      "textChunks": []
+    },
+    {
+      "file": "applications-desktop-light.png",
+      "sha256": "c947cbc06a6e6746a7b20cf09f2e2a58ca9512635515a55ee936247d55d4264d",
+      "bytes": 137418,
+      "overflow": false,
+      "textChunks": []
+    },
+    {
+      "file": "health-desktop-light.png",
+      "sha256": "126c6a9f228817d1f9c16406748682175d51f7bf3c688bee020bc16c1f18984b",
+      "bytes": 146323,
+      "overflow": false,
+      "textChunks": []
+    },
+    {
+      "file": "reports-desktop-light.png",
+      "sha256": "ccb4de01a9c63e32d233edbc0bb453e7c944becb2e2236b51d2f79ca97fd8094",
+      "bytes": 110055,
+      "overflow": false,
+      "textChunks": []
+    },
+    {
+      "file": "routes-modal-desktop-light.png",
+      "sha256": "3dc6c54ff73935906fd4558742b0ae304cc4113a8a4ba13a2d2491e34e5f602a",
+      "bytes": 188826,
+      "overflow": false,
+      "textChunks": []
+    },
+    {
+      "file": "notifications-desktop-light.png",
+      "sha256": "fc255539a2a60743ca6d727bc5ae67c820487eb5d1717f2b341107e0820e2712",
+      "bytes": 155520,
+      "overflow": false,
+      "textChunks": []
+    },
+    {
+      "file": "applications-mobile-light.png",
+      "sha256": "1eb7ababe26c432ff18ab658bd2fef9b10359efdf7fa0cd440f2074922219572",
+      "bytes": 93482,
+      "overflow": false,
+      "textChunks": []
+    },
+    {
+      "file": "health-mobile-light.png",
+      "sha256": "c8746d4e7a76af86b116fa7850e97b62df07c8665cca0acfa164cabd9ba0200d",
+      "bytes": 82890,
+      "overflow": false,
+      "textChunks": []
+    },
+    {
+      "file": "reports-mobile-light.png",
+      "sha256": "3de8d7bbc03e668c4c097eba3a862b1bced20828e1819b0d9f9958af92887b65",
+      "bytes": 64030,
+      "overflow": false,
+      "textChunks": []
+    },
+    {
+      "file": "routes-modal-mobile-light.png",
+      "sha256": "0414f605723ad897720a19d7863580bb2b5691d099f55f2eff4507edb8e41f60",
+      "bytes": 70861,
+      "overflow": false,
+      "textChunks": []
+    },
+    {
+      "file": "notifications-mobile-light.png",
+      "sha256": "7c68f86e5f3886eedaea45a2bdb93a22b07fed056572dde5ae3335d3c76db0f1",
+      "bytes": 74256,
+      "overflow": false,
+      "textChunks": []
+    }
+  ]
+}
