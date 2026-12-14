@@ -788,6 +788,13 @@
 #routeModal .route-authorization h3{margin:0 0 5px;font-size:14px;color:var(--heading)}
 #routeModal .route-authorization p{margin:0 0 10px;font-size:12px;line-height:1.5;color:var(--muted)}
 #routeModal .route-authorization label.checkbox-row{margin:0}
+#routeModal .route-action-state{flex:1 0 100%;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;min-width:0;margin:0;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--panel);color:var(--text);font-size:12px;line-height:1.45;overflow-wrap:anywhere;box-sizing:border-box}
+#routeModal .route-action-state strong{font-size:13px;color:var(--heading)}
+#routeModal .route-action-state[data-state="ready"]{border-inline-start:3px solid #9ce7d5}
+:root[data-theme="light"] #routeModal .route-action-state[data-state="ready"]{border-inline-start-color:#08766d}
+#routeModal .route-action-state[data-state="uncertain"]{border-inline-start:3px solid #f7c36f}
+:root[data-theme="light"] #routeModal .route-action-state[data-state="uncertain"]{border-inline-start-color:#80500c}
+@media(forced-colors:active){#routeModal .route-action-state{border-color:CanvasText}#routeModal .route-action-state[data-state="ready"],#routeModal .route-action-state[data-state="uncertain"]{border-inline-start-color:CanvasText}}
 @media(max-width:600px){#routeModal .route-required-grid,#routeModal .route-advanced-body{grid-template-columns:minmax(0,1fr)}}
 @media(forced-colors:active){#routeModal .route-advanced,#routeModal .route-authorization{border-color:CanvasText}}
 /* Project-first entry and explicit manual alternative. */
@@ -1114,8 +1121,9 @@
           </section>
         </div>
         <div class="modal-footer">
+          <p class="route-action-state" id="routeActionState" data-state="review" role="status" aria-live="polite"><strong id="routeActionStateTitle">Review required</strong><span id="routeActionStateDetail">A current successful review is required before installation.</span></p>
           <button type="button" id="btnPreviewRoute" class="primary">Review connection</button>
-          <button type="button" id="btnCreateRoute" disabled>Install reviewed route</button>
+          <button type="button" id="btnCreateRoute" disabled aria-describedby="routeActionState">Install reviewed route</button>
         </div>
       </div>
     </div>
@@ -1540,12 +1548,28 @@
         syncRouteChecklist();
         syncPresetImpact();
       }
+      // Explain the existing installation gate at the persistent action footer.
+      function syncRouteActionState(available, chosen) {
+        const panel = routeField('routeActionState');
+        if (!panel) return;
+        let state = 'review', title = 'Review required', detail = 'A current successful review is required before installation.';
+        if (routeInstalling) { state = 'installing'; title = 'Installation in progress'; detail = 'Wait for the server result. Do not retry.'; }
+        else if (routeInstallUncertain) { state = 'uncertain'; title = 'Installation outcome uncertain'; detail = 'Check the current routes and reload before retrying.'; }
+        else if (available && chosen) { state = 'ready'; title = 'Installation selected'; detail = 'Select Install reviewed route to submit. Reachability is not verified.'; }
+        else if (available) { state = 'consent'; title = 'Installation not selected'; detail = 'Choose installation authorization only if the reviewed connection is intended.'; }
+        panel.dataset.state = state;
+        for (const [id, value] of [['routeActionStateTitle', title], ['routeActionStateDetail', detail]]) {
+          const field = routeField(id);
+          if (field.textContent !== value) field.textContent = value;
+        }
+      }
       function syncRouteReview() {
         const available = !routeInstalling && !routeInstallUncertain && exactRouteReview();
         const consent = routeField('routeInstall');
         consent.disabled = !available;
         if (!available) consent.checked = false;
         routeField('btnCreateRoute').disabled = !available || !consent.checked;
+        syncRouteActionState(available, consent.checked);
         syncRouteIllustration();
         if (routeField('routeProjectAddressPreview')) syncProjectAddressPreview();
       }
