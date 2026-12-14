@@ -19,7 +19,7 @@ test('required details remain visible before optional settings',()=>{
  assert(!options.includes('id="routeInstall"'));
 });
 test('preset replacement consequence is explicitly associated with its button',()=>{
- assert.match(options,/<button id="btnApplyPreset" type="button" aria-describedby="routePresetWarning">/);
+ assert.match(options,/<button id="btnApplyPreset" type="button" aria-describedby="routePresetWarning" disabled>/);
  assert.match(options,/id="routePresetWarning">Applying a preset replaces the current draft name, path, service address and routing options/);
 });
 test('installation authorization remains visible and initially disabled after review evidence',()=>{
