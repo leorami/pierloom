@@ -10,12 +10,14 @@ const collect=block('      function collectRoutePayload(','      function showRo
 const review=block('      // Route creator — review is a UI intent boundary','      function uncertainRouteMessage()');
 const handler=block("      document.getElementById('btnPreviewRoute').onclick", "      document.getElementById('btnCreateRoute').onclick");
 function setup(respond){
- const ids=Object.fromEntries(['routeName','routeBase','routeUpstream','routeRedirect','routeWebsockets','routePrefixHeader','routeDraft-path','routeDraft-upstream','routeInstall','btnCreateRoute','btnPreviewRoute','routeReviewMessage','routePreviewText','routePreviewEvidence','routeReviewedSummary','routeReviewedPath','routeReviewedUpstream','routeSubmittedPathRow','routeSubmittedPath','routeSubmittedUpstreamRow','routeSubmittedUpstream','routeActionState','routeActionStateTitle','routeActionStateDetail'].map(id=>[id,{value:'',textContent:'',dataset:{},checked:false,disabled:false,hidden:true,open:false}]));
+ const ids=Object.fromEntries(['routeName','routeBase','routeUpstream','routeRedirect','routeWebsockets','routePrefixHeader','routeDraft-path','routeDraft-upstream','routeInstall','btnCreateRoute','btnPreviewRoute','routeReviewMessage','routePreviewText','routePreviewEvidence','routeReviewedSummary','routeReviewedPath','routeReviewedUpstream','routeSubmittedPathRow','routeSubmittedPath','routeSubmittedUpstreamRow','routeSubmittedUpstream','routeActionState','routeActionStateTitle','routeActionStateDetail','routeAuthorizationJump'].map(id=>[id,{value:'',textContent:'',dataset:{},checked:false,disabled:false,hidden:true,open:false}]));
  ids.routeName.value='studio';ids.routeBase.value='/studio';ids.routeUpstream.value='http://studio-web:5173/';
+ let focused=null;
+ ids.routeInstall.focus=()=>{focused='routeInstall'};
  const calls=[];
  const post=async (name,payload)=>{calls.push({name,payload});return respond(payload)};
- const api=new Function('document','setRouteDownload','post','let routeModalOpen=false;\nconst uncertainRouteMessage=()=> "Uncertain";\n'+collect+review+handler+'return {syncRouteReview,invalidateRouteReview,uncertain(){routeInstallUncertain=true},installing(){routeInstalling=true}}')({getElementById:id=>ids[id]},()=>{},post);
- return {...api,ids,calls,preview:()=>ids.btnPreviewRoute.onclick()};
+ const api=new Function('document','setRouteDownload','post','let routeModalOpen=false;\nconst uncertainRouteMessage=()=> "Uncertain";\n'+collect+review+handler+'return {syncRouteReview,invalidateRouteReview,focusRouteAuthorization,open(){routeModalOpen=true},close(){routeModalOpen=false},uncertain(){routeInstallUncertain=true},installing(){routeInstalling=true}}')({getElementById:id=>ids[id]},()=>{},post);
+ return {...api,ids,calls,focused:()=>focused,preview:()=>ids.btnPreviewRoute.onclick()};
 }
 const receipt={ok:true,installed:null,config:'location /studio/ {}',basePath:'/studio/',upstream:'http://studio-web:5173'};
 test('confirmed preview displays returned and submitted differences without installing',async()=>{
@@ -83,4 +85,21 @@ test('persistent action state mirrors existing gate without granting consent',as
 test('uncertain and installing outcomes supersede review and consent guidance',async()=>{
  const h=setup(()=>receipt);await h.preview();h.ids.routeInstall.checked=true;h.uncertain();h.syncRouteReview();assert.equal(h.ids.routeActionState.dataset.state,'uncertain');assert(h.ids.btnCreateRoute.disabled);assert.match(h.ids.routeActionStateDetail.textContent,/reload before retrying/);
  h.installing();h.syncRouteReview();assert.equal(h.ids.routeActionState.dataset.state,'installing');assert(h.ids.btnCreateRoute.disabled);assert.match(h.ids.routeActionStateDetail.textContent,/Do not retry/);
+});
+
+
+test('authorization shortcut appears only for current reviewed unselected consent and focuses without selecting',async()=>{
+ const h=setup(()=>receipt);h.syncRouteReview();assert(h.ids.routeAuthorizationJump.hidden);
+ await h.preview();assert(!h.ids.routeAuthorizationJump.hidden);h.open();h.focusRouteAuthorization();assert.equal(h.focused(),'routeInstall');
+ assert(!h.ids.routeInstall.checked);assert(h.ids.btnCreateRoute.disabled);assert.equal(h.calls.length,1);
+ h.ids.routeInstall.checked=true;h.syncRouteReview();assert(h.ids.routeAuthorizationJump.hidden);
+ h.ids.routeBase.value='/other';h.invalidateRouteReview('Changed');assert(h.ids.routeAuthorizationJump.hidden);
+});
+test('authorization shortcut cannot focus stale, closed, uncertain or installing consent',async()=>{
+ for(const mode of ['closed','stale','uncertain','installing','disabled','chosen']){
+  const h=setup(()=>receipt);await h.preview();if(mode!=='closed')h.open();
+  if(mode==='stale')h.ids.routeBase.value='/other';if(mode==='uncertain')h.uncertain();if(mode==='installing')h.installing();if(mode==='disabled')h.ids.routeInstall.disabled=true;if(mode==='chosen')h.ids.routeInstall.checked=true;
+  h.focusRouteAuthorization();assert.equal(h.focused(),null);assert.equal(h.calls.length,1);
+ }
+ const helper=block('      function focusRouteAuthorization()', '      function syncRouteReview()');assert(!/\.click\(|post\(|fetch\(|\.checked\s*=(?!=)/.test(helper));
 });
