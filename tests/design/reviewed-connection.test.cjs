@@ -1,0 +1,57 @@
+/* Run: node --test tests/design/reviewed-connection.test.cjs */
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const source=fs.readFileSync(path.join(__dirname,'../../dashboard/public/index.html'),'utf8');
+function block(a,b){const start=source.indexOf(a),end=source.indexOf(b,start);assert(start>=0&&end>start);return source.slice(start,end)}
+const collect=block('      function collectRoutePayload(','      function showRouteResult(');
+const review=block('      // Route creator — review is a UI intent boundary','      function uncertainRouteMessage()');
+const handler=block("      document.getElementById('btnPreviewRoute').onclick", "      document.getElementById('btnCreateRoute').onclick");
+function setup(respond){
+ const ids=Object.fromEntries(['routeName','routeBase','routeUpstream','routeRedirect','routeWebsockets','routePrefixHeader','routeDraft-path','routeDraft-upstream','routeInstall','btnCreateRoute','btnPreviewRoute','routeReviewMessage','routePreviewText','routePreviewEvidence','routeReviewedSummary','routeReviewedPath','routeReviewedUpstream','routeSubmittedPathRow','routeSubmittedPath','routeSubmittedUpstreamRow','routeSubmittedUpstream'].map(id=>[id,{value:'',textContent:'',checked:false,disabled:false,hidden:true,open:false}]));
+ ids.routeName.value='studio';ids.routeBase.value='/studio';ids.routeUpstream.value='http://studio-web:5173/';
+ const calls=[];
+ const post=async (name,payload)=>{calls.push({name,payload});return respond(payload)};
+ const api=new Function('document','setRouteDownload','post','let routeModalOpen=false;\nconst uncertainRouteMessage=()=> "Uncertain";\n'+collect+review+handler+'return {syncRouteReview,invalidateRouteReview,uncertain(){routeInstallUncertain=true}}')({getElementById:id=>ids[id]},()=>{},post);
+ return {...api,ids,calls,preview:()=>ids.btnPreviewRoute.onclick()};
+}
+const receipt={ok:true,installed:null,config:'location /studio/ {}',basePath:'/studio/',upstream:'http://studio-web:5173'};
+test('confirmed preview displays returned and submitted differences without installing',async()=>{
+ const h=setup(()=>receipt);h.syncRouteReview();assert(h.ids.routeReviewedSummary.hidden);await h.preview();
+ assert.equal(h.calls.length,1);assert.equal(h.calls[0].name,'apps/create-route');assert.equal(h.calls[0].payload.options.install,false);
+ assert(!h.ids.routeReviewedSummary.hidden);assert.equal(h.ids.routeReviewedPath.textContent,'/studio/');assert.equal(h.ids.routeSubmittedPath.textContent,'/studio');
+ assert.equal(h.ids.routeReviewedUpstream.textContent,'http://studio-web:5173');assert.equal(h.ids.routeSubmittedUpstream.textContent,'http://studio-web:5173/');
+ assert(!h.ids.routeSubmittedPathRow.hidden);assert(!h.ids.routeSubmittedUpstreamRow.hidden);
+ assert(!h.ids.routeInstall.disabled);assert(!h.ids.routeInstall.checked);assert(h.ids.btnCreateRoute.disabled);
+ assert.equal(h.ids.routeBase.value,'/studio');assert.equal(h.ids.routeUpstream.value,'http://studio-web:5173/');
+});
+test('equal values omit submitted duplicates; raw configuration evidence remains',async()=>{
+ const h=setup(p=>({...receipt,basePath:p.basePath,upstream:p.upstream}));await h.preview();
+ assert(h.ids.routeSubmittedPathRow.hidden);assert(h.ids.routeSubmittedUpstreamRow.hidden);assert.equal(h.ids.routeSubmittedPath.textContent,'');
+ assert(!h.ids.routePreviewEvidence.hidden);assert.match(h.ids.routePreviewText.textContent,/location \/studio\/ \{\}/);
+});
+test('edit invalidation clears every prior reviewed value and consent',async()=>{
+ const h=setup(()=>receipt);await h.preview();h.ids.routeInstall.checked=true;h.syncRouteReview();assert(!h.ids.btnCreateRoute.disabled);
+ h.ids.routeBase.value='/other/';h.invalidateRouteReview('Changed');
+ assert(h.ids.routeReviewedSummary.hidden);assert(h.ids.routeInstall.disabled);assert(!h.ids.routeInstall.checked);assert(h.ids.btnCreateRoute.disabled);
+ for(const id of ['routeReviewedPath','routeReviewedUpstream','routeSubmittedPath','routeSubmittedUpstream'])assert.equal(h.ids[id].textContent,'');
+});
+test('stale asynchronous receipt cannot recreate summary after draft invalidation',async()=>{
+ let resolve;const h=setup(()=>new Promise(r=>{resolve=r}));const pending=h.preview();h.ids.routeBase.value='/other/';h.invalidateRouteReview('Changed');resolve(receipt);await pending;
+ assert(h.ids.routeReviewedSummary.hidden);assert(h.ids.routeInstall.disabled);assert.equal(h.ids.routeReviewedPath.textContent,'');
+});
+test('failed or unconfirmed preview never shows returned summary',async()=>{
+ for(const response of [()=>{throw Error('offline')},()=>({...receipt,installed:'studio.conf'}),()=>({...receipt,config:''}),()=>({...receipt,upstream:null})]){
+  const h=setup(response);await h.preview();assert(h.ids.routeReviewedSummary.hidden);assert(h.ids.routeInstall.disabled);assert(h.ids.btnCreateRoute.disabled);
+ }
+});
+test('uncertain install remains locked even after a non-installing preview',async()=>{
+ const h=setup(()=>receipt);h.uncertain();await h.preview();assert(!h.ids.routeReviewedSummary.hidden);assert(h.ids.routeInstall.disabled);assert(h.ids.btnCreateRoute.disabled);
+});
+test('returned and submitted values remain literal, not HTML',async()=>{
+ const h=setup(()=>({...receipt,basePath:'<img onerror=alert(1)>'}));await h.preview();assert.equal(h.ids.routeReviewedPath.textContent,'<img onerror=alert(1)>');
+ const renderer=block('      function renderReviewedRouteSummary(', '      function clearRoutePreviewEvidence()');
+ assert(!/innerHTML|insertAdjacentHTML/.test(renderer));
+});
