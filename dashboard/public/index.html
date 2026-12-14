@@ -780,6 +780,11 @@
 #routeModal .route-required-grid .input-group:last-child{grid-column:1/-1}
 #routeModal .route-advanced{border:1px solid var(--border);border-radius:12px;background:var(--panel);margin:0 0 14px;padding:0 12px;min-width:0;overflow-wrap:anywhere}
 #routeModal .route-advanced summary{cursor:pointer;min-height:44px;padding:12px 0;color:var(--heading);font-weight:650;font-size:14px;line-height:1.5}
+#routeModal .route-option-summary{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 2px;min-width:0;font-weight:400}
+#routeModal .route-option-summary span{display:inline-flex;align-items:baseline;gap:4px;padding:3px 7px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+#routeModal .route-option-summary strong{font-weight:650;color:var(--heading)}
+#routeModal .route-option-summary span[data-enabled="false"]{border-style:dashed}
+@media(forced-colors:active){#routeModal .route-option-summary span{border-color:CanvasText;color:CanvasText}#routeModal .route-option-summary strong{color:CanvasText}}
 #routeModal .route-advanced-hint{margin:0 0 12px;font-size:12px;color:var(--muted);line-height:1.5}
 #routeModal .route-advanced-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;border-top:1px solid var(--border);padding:14px 0 12px}
 #routeModal .route-advanced-body .input-group{min-width:0}
@@ -1076,7 +1081,7 @@
           </div>
           </div>
           <details class="route-advanced" id="routeAdvanced">
-            <summary>Optional presets and routing settings</summary>
+            <summary>Optional presets and routing settings<span class="route-option-summary" id="routeOptionSummary"><span id="routeOptionRedirect" data-enabled="true">Redirect <strong id="routeOptionRedirectValue">On</strong></span><span id="routeOptionWebsockets" data-enabled="true">WebSockets <strong id="routeOptionWebsocketsValue">On</strong></span><span id="routeOptionPrefix" data-enabled="true">Prefix header <strong id="routeOptionPrefixValue">On</strong></span></span></summary>
             <p class="route-advanced-hint">Adjust redirects, WebSockets and forwarded prefixes if your project needs them.</p>
             <div class="route-advanced-body">
           <div class="input-group">
@@ -1544,12 +1549,24 @@
         const status = routeField('routePresetImpactStatus');
         if (status.textContent !== message) status.textContent = message;
       }
+      // Reflect the options actually submitted by the existing draft, not a selected preset.
+      function syncRouteOptionSummary() {
+        if (!routeField('routeOptionSummary')) return;
+        const options = collectRoutePayload(false).options;
+        for (const [suffix, enabled] of [['Redirect',options.addRedirect],['Websockets',options.websockets],['Prefix',options.includePrefixHeader]]) {
+          routeField('routeOption' + suffix).dataset.enabled = String(enabled);
+          const value = routeField('routeOption' + suffix + 'Value');
+          const label = enabled ? 'On' : 'Off';
+          if (value.textContent !== label) value.textContent = label;
+        }
+      }
       function syncRouteIllustration() {
         routeField('routeDraft-path').textContent = routeField('routeBase').value.trim() || 'Not entered';
         routeField('routeDraft-upstream').textContent = routeField('routeUpstream').value.trim() || 'Not entered';
         syncDraftPathEvidence();
         syncRouteChecklist();
         syncPresetImpact();
+        syncRouteOptionSummary();
       }
       // Explain the existing installation gate at the persistent action footer.
       function syncRouteActionState(available, chosen) {
