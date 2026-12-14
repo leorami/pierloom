@@ -720,7 +720,10 @@
 #routeModal .draft-path-evidence[data-path-state="listed"]{border-inline-start:3px solid var(--path-attention)}
 #routeModal .draft-path-evidence[data-path-state="listed"] .draft-path-status{color:var(--path-attention)}
 #routeModal .draft-path-time,#routeModal .draft-path-note{margin:5px 0 0;font-size:12px;line-height:1.5;color:var(--path-muted)}
-#routeModal .draft-path-time[hidden]{display:none}
+#routeModal .draft-path-time[hidden],#routeModal .draft-path-scope[hidden]{display:none}
+#routeModal .draft-path-scope{margin:5px 0 0;font-size:12px;line-height:1.5;color:var(--path-muted);overflow-wrap:anywhere}
+#routeModal .draft-path-scope strong{color:var(--text);font-weight:650}
+@media(forced-colors:active){#routeModal .draft-path-scope,#routeModal .draft-path-scope strong{color:CanvasText}}
 @media(max-width:480px){#routeModal .draft-path-evidence{gap:9px;padding:10px}#routeModal .draft-path-icon{width:32px;height:32px;flex-basis:32px}#routeModal .draft-path-icon svg{width:21px;height:21px}}
 @media(forced-colors:active){#routeModal .draft-path-icon{display:none}#routeModal .draft-path-evidence{border-color:CanvasText}#routeModal .draft-path-evidence[data-path-state="listed"]{border-inline-start:3px solid CanvasText}#routeModal .draft-path-status,#routeModal .draft-path-time,#routeModal .draft-path-note{color:CanvasText}}
 #routeModal .draft-path-related{margin:10px 0 0;padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--bg);min-width:0}
@@ -1085,7 +1088,7 @@
               <div class="preset-impact-actions"><button id="btnApplyPreset" type="button" aria-describedby="routePresetWarning">Apply preset</button></div>
             </div>
           </details>
-          <section class="draft-path-evidence" id="routeDraftPathEvidence" data-path-state="empty" aria-labelledby="routeDraftPathEvidenceTitle"><span class="draft-path-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 4h9l4 4v4M14 4v5h4M5 4v16h7M8 9h3m-3 4h3"/><circle cx="16" cy="16" r="4"/><path d="m19 19 3 3"/></svg></span><div class="draft-path-copy"><h3 id="routeDraftPathEvidenceTitle">Saved route inventory</h3><p id="routeDraftPathStatus" class="draft-path-status" role="status" aria-live="polite">Enter an application path to compare.</p><p id="routeDraftPathTime" class="draft-path-time" hidden></p><section class="draft-path-related" id="routeDraftPathRelated" aria-labelledby="routeDraftPathRelatedTitle" hidden><h4 id="routeDraftPathRelatedTitle">Related paths in the saved report</h4><dl><div id="routeDraftPathParentGroup" hidden><dt id="routeDraftPathParentLabel">Parent paths</dt><dd id="routeDraftPathParents"></dd></div><div id="routeDraftPathChildGroup" hidden><dt id="routeDraftPathChildLabel">Child paths</dt><dd id="routeDraftPathChildren"></dd></div></dl></section><p class="draft-path-note">Compares literal non-root paths by segment, ignoring trailing slashes. Related paths may coexist. Verify current configuration before installing; other conflicts may exist.</p></div></section>
+          <section class="draft-path-evidence" id="routeDraftPathEvidence" data-path-state="empty" aria-labelledby="routeDraftPathEvidenceTitle"><span class="draft-path-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 4h9l4 4v4M14 4v5h4M5 4v16h7M8 9h3m-3 4h3"/><circle cx="16" cy="16" r="4"/><path d="m19 19 3 3"/></svg></span><div class="draft-path-copy"><h3 id="routeDraftPathEvidenceTitle">Saved route inventory</h3><p id="routeDraftPathStatus" class="draft-path-status" role="status" aria-live="polite">Enter an application path to compare.</p><p id="routeDraftPathScope" class="draft-path-scope" hidden><strong id="routeDraftPathCompared"></strong><span id="routeDraftPathCoverage"></span></p><p id="routeDraftPathTime" class="draft-path-time" hidden></p><section class="draft-path-related" id="routeDraftPathRelated" aria-labelledby="routeDraftPathRelatedTitle" hidden><h4 id="routeDraftPathRelatedTitle">Related paths in the saved report</h4><dl><div id="routeDraftPathParentGroup" hidden><dt id="routeDraftPathParentLabel">Parent paths</dt><dd id="routeDraftPathParents"></dd></div><div id="routeDraftPathChildGroup" hidden><dt id="routeDraftPathChildLabel">Child paths</dt><dd id="routeDraftPathChildren"></dd></div></dl></section><p class="draft-path-note">Compares literal non-root paths by segment, ignoring trailing slashes. Related paths may coexist. Verify current configuration before installing; other conflicts may exist.</p></div></section>
           <section class="pri-view" aria-labelledby="routeDraftTitle"><div class="pri-heading"><h3 class="pri-title" id="routeDraftTitle">Proposed route</h3><span class="pri-draft">Draft only</span></div><div class="pri-grid"><div class="pri-node pri-path"><span class="pri-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><circle cx="16" cy="16" r="11"/><path d="M5 16h22M16 5c6 6 6 16 0 22M16 5c-6 6-6 16 0 22"/></svg></span><div class="pri-content"><span class="pri-label">Application path</span><span class="pri-value" id="routeDraft-path">Not entered</span></div></div><span class="pri-connector" aria-hidden="true"></span><div class="pri-node pri-proxy"><span class="pri-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><rect x="4" y="4" width="9" height="9" rx="2"/><rect x="19" y="19" width="9" height="9" rx="2"/><path d="M13 8.5h7a4 4 0 0 1 4 4V19M8.5 13v7a4 4 0 0 0 4 4H19"/></svg></span><div class="pri-content"><span class="pri-label">Pierloom proxy</span><span class="pri-value" id="routeDraft-proxy">Route mapping</span></div></div><span class="pri-connector" aria-hidden="true"></span><div class="pri-node pri-upstream"><span class="pri-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><rect x="3" y="5" width="26" height="20" rx="3"/><path d="m9 11 5 4-5 4m9 0h5M12 29h8"/></svg></span><div class="pri-content"><span class="pri-label">Upstream service</span><span class="pri-value" id="routeDraft-upstream">Not entered</span></div></div></div><p class="pri-note">Illustration of the draft, not a reachability check. An installed route may be exposed through the existing tunnel.</p></section>
           <p id="routeReviewMessage" tabindex="-1" role="status" aria-live="polite" style="margin:12px 0;color:var(--muted)">Review the connection before installation is available.</p>
           <section class="review-receipt" id="routeReviewedSummary" aria-labelledby="routeReviewedTitle" hidden><div class="review-receipt-head"><span class="review-receipt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg></span><div><h3 id="routeReviewedTitle">Server preview</h3><p>Returned configuration values. This review did not install or check reachability.</p></div></div><dl class="review-receipt-grid"><div><dt>Returned application path</dt><dd id="routeReviewedPath"></dd><dd class="receipt-submitted" id="routeSubmittedPathRow" hidden>Submitted path<span id="routeSubmittedPath"></span></dd></div><div><dt>Returned service address</dt><dd id="routeReviewedUpstream"></dd><dd class="receipt-submitted" id="routeSubmittedUpstreamRow" hidden>Submitted address<span id="routeSubmittedUpstream"></span></dd></div></dl></section>
@@ -1412,7 +1415,7 @@
           const meta = data.metadata;
           if (Number.isFinite(ms) && ms <= now && new Date(ms).toISOString().slice(0,19) === when.slice(0,19) && meta && typeof meta === 'object' && !Array.isArray(meta)) {
             const keys = Object.keys(meta);
-            if (keys.length <= 10000) draftPathReport = {when, paths:new Set(keys.map(literalDraftPath).filter(Boolean))};
+            if (keys.length <= 10000) draftPathReport = {when, entryCount:keys.length, paths:new Set(keys.map(literalDraftPath).filter(Boolean))};
           }
         }
         syncDraftPathEvidence();
@@ -1443,6 +1446,7 @@
         let state = 'empty', message = 'Enter an application path to compare.';
         if (path && !literal) { state = 'unknown'; message = 'Enter a literal slash-prefixed path to compare.'; }
         else if (literal && !draftPathReport) { state = 'unknown'; message = 'No usable saved route inventory.'; }
+        else if (literal && !draftPathReport.paths.size) { state = 'unknown'; message = 'Saved report contains no comparable literal paths.'; }
         else if (literal && draftPathReport.paths.has(literal)) { state = 'listed'; message = 'Path listed in saved report.'; }
         else if (literal) { state = 'unlisted'; message = 'No exact match in saved report.'; }
         const related = literal && draftPathReport ? relatedDraftPaths(literal, draftPathReport.paths) : {parents:[],children:[]};
@@ -1454,6 +1458,12 @@
         const time = routeField('routeDraftPathTime');
         time.hidden = !literal || !draftPathReport;
         time.textContent = time.hidden ? '' : 'Report time (UTC): ' + draftPathReport.when;
+        const scope = routeField('routeDraftPathScope');
+        scope.hidden = time.hidden;
+        routeField('routeDraftPathCompared').textContent = scope.hidden ? '' : literal;
+        const count = scope.hidden ? 0 : draftPathReport.paths.size;
+        const entries = scope.hidden ? 0 : draftPathReport.entryCount;
+        routeField('routeDraftPathCoverage').textContent = scope.hidden ? '' : ' compared against ' + count + ' unique literal ' + (count === 1 ? 'path' : 'paths') + ' from ' + entries + ' saved ' + (entries === 1 ? 'entry' : 'entries') + '.';
       }
       // Derive completeness from existing draft values; no second validation or review state.
       function routeChecklistFields() {
