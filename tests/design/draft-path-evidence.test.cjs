@@ -11,7 +11,7 @@ const load=block('      async function loadRoutes()','      // Route creator');
 const when='2025-12-10T15:20:00Z';
 const saved={generatedAt:when,metadata:{'/studio/':{},'/docs':{},'~ /wildcard':{}}};
 function setup(read=async()=>({ok:true,json:async()=>saved})){
- const ids=Object.fromEntries(['routeBase','routeDraftPathEvidence','routeDraftPathStatus','routeDraftPathTime','routeDraftPathRelated','routeDraftPathRelatedTitle','routeDraftPathParentGroup','routeDraftPathParentLabel','routeDraftPathParents','routeDraftPathChildGroup','routeDraftPathChildLabel','routeDraftPathChildren'].map(id=>[id,{value:'',textContent:'',dataset:{},hidden:false}]));
+ const ids=Object.fromEntries(['routeBase','routeDraftPathEvidence','routeDraftPathStatus','routeDraftPathTime','routeDraftPathScope','routeDraftPathCompared','routeDraftPathCoverage','routeDraftPathRelated','routeDraftPathRelatedTitle','routeDraftPathParentGroup','routeDraftPathParentLabel','routeDraftPathParents','routeDraftPathChildGroup','routeDraftPathChildLabel','routeDraftPathChildren'].map(id=>[id,{value:'',textContent:'',dataset:{},hidden:false}]));
  const select={options:[{}],remove(){this.options.pop()},appendChild(el){this.options.push(el)}};
  const document={getElementById:id=>id==='auditRoute'?select:ids[id],createElement:()=>({appendChild(){}})};
  let calls=0;
@@ -74,4 +74,19 @@ test('related evidence is advisory, bounded and uses literal text',()=>{
  assert.match(html,/Related paths may coexist/);assert.match(html,/literal non-root paths by segment/);assert.match(html,/aria-labelledby="routeDraftPathRelatedTitle"/);
  const paint=block('      function paintRelatedDraftPaths(', '      function syncDraftPathEvidence()');
  assert.match(paint,/slice\(0,3\)/);assert(!/innerHTML|insertAdjacentHTML|fetch\(|post\(/.test(paint));
+});
+
+
+test('inventory coverage describes unique comparable paths rather than all saved entries',()=>{
+ const h=setup();h.setDraftPathReport({generatedAt:when,metadata:{'/studio':{},'/studio/':{},'/docs':{},'/':{},'~ /wildcard':{}}},h.begin());
+ h.edit('/other/');assert.equal(h.state(),'unlisted');assert.equal(h.ids.routeDraftPathCompared.textContent,'/other');assert.equal(h.ids.routeDraftPathCoverage.textContent,' compared against 2 unique literal paths from 5 saved entries.');
+ h.edit('/studio');assert.equal(h.state(),'listed');assert.equal(h.ids.routeDraftPathCompared.textContent,'/studio');assert(!h.ids.routeDraftPathScope.hidden);
+});
+test('empty or pattern-only reports do not assert absence of an exact match',()=>{
+ const h=setup();h.edit('/studio');for(const metadata of [{},{'/':{},'~ /wildcard':{}}]){h.setDraftPathReport({generatedAt:when,metadata},h.begin());assert.equal(h.state(),'unknown');assert.match(h.message(),/no comparable literal paths/);assert(!h.ids.routeDraftPathScope.hidden);assert.match(h.ids.routeDraftPathCoverage.textContent,/0 unique literal paths/);assert.equal(h.time(),'Report time (UTC): '+when);}
+});
+test('coverage clears when the path or snapshot is unavailable and uses singular labels',()=>{
+ const h=setup();h.setDraftPathReport({generatedAt:when,metadata:{'/studio':{}}},h.begin());h.edit('/studio');assert.equal(h.ids.routeDraftPathCoverage.textContent,' compared against 1 unique literal path from 1 saved entry.');
+ h.edit('/');assert(h.ids.routeDraftPathScope.hidden);assert.equal(h.ids.routeDraftPathCompared.textContent,'');assert.equal(h.ids.routeDraftPathCoverage.textContent,'');
+ h.edit('/studio');h.setDraftPathReport(null,h.begin());assert(h.ids.routeDraftPathScope.hidden);assert.equal(h.ids.routeDraftPathCoverage.textContent,'');
 });
