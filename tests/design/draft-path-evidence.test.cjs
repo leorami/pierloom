@@ -11,7 +11,7 @@ const load=block('      async function loadRoutes()','      // Route creator');
 const when='2025-12-10T15:20:00Z';
 const saved={generatedAt:when,metadata:{'/studio/':{},'/docs':{},'~ /wildcard':{}}};
 function setup(read=async()=>({ok:true,json:async()=>saved})){
- const ids=Object.fromEntries(['routeBase','routeDraftPathEvidence','routeDraftPathStatus','routeDraftPathTime'].map(id=>[id,{value:'',textContent:'',dataset:{},hidden:false}]));
+ const ids=Object.fromEntries(['routeBase','routeDraftPathEvidence','routeDraftPathStatus','routeDraftPathTime','routeDraftPathRelated','routeDraftPathRelatedTitle','routeDraftPathParentGroup','routeDraftPathParentLabel','routeDraftPathParents','routeDraftPathChildGroup','routeDraftPathChildLabel','routeDraftPathChildren'].map(id=>[id,{value:'',textContent:'',dataset:{},hidden:false}]));
  const select={options:[{}],remove(){this.options.pop()},appendChild(el){this.options.push(el)}};
  const document={getElementById:id=>id==='auditRoute'?select:ids[id],createElement:()=>({appendChild(){}})};
  let calls=0;
@@ -22,7 +22,7 @@ function setup(read=async()=>({ok:true,json:async()=>saved})){
 test('existing successful inventory read provides historical exact path evidence',async()=>{
  const h=setup();h.edit('/studio');assert.equal(h.state(),'unknown');await h.loadRoutes();
  assert.equal(h.calls(),1);assert.equal(h.state(),'listed');assert.equal(h.time(),'Report time (UTC): '+when);
- h.edit('/studio/');assert.equal(h.state(),'listed');h.edit('/studio/extra/');assert.equal(h.state(),'unlisted');assert.match(h.message(),/No exact match in saved report/);
+ h.edit('/studio/');assert.equal(h.state(),'listed');h.edit('/studio/extra/');assert.equal(h.state(),'related');assert.match(h.message(),/no exact match/);assert.equal(h.ids.routeDraftPathParents.textContent,'/studio');
  h.edit('/Studio/');assert.equal(h.state(),'unlisted');assert.equal(h.calls(),1);
 });
 test('failed or non-success HTTP read never establishes absence of a match',async()=>{
@@ -52,4 +52,26 @@ test('display has explicit caveat, decorative icon and accessible live status',(
  assert.match(html,/other conflicts may exist/);assert.match(html,/Verify current configuration before installing/);
  assert.match(html,/role="status" aria-live="polite"/);assert.match(html,/aria-hidden="true"/);assert.match(html,/focusable="false"/);
  assert(!/<button\b|<a\b|<input\b/.test(html));assert.match(source,/@media\(forced-colors:active\)\{#routeModal \.draft-path-icon\{display:none\}/);
+});
+
+test('parent and child relationships respect segment boundaries, case and exact match precedence',()=>{
+ const h=setup();h.setDraftPathReport({generatedAt:when,metadata:{'/studio/':{},'/studio/api/admin/':{},'/studio/api/docs/':{},'/studio/api/v1/':{},'/studio/api/v2/':{},'/studio-api/':{},'/Studio/api/':{},'/':{},'~ /studio/api/':{}}},h.begin());
+ h.edit('/studio/api/');assert.equal(h.state(),'related');assert.equal(h.ids.routeDraftPathRelatedTitle.textContent,'Compared path: /studio/api');
+ assert.equal(h.ids.routeDraftPathParents.textContent,'/studio');
+ assert.equal(h.ids.routeDraftPathChildLabel.textContent,'Child paths (4)');
+ assert.equal(h.ids.routeDraftPathChildren.textContent,'/studio/api/admin\n/studio/api/docs\n/studio/api/v1\n+ 1 more');
+ h.edit('/studio/');assert.equal(h.state(),'listed');assert(h.ids.routeDraftPathParentGroup.hidden);assert(!h.ids.routeDraftPathChildGroup.hidden);
+ h.edit('/stud/');assert.equal(h.state(),'unlisted');assert(h.ids.routeDraftPathRelated.hidden);
+});
+test('related evidence clears on invalid path or unusable report and stale generations cannot restore it',()=>{
+ const h=setup();const old=h.begin(),fresh=h.begin();h.setDraftPathReport(saved,fresh);h.edit('/studio/api/');assert(!h.ids.routeDraftPathRelated.hidden);
+ h.edit('/studio//');assert(h.ids.routeDraftPathRelated.hidden);assert.equal(h.ids.routeDraftPathParents.textContent,'');
+ h.edit('/studio/api/');assert.equal(h.state(),'related');h.setDraftPathReport(null,h.begin());assert.equal(h.state(),'unknown');assert(h.ids.routeDraftPathRelated.hidden);
+ h.setDraftPathReport(saved,old);assert(h.ids.routeDraftPathRelated.hidden);assert.equal(h.ids.routeDraftPathParents.textContent,'');
+});
+test('related evidence is advisory, bounded and uses literal text',()=>{
+ const html=block('<section class="draft-path-related"','<section class="pri-view"');
+ assert.match(html,/Related paths may coexist/);assert.match(html,/literal non-root paths by segment/);assert.match(html,/aria-labelledby="routeDraftPathRelatedTitle"/);
+ const paint=block('      function paintRelatedDraftPaths(', '      function syncDraftPathEvidence()');
+ assert.match(paint,/slice\(0,3\)/);assert(!/innerHTML|insertAdjacentHTML|fetch\(|post\(/.test(paint));
 });
