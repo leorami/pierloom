@@ -130,6 +130,8 @@ class StatusBrowser:
         # None denies every POST, including route review. A test may set a
         # responder for the one existing create-route call and nothing else.
         self.create_route_responder = None
+        # None keeps POST /devproxy/api/ai/audit denied. A test may answer one read-only check.
+        self.audit_responder = None
         # Opt-in loopback proxy to a disposable notificationsAPI.js process.
         self.notifications_port = None
         self.notifications_fault = None
@@ -438,6 +440,25 @@ class StatusBrowser:
             and request.method in ("GET", "POST")
         ):
             self._proxy_notifications(route, request, record)
+            return
+        if (
+            fixture
+            and request.method == "POST"
+            and (parsed.path or "/") == "/devproxy/api/ai/audit"
+            and self.audit_responder is not None
+        ):
+            raw = request.post_data or ""
+            try:
+                body = json.loads(raw) if raw else None
+            except json.JSONDecodeError:
+                body = None
+            status, payload = self.audit_responder(body)
+            if not isinstance(payload, dict):
+                payload = {"ok": False}
+            record["outcome"] = "fulfill"
+            record["body"] = body
+            self.traffic.append(record)
+            route.fulfill(status=int(status), content_type="application/json", body=_json(payload))
             return
         if (
             fixture
