@@ -808,6 +808,9 @@
 #routeModal .preset-impact tbody th{font-weight:650}
 #routeModal .preset-impact td[data-change="yes"]{font-weight:700;color:var(--heading)}
 #routeModal .preset-impact td[data-change="yes"]::before{content:"";display:block;width:16px;border-top:2px solid currentColor;margin-bottom:4px}
+#routeModal .preset-impact-actions{grid-column:1/-1;display:flex;justify-content:flex-end}
+#routeModal .preset-impact-actions button{min-height:44px}
+@media(max-width:480px){#routeModal .preset-impact-actions button{width:100%}}
 @media(max-width:480px){#routeModal .preset-impact{padding:8px}#routeModal .preset-impact th,#routeModal .preset-impact td{padding:6px 3px}}
 @media(forced-colors:active){#routeModal .preset-impact,#routeModal .preset-impact th,#routeModal .preset-impact td{border-color:CanvasText}#routeModal .preset-impact td[data-change="yes"]{color:CanvasText}}
     </style>
@@ -1060,7 +1063,6 @@
                 <option value="django">Django (FORCE_SCRIPT_NAME)</option>
                 <option value="express">Express/Node</option>
               </select>
-              <button id="btnApplyPreset" type="button" aria-describedby="routePresetWarning">Apply</button>
             </div>
             <p class="route-preset-warning" id="routePresetWarning">Applying a preset replaces the current draft name, path, service address and routing options.</p>
           </div>
@@ -1071,6 +1073,7 @@
             <label class="checkbox-row"><input type="checkbox" id="routePrefixHeader" checked /> Send X-Forwarded-Prefix</label>
           </div>
               <section class="preset-impact" id="routePresetImpact" aria-labelledby="routePresetImpactTitle" hidden><h4 id="routePresetImpactTitle">Before you apply</h4><p id="routePresetImpactStatus" role="status" aria-live="polite"></p><table><thead><tr><th scope="col">Setting</th><th scope="col">Current draft</th><th scope="col">Preset value</th></tr></thead><tbody><tr><th scope="row">Application name</th><td id="routePresetCurrentName"></td><td id="routePresetProposedName"></td></tr><tr><th scope="row">Application path</th><td id="routePresetCurrentPath"></td><td id="routePresetProposedPath"></td></tr><tr><th scope="row">Service address</th><td id="routePresetCurrentAddress"></td><td id="routePresetProposedAddress"></td></tr><tr><th scope="row">Path redirect</th><td id="routePresetCurrentRedirect"></td><td id="routePresetProposedRedirect"></td></tr><tr><th scope="row">WebSockets</th><td id="routePresetCurrentWebsockets"></td><td id="routePresetProposedWebsockets"></td></tr><tr><th scope="row">Forwarded prefix</th><td id="routePresetCurrentPrefix"></td><td id="routePresetProposedPrefix"></td></tr></tbody></table><p>Applying replaces the draft and clears any previous connection review. It does not install a route.</p></section>
+              <div class="preset-impact-actions"><button id="btnApplyPreset" type="button" aria-describedby="routePresetWarning">Apply preset</button></div>
             </div>
           </details>
           <section class="draft-path-evidence" id="routeDraftPathEvidence" data-path-state="empty" aria-labelledby="routeDraftPathEvidenceTitle"><span class="draft-path-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 4h9l4 4v4M14 4v5h4M5 4v16h7M8 9h3m-3 4h3"/><circle cx="16" cy="16" r="4"/><path d="m19 19 3 3"/></svg></span><div class="draft-path-copy"><h3 id="routeDraftPathEvidenceTitle">Saved route inventory</h3><p id="routeDraftPathStatus" class="draft-path-status" role="status" aria-live="polite">Enter an application path to compare.</p><p id="routeDraftPathTime" class="draft-path-time" hidden></p><p class="draft-path-note">Checks exact paths and trailing-slash variants only. Verify current configuration before installing; other conflicts may exist.</p></div></section>
