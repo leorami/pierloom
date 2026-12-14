@@ -1,5 +1,5 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <title>Dev Proxy Health</title>
@@ -63,6 +63,17 @@
         .header-actions{gap:6px}
         .quick-actions{gap:6px}
       }
+      .health-summary{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--border);color:var(--text);font-size:13px}
+      .row{gap:12px}
+      .row .value{min-width:0;text-align:right;overflow-wrap:anywhere}
+      .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .card{min-width:0}
+      :root:not([data-theme="light"]) .grid .label{color:#94a3b8}
+      :root[data-theme="light"] .grid .warn{color:#92400e}
+      :root[data-theme="light"] .grid .ok{color:#166534}
+      :root[data-theme="light"] .grid .err{color:#b91c1c}
+      .grid a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+      @media(max-width:620px){.grid{grid-template-columns:1fr}}
     </style>
   </head>
   <body data-page="health">
@@ -89,9 +100,10 @@
       <div class="grid">
         <div class="card">
           <h2>Overall</h2>
-          <div class="row"><div class="label">Status</div><div class="value ok" id="overall-status">—</div></div>
+          <div class="row"><div class="label">Status</div><div class="value warn" id="overall-status">Checking…</div></div>
           <div class="row"><div class="label">Proxy</div><div class="value" id="ngrok-url">—</div></div>
           <div class="row"><div class="label">Route conflicts</div><div class="value" id="api-owner">—</div></div>
+          <p class="health-summary" id="health-summary" role="status">Checking available health reports…</p>
         </div>
         <div class="card">
           <h2>Checks</h2>
@@ -155,47 +167,49 @@
         document.getElementById('themeToggle').setAttribute('title', next==='light'?'Switch to dark':'Switch to light');
       }
       async function refresh(){
-        try{
-          const health = await getJson('/health.json').catch(()=>({status:'unknown'}));
-          const status = await getJsonWithFallbacks(['/status.json','/.artifacts/reports/health-latest.json']).catch(()=>null);
-          const routes = await getJson('/routes.json').catch(()=>null);
-          
-          // Calculate conflict information first
-          const conflicts = (routes && routes.nginxConflicts) || {};
-          const conflictCount = (conflicts && typeof conflicts.totalConflicts === 'number') ? conflicts.totalConflicts : 
-                               ((routes && routes.conflictWarnings?.length>0) ? 1 : 0);
-          const routeCount = Object.keys((routes && routes.metadata) || {}).length;
-          
-          // Calculate overall status based on proxy health and routes
-          const proxyHealthy = health.status === 'ok';
-          const hasConflicts = conflictCount > 0;
-          
-          let overallStatus = 'ok';
-          if (!proxyHealthy) overallStatus = 'err';
-          else if (hasConflicts) overallStatus = 'warn';
-          
-          document.getElementById('overall-status').textContent = proxyHealthy ? 
-            (hasConflicts ? `OK (${conflictCount} conflicts)` : `OK (${routeCount} routes)`) : 'ERROR';
-          document.getElementById('overall-status').className='value '+(overallStatus==='ok'?'ok':overallStatus==='warn'?'warn':'err');
-          document.getElementById('ngrok-url').textContent=(status && status.ngrok)||'not discovered';
-          
-          const conflictEl = document.getElementById('api-owner');
-          if (conflictCount > 0) {
-            conflictEl.innerHTML = `<a href="/status#conflictCard" style="color: inherit; text-decoration: underline;">${conflictCount} route conflicts</a>`;
-            conflictEl.className = 'value err';
-          } else {
-            conflictEl.textContent = 'No conflicts';
-            conflictEl.className = 'value ok';
-          }
-          document.getElementById('last-run').textContent=(routes&&routes.generatedAt)||(status&&status.generatedAt)||new Date().toISOString();
-          const t = (status&&status.results)? Object.keys(status.results).join(', '): '—';
-          document.getElementById('targets').textContent=t;
-          // panels
-          document.getElementById('status-json').textContent=status?JSON.stringify(status,null,2):'Unavailable (404)';
-          document.getElementById('routes-json').textContent=routes?JSON.stringify(routes,null,2):'Unavailable (404)';
-        }catch(e){
-          document.getElementById('status-json').textContent='Error: '+e.message;
+        const health = await getJson('/health.json').catch(()=>null);
+        const status = await getJsonWithFallbacks(['/status.json','/.artifacts/reports/health-latest.json']).catch(()=>null);
+        const routes = await getJson('/routes.json').catch(()=>null);
+        const conflictTotal = routes?.nginxConflicts?.totalConflicts;
+        const conflictCount = Number.isSafeInteger(conflictTotal) && conflictTotal >= 0 ? conflictTotal :
+          (Array.isArray(routes?.conflictWarnings) ? (routes.conflictWarnings.length > 0 ? 1 : 0) : null);
+        const routeCount = routes?.metadata && typeof routes.metadata === 'object' && !Array.isArray(routes.metadata)
+          ? Object.keys(routes.metadata).length : null;
+        const proxyKnown = typeof health?.status === 'string' && health.status.trim() !== '' && health.status !== 'unknown';
+        const proxyHealthy = health?.status === 'ok';
+        const partial = !status || conflictCount === null || routeCount === null;
+        let overall = 'Unknown', tone = 'warn', summary = 'Proxy health could not be confirmed.';
+        if (proxyKnown && !proxyHealthy) {
+          overall = 'ERROR'; tone = 'err'; summary = 'The proxy reported a non-OK health status.';
+        } else if (proxyHealthy && conflictCount > 0) {
+          overall = 'Conflicts detected'; summary = 'Proxy is responding; route conflicts need attention.';
+        } else if (proxyHealthy && partial) {
+          overall = 'Partial data'; summary = 'Proxy is responding, but some report data is unavailable.';
+        } else if (proxyHealthy) {
+          overall = `OK (${routeCount} ${routeCount === 1 ? 'route' : 'routes'})`; tone = 'ok'; summary = 'Proxy is responding and no route conflicts were reported.';
         }
+        const overallEl = document.getElementById('overall-status');
+        overallEl.textContent = overall;
+        overallEl.className = 'value '+tone;
+        document.getElementById('health-summary').textContent = summary;
+        document.getElementById('ngrok-url').textContent = status ? (status.ngrok || 'Not discovered') : 'Unavailable';
+        const conflictEl = document.getElementById('api-owner');
+        if (conflictCount > 0) {
+          const link = document.createElement('a');
+          link.href = '/status#conflictCard';
+          link.textContent = Number.isSafeInteger(conflictTotal) && conflictTotal >= 0 ? `${conflictCount} route ${conflictCount === 1 ? 'conflict' : 'conflicts'}` : 'Route conflicts detected';
+          link.style.color = 'inherit';
+          link.style.textDecoration = 'underline';
+          conflictEl.replaceChildren(link);
+          conflictEl.className = 'value err';
+        } else {
+          conflictEl.textContent = conflictCount === 0 ? 'No conflicts' : 'Unknown';
+          conflictEl.className = 'value '+(conflictCount === 0 ? 'ok' : 'warn');
+        }
+        document.getElementById('last-run').textContent = routes?.generatedAt || status?.generatedAt || 'Not reported';
+        document.getElementById('targets').textContent = status?.results ? Object.keys(status.results).join(', ') : 'Unavailable';
+        document.getElementById('status-json').textContent = status ? JSON.stringify(status,null,2) : 'Report unavailable';
+        document.getElementById('routes-json').textContent = routes ? JSON.stringify(routes,null,2) : 'Report unavailable';
       }
 
       async function reloadConfigs() {
