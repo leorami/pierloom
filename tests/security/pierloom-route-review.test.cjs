@@ -14,7 +14,8 @@ function fixture() {
     if (!fields.has(id)) fields.set(id, {
       value: '', checked: id === 'routeInstall' && /<input[^>]*id="routeInstall"[^>]*\bchecked\b/.test(html),
       disabled: new RegExp('<(?:input|button)[^>]*id="' + id + '"[^>]*\\bdisabled\\b').test(html),
-      textContent: '', listeners: {}, classList: {add(){}, remove(){}},
+      textContent: '', dataset: {}, listeners: {}, classList: {add(){}, remove(){}},
+      querySelector(selector){return get(id + ':' + selector);},
       focus(){doc.activeElement=this;}, isConnected:true, getClientRects(){return [1];},
       addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); },
       emit(type) { for (const fn of this.listeners[type] || []) fn({target:this}); }
@@ -23,16 +24,18 @@ function fixture() {
   };
   const modal=get('routeModal');
   modal.contains=el=>el!==get('openRouteModal') && [...fields.values()].includes(el);
-  modal.querySelectorAll=()=>[get('closeRouteModal'),get('routeName'),get('btnPreviewRoute')];
+  modal.querySelectorAll=()=>[get('closeRouteModal'),get('routeProjectFile'),get('routeManualEntry'),get('routeName'),get('btnPreviewRoute')];
   doc.body={children:[header,content,modal]}; doc.activeElement=get('openRouteModal'); doc.getElementById=get;
   get('routeName').value = 'sample';
   get('routeBase').value = '/sample/';
   get('routeUpstream').value = 'http://web:3000';
   const collector = html.slice(html.indexOf('function collectRoutePayload('), html.indexOf('function showRouteResult('));
-  vm.runInNewContext(collector + region, {
+  const presets = html.slice(html.indexOf('const PRESETS ='), html.indexOf('function setRouteDownload('));
+  const applyPreset = html.slice(html.indexOf('function applyPreset('), html.indexOf('async function post('));
+  vm.runInNewContext(presets + collector + applyPreset + region, {
     document:doc,
     post(endpoint,payload){calls.push({endpoint,payload}); return new Promise((resolve,reject)=>pending.push({resolve,reject}));},
-    showError(){shared.push('error');}, showLoading(){shared.push('loading');}, showRouteResult(){shared.push('result');}, setRouteDownload(){}, applyPreset(){get('routeName').value='preset';}
+    showError(){shared.push('error');}, showLoading(){shared.push('loading');}, showRouteResult(){shared.push('result');}, setRouteDownload(){}
   });
   return {get,calls,pending,shared,doc,header,content,preview:()=>get('btnPreviewRoute').onclick(),install:()=>get('btnCreateRoute').onclick()};
 }
@@ -96,7 +99,7 @@ test('all form fields and options are bound to the review; preset and close cons
   for (const id of ['btnApplyPreset','closeRouteModal']) {
     const f=fixture(); const p=f.preview(); f.pending[0].resolve(previewResponse); await p;
     f.get('routeInstall').checked=true; f.get('routeInstall').emit('change');
-    if (id === 'btnApplyPreset') f.get(id).onclick();
+    if (id === 'btnApplyPreset') { f.get('routePreset').value='vite'; f.get(id).onclick(); assert.equal(f.get('routeName').value,'vite-app'); }
     else f.get(id).emit('click');
     assert.equal(f.get('routeInstall').checked,false);
     await f.install(); assert.equal(f.calls.length,1);
@@ -141,10 +144,11 @@ test('close or late response cannot resurrect preview evidence; failure stays in
 test('modal owns focus, traps Tab and restores prior inert state on Escape', () => {
   const f=fixture();
   f.get('openRouteModal').emit('click');
-  assert.equal(f.doc.activeElement,f.get('routeName'));
+  assert.equal(f.doc.activeElement,f.get('routeProjectTitle'));
   assert.equal(f.header.inert,true);
   assert.equal(f.content.inert,true);
   const key=(key,shiftKey=false)=>f.doc.listeners.keydown({key,shiftKey,preventDefault(){}});
+  key('Tab'); assert.equal(f.doc.activeElement,f.get('routeProjectFile'));
   f.get('closeRouteModal').focus(); key('Tab',true);
   assert.equal(f.doc.activeElement,f.get('btnPreviewRoute'));
   key('Tab');
@@ -153,4 +157,12 @@ test('modal owns focus, traps Tab and restores prior inert state on Escape', () 
   assert.equal(f.doc.activeElement,f.get('openRouteModal'));
   assert.equal(f.header.inert,false);
   assert.equal(f.content.inert,true);
+});
+
+test('an unknown preset does not alter an authorized draft or consume review', async () => {
+  const f=fixture(); const p=f.preview(); f.pending[0].resolve(previewResponse); await p;
+  f.get('routeInstall').checked=true; f.get('routeInstall').emit('change');
+  f.get('routePreset').value='unknown'; f.get('btnApplyPreset').onclick();
+  assert.equal(f.get('routeName').value,'sample'); assert.equal(f.get('routeInstall').checked,true);
+  assert.equal(f.get('btnCreateRoute').disabled,false); assert.equal(f.calls.length,1);
 });

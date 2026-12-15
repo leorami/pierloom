@@ -446,11 +446,18 @@ def main() -> None:
             page = session.open("/dashboard/#create-route", width, height, theme, ready="dashboard")
             page.wait_for_selector("#routeModal.open", timeout=8000)
             page.wait_for_function("() => document.readyState === 'complete'", timeout=8000)
+            if page.evaluate("() => document.activeElement.id") != "routeProjectTitle":
+                raise RuntimeError("connect focus capture did not start at project intake")
             page.keyboard.press("Tab")
+            if page.evaluate("() => document.activeElement.id") != "routeProjectFile":
+                raise RuntimeError("connect focus capture did not reach the manifest input")
             page.keyboard.press("Shift+Tab")
+            if page.evaluate("() => document.activeElement.id") != "closeRouteModal":
+                raise RuntimeError("connect focus capture lost reverse keyboard navigation")
+            page.locator("#routeManualEntry").click()
             focused = page.evaluate("() => document.activeElement && document.activeElement.id")
             if focused != "routeName" or session.non_get():
-                raise RuntimeError("connect focus capture lost the route name")
+                raise RuntimeError("manual connection entry lost the route name or made a write")
             page.evaluate("(name) => { document.documentElement.dataset.captureName = name }", name)
             shoot(page, out, source, "/dashboard/#create-route", width, height, theme, frames)
             session.close_page()

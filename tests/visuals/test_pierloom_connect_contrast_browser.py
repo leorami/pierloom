@@ -393,6 +393,8 @@ class ConnectContrastBrowser(unittest.TestCase):
         return shot
 
     def assert_authority_unchanged(self, page, script):
+        self.assertEqual(page.evaluate("() => document.activeElement && document.activeElement.id"), "routeProjectTitle")
+        page.locator("#routeManualEntry").click()
         self.assertEqual(page.evaluate("() => document.activeElement && document.activeElement.id"), "routeName")
         consent = page.locator("#routeInstall")
         self.assertEqual(consent.evaluate("el => el.type"), "checkbox")
@@ -435,6 +437,24 @@ class ConnectContrastBrowser(unittest.TestCase):
         else:
             self.fill(page)
             self.preview(page)
+        # A successful review adds the authorization shortcut; recheck the actual expanded footer.
+        bounds = page.locator("#routeModal .modal").evaluate("""el => {
+            const dialog = el.getBoundingClientRect();
+            const footer = el.querySelector('.modal-footer').getBoundingClientRect();
+            const body = el.querySelector('.modal-body').getBoundingClientRect();
+            return {fits: footer.top >= dialog.top && footer.bottom <= dialog.bottom && footer.bottom <= innerHeight,
+                    body: body.height};
+        }""")
+        self.assertTrue(bounds["fits"], f"{label}: reviewed footer outside dialog or viewport: {bounds}")
+        self.assertGreater(bounds["body"], 32, f"{label}: reviewed footer consumes the body")
+        jump = page.locator("#routeAuthorizationJump")
+        self.assertTrue(jump.is_visible())
+        before_jump = len(script.posts)
+        jump.click()
+        self.assertEqual(page.evaluate("document.activeElement.id"), "routeInstall")
+        self.assertFalse(page.locator("#routeInstall").is_checked())
+        self.assertTrue(page.locator("#btnCreateRoute").is_disabled())
+        self.assertEqual(len(script.posts), before_jump)
         initial_messages = page.evaluate("() => window.__routeMessages.map(item => item.text)")
         if not any("Reviewing the connection" in text for text in initial_messages):
             failures.append(f"{label}: pending review text was not observed")
@@ -446,9 +466,27 @@ class ConnectContrastBrowser(unittest.TestCase):
         message = page.locator("#routeReviewMessage")
         shot = self.capture(page)
         shot = self.require_text(failures, f"{label} description", page, page.locator("#routeModalDescription"), shot)
-        for field in ("routeName", "routeBase", "routeUpstream", "routePreset"):
+        for field in ("routeName", "routeBase", "routeUpstream"):
             shot = self.require_text(failures, f"{label} label {field}", page, page.locator(f"label[for='{field}']"), shot)
             shot = self.require_control(failures, f"{label} control {field}", page, page.locator(f"#{field}"), shot)
+        advanced = page.locator("#routeAdvanced")
+        disclosure = advanced.locator("summary")
+        self.assertFalse(advanced.evaluate("el => el.open"))
+        self.assertFalse(page.locator("#routePreset").is_visible())
+        shot = self.require_text(failures, f"{label} optional settings disclosure", page, disclosure, shot)
+        before_posts = len(script.posts)
+        disclosure.click()
+        self.assertTrue(advanced.evaluate("el => el.open"))
+        self.assertTrue(page.locator("#routePreset").is_visible())
+        shot = self.capture(page)
+        shot = self.require_text(failures, f"{label} label routePreset", page, page.locator("label[for='routePreset']"), shot)
+        shot = self.require_control(failures, f"{label} control routePreset", page, page.locator("#routePreset"), shot)
+        disclosure.click()
+        self.assertFalse(advanced.evaluate("el => el.open"))
+        self.assertFalse(page.locator("#routePreset").is_visible())
+        self.assertEqual(len(script.posts), before_posts)
+        self.assertEqual(script.install_count(), 0)
+        shot = self.capture(page)
         shot = self.require_text(failures, f"{label} exposure label", page, page.locator("label.checkbox-row:has(#routeInstall)"), shot)
         shot = self.require_text(failures, f"{label} reviewed message", page, message, shot)
         if pending is not None:

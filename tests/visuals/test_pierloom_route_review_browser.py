@@ -225,7 +225,7 @@ class RouteReviewBrowser(unittest.TestCase):
         dialog = page.get_by_role("dialog", name="Connect an application")
         dialog.wait_for(timeout=8000)
         self.assertEqual(page.evaluate("document.readyState"), "interactive")
-        self.assertEqual(page.evaluate("document.activeElement.id"), "routeName")
+        self.assertEqual(page.evaluate("document.activeElement.id"), "routeProjectTitle")
         released = self.session.release_held(
             "/status/assets/logo.svg",
             body=(ROOT / "status" / "assets" / "logo.svg").read_bytes(),
@@ -237,7 +237,7 @@ class RouteReviewBrowser(unittest.TestCase):
             "() => performance.getEntriesByType('resource').some(entry => entry.name.endsWith('/routes.json'))",
             timeout=8000,
         )
-        self.assertEqual(page.evaluate("document.activeElement.id"), "routeName")
+        self.assertEqual(page.evaluate("document.activeElement.id"), "routeProjectTitle")
         self.assertTrue(page.evaluate("document.querySelector('body > header').inert && document.querySelector('.container').inert"))
         self.assertTrue(dialog.evaluate("""el => {
             const r = el.getBoundingClientRect();
@@ -245,6 +245,13 @@ class RouteReviewBrowser(unittest.TestCase):
             return r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight &&
                 f.top >= r.top && f.bottom <= r.bottom;
         }"""))
+        page.keyboard.press("Tab")
+        self.assertEqual(page.evaluate("document.activeElement.id"), "routeProjectFile")
+        page.keyboard.press("Shift+Tab")
+        self.assertEqual(page.evaluate("document.activeElement.id"), "closeRouteModal")
+        page.locator("#routeManualEntry").click()
+        self.assertEqual(page.evaluate("document.activeElement.id"), "routeName")
+        self.assertEqual(self.session.non_get(), [])
         page.locator("#closeRouteModal").focus()
         page.keyboard.press("Shift+Tab")
         self.assertEqual(page.evaluate("document.activeElement.id"), "btnPreviewRoute")
@@ -256,7 +263,7 @@ class RouteReviewBrowser(unittest.TestCase):
         self.assertFalse(page.evaluate("document.querySelector('body > header').inert || document.querySelector('.container').inert"))
         page.locator("#openRouteModal").click()
         dialog.wait_for(timeout=8000)
-        self.assertEqual(page.evaluate("document.activeElement.id"), "routeName")
+        self.assertEqual(page.evaluate("document.activeElement.id"), "routeProjectTitle")
         page.keyboard.press("Escape")
         self.assertTrue(dialog.is_hidden())
         self.assertEqual(page.evaluate("document.activeElement.id"), "openRouteModal")
