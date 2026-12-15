@@ -437,6 +437,24 @@ class ConnectContrastBrowser(unittest.TestCase):
         else:
             self.fill(page)
             self.preview(page)
+        # A successful review adds the authorization shortcut; recheck the actual expanded footer.
+        bounds = page.locator("#routeModal .modal").evaluate("""el => {
+            const dialog = el.getBoundingClientRect();
+            const footer = el.querySelector('.modal-footer').getBoundingClientRect();
+            const body = el.querySelector('.modal-body').getBoundingClientRect();
+            return {fits: footer.top >= dialog.top && footer.bottom <= dialog.bottom && footer.bottom <= innerHeight,
+                    body: body.height};
+        }""")
+        self.assertTrue(bounds["fits"], f"{label}: reviewed footer outside dialog or viewport: {bounds}")
+        self.assertGreater(bounds["body"], 32, f"{label}: reviewed footer consumes the body")
+        jump = page.locator("#routeAuthorizationJump")
+        self.assertTrue(jump.is_visible())
+        before_jump = len(script.posts)
+        jump.click()
+        self.assertEqual(page.evaluate("document.activeElement.id"), "routeInstall")
+        self.assertFalse(page.locator("#routeInstall").is_checked())
+        self.assertTrue(page.locator("#btnCreateRoute").is_disabled())
+        self.assertEqual(len(script.posts), before_jump)
         initial_messages = page.evaluate("() => window.__routeMessages.map(item => item.text)")
         if not any("Reviewing the connection" in text for text in initial_messages):
             failures.append(f"{label}: pending review text was not observed")
