@@ -624,9 +624,17 @@
         padding-bottom: 2px;
       }
       #routeModal .modal-header {
-        max-height: min(220px, 28vh);
-        max-height: min(220px, 28dvh);
-        overflow: auto;
+        flex-shrink: 0;
+        overflow: visible;
+      }
+      /* Ordinary dialogs scroll their body; preserve header access on constrained screens. */
+      @media (max-height: 720px), (max-width: 360px) {
+        #routeModal .modal-header {
+          max-height: min(220px, 28vh);
+          max-height: min(220px, 28dvh);
+          overflow: auto;
+          overscroll-behavior: contain;
+        }
       }
       :root[data-theme="light"] #routeModal .modal {
         --muted: #465875;
