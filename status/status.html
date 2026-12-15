@@ -76,6 +76,19 @@
       .app.err{border-color:rgba(239,68,68,.8);box-shadow:0 0 0 2px rgba(239,68,68,var(--glowOpacity)), 0 8px 24px rgba(0,0,0,.20)}
       .app .route{font-weight:700}
       .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+      /* Reported checks are readable without hover, color or a live health claim. */
+      .route-status.route-checks{min-width:0;max-width:100%;align-items:center}
+      .route-check-caption{flex:1 0 100%;font-size:11px;line-height:1.4;color:var(--text)}
+      .route-status .route-check{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;border-radius:8px;line-height:1.4}
+      .route-status .route-check--unknown{border-style:dashed;color:var(--text)}
+      .route-status .route-check--ok{color:#6ee7b7}
+      .route-status .route-check--warn{color:#fcd34d}
+      .route-status .route-check--err{color:#fca5a5}
+      :root[data-theme="light"] .route-status .route-check--ok{color:#166534}
+      :root[data-theme="light"] .route-status .route-check--warn{color:#92400e}
+      :root[data-theme="light"] .route-status .route-check--err{color:#b91c1c}
+      @media(forced-colors:active){.route-status .route-check{color:CanvasText!important;border-color:CanvasText}}
+
       .groupHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
       .groupHead .chips{gap:6px}
       .groupHead .btn-small{font-size:12px;padding:6px 10px}
@@ -1739,32 +1752,43 @@
           return up.replace(/:\d+.*$/, '').replace(/\/$/, '');
         }
       }
+      // Evidence presentation only. Do not infer live health or change recovery authority.
+      function reportedRouteResponse(info) {
+        if (!info || typeof info !== 'object' || Array.isArray(info)) return {text:'Not reported', tone:'unknown'};
+        const status = info.status;
+        if (status === 0) return {text:'No response recorded', tone:'warn'};
+        if (!Number.isSafeInteger(status) || status < 100 || status > 599) {
+          if (typeof info.error === 'string' && info.error.trim()) return {text:'Transport problem', tone:'warn'};
+          return {text:status == null ? 'Not reported' : 'Invalid status', tone:'unknown'};
+        }
+        if (status < 200) return {text:status+' Informational', tone:'unknown'};
+        if (status < 300) return {text:status+' Success', tone:'ok'};
+        if (status === 308) return {text:'308 Permanent redirect', tone:'ok'};
+        if (status < 400) return {text:status+' Redirect', tone:'warn'};
+        if (status === 404) return {text:'404 Not found', tone:'warn'};
+        if (status < 500) return {text:status+' Client error', tone:'warn'};
+        return {text:status+' Server error', tone:'err'};
+      }
       function addStatusChips(container, route, targets, routes){
-        for (const t of targets) {
-          const info = (routes.summary?.[t] || {})[route];
-          if (!info) continue;
-          
-          const labelName = (t === 'local-proxy') ? 'localhost' : t;
-          const code = Number.isSafeInteger(info.status) ? info.status : null;
-          if (code === null && typeof info.error === 'string' && info.error) {
-            container.appendChild(chip(labelName + ': transport problem', 'warn', 'Last scan only: transport problem, distinct from an unknown reading'));
-            continue;
-          }
-          if (code === null) continue;
-          const status = code;
-          let cls = 'err', reason = '';
-          // Treat 2xx as ok; 308 Permanent Redirect is also OK for prefixed routes
-          if (status >= 200 && status < 300) { cls = 'ok'; reason = 'Working correctly'; }
-          else if (status === 308) { cls = 'ok'; reason = 'Permanent redirect'; }
-          else if (status >= 300 && status < 400) { cls = 'warn'; reason = 'Redirect'; }
-          else if (status === 404) { cls = 'warn'; reason = 'Not found - check route configuration'; }
-          else if (status === 0) { cls = 'warn'; reason = 'No response recorded on that scan'; }
-          else if (status >= 400 && status < 500) { cls = 'warn'; reason = 'Client error - check route configuration'; }
-          else if (status >= 500) { cls = 'err'; reason = 'Reported server error on that scan'; }
-          
-          const label = `${labelName}: ${status}`;
-          const statusChip = chip(label, cls, 'Last scan only: ' + reason);
-          container.appendChild(statusChip);
+        container.classList.add('route-checks');
+        container.setAttribute('role','group');
+        container.setAttribute('aria-label','Last scan checks for '+route);
+        const caption = document.createElement('span');
+        caption.className = 'route-check-caption';
+        caption.textContent = 'Last scan only';
+        container.appendChild(caption);
+        const append = (target, view) => {
+          const badge = chip(target+': '+view.text, view.tone === 'unknown' ? '' : view.tone, 'Last scan only: '+view.text);
+          badge.classList.add('route-check','route-check--'+view.tone);
+          container.appendChild(badge);
+        };
+        if (!targets.length) {
+          append('Checks',{text:'No targets reported',tone:'unknown'});
+          return;
+        }
+        for (const target of targets) {
+          const info = routes.summary?.[target]?.[route];
+          append(target === 'local-proxy' ? 'Local proxy' : target, reportedRouteResponse(info));
         }
       }
       function severityOf(route, targets, routes){
