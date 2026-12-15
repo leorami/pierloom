@@ -45,7 +45,7 @@ test('the workspace package lists distinct serving paths and every referenced im
   assert.equal(changed.status, 0);
   const product = hasBaseline
     ? /\.(html|css|js)$/
-    : /^(?:status\/(?:index|login|status|health|reports)\.html|dashboard\/public\/index\.html|status\/(?:common|monitoring-settings|notification-rules)\.v[0-9]+-[0-9a-f]{12}\.(?:css|js)|status\/notification-rules\.js)$/;
+    : /^(?:status\/(?:index|login|status|health|reports)\.html|dashboard\/public\/index\.html|status\/(?:common|monitoring-settings|notification-rules)\.v[0-9]+-[0-9a-f]{12}\.(?:css|js)|status\/notification-rules\.js|status\/intelligent-recovery\.js)$/;
   for (const rel of changed.stdout.split('\n').filter((name) => product.test(name))) {
     assert.equal(paths.includes(rel) || paths.includes(rel.replace(/^dashboard\/public\//, 'dashboard/')), true, rel);
   }

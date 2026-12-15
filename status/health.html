@@ -8,10 +8,10 @@
     <link rel="icon" type="image/png" href="/status/assets/favicon.png" />
     <link rel="shortcut icon" href="/status/assets/favicon.svg" />
     <link rel="stylesheet" href="/status/global.css" />
-    <link rel="stylesheet" href="/status/common.v230-f96f79b66b28.css" data-dtp-shared-style="v230" />
+    <link rel="stylesheet" href="/status/common.v230-6796b1202962.css" data-dtp-shared-style="v230" />
     <script src="/status/vendor/lucide.min.js"></script>
     <script src="/status/config.js"></script>
-    <script src="/status/common.v230-52fe914776d6.js"></script>
+    <script src="/status/common.v230-b3b9857c1891.js"></script>
     <style>
       :root{
         --bg:#0b1220;--bg2:#0e1627;--panel:#111a2b;--panelGlass:rgba(17,26,43,.92);--muted:#5b6b8a;--text:#d9e2f1;--heading:#cfe0ff;--accent:#6aa6ff;--ok:#16c784;--warn:#f59e0b;--err:#ef4444;--chip:#1b2640;
@@ -159,6 +159,7 @@ body[data-page="health"] [data-evidence-label="unavailable"]{border-style:dashed
         <p>Understand what the proxy returned, what was measured in the last scan, and where evidence is missing.</p>
       </div>
       <p id="health-read-summary" role="status" aria-live="polite" class="health-read-summary">Reading evidence. No scan or configuration change.</p>
+      <p id="system-health" data-system-health="pending" class="health-read-summary">Checking system health. Missing reports stay unknown.</p>
       <div class="grid health-evidence-grid">
         <section class="card health-observation" id="health-observation-card" data-evidence-state="pending" aria-labelledby="health-observation-title">
           <div class="evidence-heading"><span class="evidence-role-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></svg></span><div class="evidence-heading-copy"><h2 id="health-observation-title">Latest proxy check</h2><span class="evidence-state-label" data-evidence-label="pending">Reading evidence</span><span class="evidence-state-label" data-evidence-label="available">Evidence available</span><span class="evidence-state-label" data-evidence-label="partial">Evidence incomplete</span><span class="evidence-state-label" data-evidence-label="unavailable">Evidence unavailable</span></div></div>
@@ -236,6 +237,40 @@ body[data-page="health"] [data-evidence-label="unavailable"]{border-style:dashed
         if (!Number.isFinite(ms) || ms > now || new Date(ms).toISOString().slice(0,19) !== value.slice(0,19)) return 'Unknown';
         return value;
       }
+      function timeMissing(value){ return value === 'Unknown'; }
+      function systemHealth(outcomes, healthDoc, routesDoc){
+        const proxyKnown = healthRecord(healthDoc) && ['ok','unavailable'].includes(healthDoc.status);
+        const proxyHealthy = !!(healthDoc && healthDoc.status === 'ok');
+        const count = routesDoc && routesDoc.nginxConflicts ? routesDoc.nginxConflicts.totalConflicts : null;
+        const warnings = !!(routesDoc && Array.isArray(routesDoc.conflictWarnings) && routesDoc.conflictWarnings.length);
+        const partial = outcomes.some(item => item.kind !== 'available');
+        if (!proxyKnown) return ['unknown', 'Proxy health could not be confirmed.'];
+        if (!proxyHealthy) return ['error', 'The proxy reported a non-OK health status.'];
+        if ((safeCount(count) && count > 0) || (!safeCount(count) && warnings)) return ['conflict', 'Proxy is responding; route conflicts need attention.'];
+        if (partial) return ['partial', 'Proxy is responding, but some report data is unavailable.'];
+        return ['healthy', 'Proxy is responding and no route conflicts were reported.'];
+      }
+      function paintConflicts(el, doc, knownTime){
+        const count = doc && doc.nginxConflicts ? doc.nginxConflicts.totalConflicts : null;
+        const warnings = doc && Array.isArray(doc.conflictWarnings) ? doc.conflictWarnings : [];
+        const numeric = safeCount(count);
+        let label = 'Unknown';
+        let tone = '';
+        if (numeric && count > 0) { label = count + ' reported on that scan'; tone = ' err'; }
+        else if (!numeric && warnings.length) { label = 'Route conflicts detected'; tone = ' err'; }
+        else if (numeric && count === 0) { label = '0 reported on that scan'; tone = knownTime ? ' ok' : ''; }
+        el.className = 'value' + tone;
+        el.textContent = '';
+        if ((numeric && count > 0) || (!numeric && warnings.length)) {
+          if (typeof document.createElement === 'function') {
+            const link = document.createElement('a');
+            link.href = '/status#conflictCard';
+            link.textContent = label;
+            if (typeof el.appendChild === 'function') { el.appendChild(link); return; }
+          }
+        }
+        el.textContent = label;
+      }
       function healthRecord(value){
         return value !== null && typeof value === 'object' && !Array.isArray(value);
       }
@@ -287,7 +322,7 @@ body[data-page="health"] [data-evidence-label="unavailable"]{border-style:dashed
           text('observed-health', !known ? 'Unavailable' : result.value.status === 'ok' ? 'Proxy responding' : 'Proxy not ok');
           field('observed-health').className = 'value' + (!known ? '' : result.value.status === 'ok' ? ' ok' : ' err');
           lane('health-observation-card', known ? 'available' : 'unavailable');
-          return { kind: known ? 'available' : 'unavailable', reasons: known ? [] : ['Observed proxy liveness is unavailable.'], read:result.ok };
+          return { kind: known ? 'available' : 'unavailable', reasons: known ? [] : ['Observed proxy liveness is unavailable.'], read:result.ok, doc:result.value };
         };
 
         const snapshot = async () => {
@@ -307,11 +342,11 @@ body[data-page="health"] [data-evidence-label="unavailable"]{border-style:dashed
           else {
             if (!doc) reasons.push('Snapshot response is not a status document.');
             if (proxy === 'Unknown') reasons.push('Snapshot proxy is unknown.');
-            if (when === 'Unknown') reasons.push('Snapshot time is unknown.');
+            if (timeMissing(when)) reasons.push('Snapshot time is unknown.');
           }
           const kind = !result.ok ? 'unavailable' : reasons.length ? 'partial' : 'available';
           lane('status-snapshot-card',kind);
-          return {kind,reasons,read:result.ok};
+          return {kind,reasons,read:result.ok,doc:result.value};
         };
 
         const scan = async () => {
@@ -320,16 +355,17 @@ body[data-page="health"] [data-evidence-label="unavailable"]{border-style:dashed
           const doc = healthRecord(result.value) ? result.value : null;
           const now = Date.now();
           const when = reportedTime(doc ? doc.generatedAt : null,now);
-          const knownTime = when !== 'Unknown';
-          const conflictLabel = doc ? conflictText(doc) : 'Unknown';
-          const count = doc && doc.nginxConflicts ? doc.nginxConflicts.totalConflicts : null;
+          const knownTime = !timeMissing(when);
           const names = doc && healthRecord(doc.summary) ? Object.keys(doc.summary).filter(key => healthRecord(doc.summary[key])) : [];
+          const count = doc && doc.nginxConflicts ? doc.nginxConflicts.totalConflicts : null;
+          const warnings = doc && Array.isArray(doc.conflictWarnings) ? doc.conflictWarnings : [];
+          const conflictKnown = safeCount(count) || warnings.length > 0;
           const reasons = [];
           if (!result.ok) reasons.push('Routes report is unavailable.');
           else {
             if (!doc) reasons.push('Routes response is not a scan document.');
             if (!knownTime) reasons.push('Scan time on that report is missing or invalid.');
-            if (conflictLabel === 'Unknown') reasons.push('Conflict count on that scan is not a usable number.');
+            if (!conflictKnown) reasons.push('Conflict count on that scan is not a usable number.');
             if (!names.length) reasons.push('Historical target names are unknown.');
           }
           const kind = !result.ok || !doc ? 'unavailable' : reasons.length ? 'partial' : 'available';
@@ -337,11 +373,10 @@ body[data-page="health"] [data-evidence-label="unavailable"]{border-style:dashed
           text('report-available', kind === 'available' ? 'Available' : kind === 'partial' ? 'Incomplete' : 'Unavailable');
           text('scan-time',when);
           text('scan-freshness', !knownTime ? 'Unknown' : now - Date.parse(when) > 15 * 60 * 1000 ? 'Older scan' : 'Recent scan');
-          text('scan-conflicts',conflictLabel);
-          field('scan-conflicts').className = 'value' + (!knownTime || conflictLabel === 'Unknown' ? '' : count > 0 ? ' err' : ' ok');
+          paintConflicts(field('scan-conflicts'), doc, knownTime);
           text('targets', names.length ? names.join(', ') : 'Unknown');
           text('routes-json',result.ok && doc ? JSON.stringify(result.value,null,2) : 'Unavailable');
-          return {kind,reasons,read:result.ok};
+          return {kind,reasons,read:result.ok,doc:result.value};
         };
         const outcomes = await Promise.all([endpoint(),snapshot(),scan()]);
         if (!current()) return {stale:true};
@@ -351,6 +386,12 @@ body[data-page="health"] [data-evidence-label="unavailable"]{border-style:dashed
         const detail = complete ? 'Health re-read. Retrieval is not a health verdict.' :
           allUnavailable ? 'Could not re-read. Nothing was changed.' :
           'Evidence incomplete. ' + reasons.join(' ');
+        const system = field('system-health');
+        if (system) {
+          const judged = systemHealth(outcomes, outcomes[0] && outcomes[0].doc, outcomes[2] && outcomes[2].doc);
+          system.dataset.systemHealth = judged[0];
+          system.textContent = judged[1];
+        }
         state(complete ? 'complete' : allUnavailable ? 'unavailable' : 'partial', detail);
         if (status) {
           status.textContent = detail;

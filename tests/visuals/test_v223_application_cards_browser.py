@@ -88,6 +88,65 @@ class ApplicationCards(unittest.TestCase):
         dark.wait_for_selector(".app-card", timeout=8000)
         self._shot(dark, "SOURCE_RECONSTRUCTED_PREVIEW-status-desktop-dark.png")
 
+    def test_reported_route_responses_are_explicit_and_readable(self):
+        # Technical routes stay in the existing inventory. The qualified target
+        # name remains localhost; a canonical numeric string stays an observation.
+        fixture = self.session.fixture
+        samples = [
+            ("redirect", 308, 0, None, ["308 Permanent redirect", "No response recorded"]),
+            ("response", 404, 502, None, ["404 Not found", "502 Server error"]),
+            ("unknown", None, 99, None, ["Not reported", "Invalid status"]),
+            ("coded", "204", 500, None, ["204 Success", "500 Server error"]),
+            ("transport", 0, 200, "synthetic", ["Transport problem", "200 Success"]),
+        ]
+        for name, local, tunnel, error, _expected in samples:
+            fixture["routes"].append({
+                "path": "/_next/static/evidence-" + name + ".js",
+                "sourceFile": "shared/gateway.conf",
+                "upstream": "http://gateway.invalid:9",
+                "localStatus": local, "tunnelStatus": tunnel, "localError": error,
+            })
+        for width, height, theme, forced in (
+            (1365, 900, "light", False),
+            (390, 844, "dark", False),
+            (320, 640, "light", True),
+        ):
+            with self.subTest(width=width, theme=theme, forced=forced):
+                page = self.session.open("/status/status.html", width, height, theme)
+                if forced:
+                    page.emulate_media(forced_colors="active", color_scheme=theme)
+                page.wait_for_selector(".app-card", timeout=8000)
+                page.locator("#routeFilter").fill("_next/static/evidence-")
+                for name, _local, _tunnel, _error, expected in samples:
+                    group = page.get_by_role(
+                        "group",
+                        name="Reported checks for /_next/static/evidence-" + name + ".js",
+                        exact=True,
+                    )
+                    group.wait_for(state="visible", timeout=8000)
+                    self.assertEqual(group.locator(".route-check-caption").inner_text(), "Last scan only")
+                    texts = group.locator(".route-check").evaluate_all(
+                        "els => els.map(el => el.textContent)"
+                    )
+                    self.assertEqual(len(texts), len(expected))
+                    for text, phrase in zip(texts, expected):
+                        self.assertIn(phrase, text)
+                    group.scroll_into_view_if_needed()
+                    self.assertTrue(group.evaluate("""el => {
+                        const bounds = el.getBoundingClientRect();
+                        return bounds.left >= -1 && bounds.right <= innerWidth + 1 &&
+                            [...el.querySelectorAll('.route-check')].every(chip => {
+                                const r = chip.getBoundingClientRect();
+                                return r.left >= bounds.left - 1 && r.right <= bounds.right + 1 &&
+                                    chip.scrollWidth <= chip.clientWidth + 1;
+                            });
+                    }"""), name)
+                    if name == "unknown":
+                        self.assertEqual(group.locator(".route-check--unknown").count(), 2)
+                        self.assertEqual(group.locator(".route-check--ok").count(), 0)
+                self._shot(page, f"SOURCE_RECONSTRUCTED_PREVIEW-route-evidence-{width}-{theme}-forced-{forced}.png")
+                self.session.close_page()
+
     def test_mobile_dark_cards_keep_actions_without_a_false_healthy_label(self):
         page = self.session.open("/status/status.html", 390, 844, "dark")
         page.wait_for_selector(".app-card", timeout=8000)

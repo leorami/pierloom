@@ -582,6 +582,29 @@
       :root[data-theme="light"] #themeToggle:hover{background:rgba(251,191,36,0.2);border-color:rgba(251,191,36,0.5)}
       
       /* Remove page-specific header overrides; rely on shared common.css */
+      #summaryChips .conflict-review, #workspaceScanMeta .conflict-review{min-height:44px;max-width:100%;box-sizing:border-box;padding:8px 14px;font:inherit;font-weight:700;white-space:normal;text-align:left;cursor:pointer;color:#fecaca;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.55);border-radius:999px}
+      @media (max-width:520px){
+        #summaryChips{align-items:center}
+        #summaryChips .conflict-review{flex:0 0 auto;width:84px;max-width:84px;height:44px;padding:4px 6px;font-size:11px;line-height:1.15;overflow:hidden}
+      }
+      :root[data-theme="light"] #summaryChips .conflict-review, :root[data-theme="light"] #workspaceScanMeta .conflict-review{color:#991b1b;background:#fef2f2;border-color:#b91c1c}
+      .conflict-review:hover{text-decoration:underline;text-underline-offset:3px}
+      .conflict-review:focus-visible,#conflictCardTitle:focus-visible{outline:2px solid var(--accent,#6aa6ff);outline-offset:3px}
+      #conflictCardTitle{scroll-margin-top:calc(var(--headerH,64px) + 16px);margin:0;width:fit-content;max-width:100%}
+      .route-checks{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+      .route-check{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 8px;max-width:100%;min-width:0;padding:6px 9px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:12px;line-height:1.4;box-sizing:border-box;overflow-wrap:anywhere}
+      .route-check-target{font-weight:600;min-width:0}
+      .route-check-result{font-weight:600;font-variant-numeric:tabular-nums;min-width:0}
+      .route-check--ok .route-check-result{color:#6ee7b7}
+      .route-check--warn .route-check-result{color:#fcd34d}
+      .route-check--err .route-check-result{color:#fca5a5}
+      .route-check-caption{flex:1 0 100%;font-size:11px;line-height:1.4;color:var(--text)}
+      .route-check--unknown{border-style:dashed}
+      .route-check--unknown .route-check-result{color:var(--text);font-weight:400}
+      :root[data-theme="light"] .route-check--ok .route-check-result{color:#166534}
+      :root[data-theme="light"] .route-check--warn .route-check-result{color:#92400e}
+      :root[data-theme="light"] .route-check--err .route-check-result{color:#b91c1c}
+      @media(forced-colors:active){.route-check,.route-check-caption{color:CanvasText!important;border-color:CanvasText}}
       
       /* Lucide icon animations */
       @keyframes spin {
@@ -630,7 +653,7 @@
         *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
       }
     </style>
-    <link rel="stylesheet" href="/status/common.v230-f96f79b66b28.css" data-dtp-shared-style="v230" />
+    <link rel="stylesheet" href="/status/common.v230-6796b1202962.css" data-dtp-shared-style="v230" />
     <style>
       /* Approved Applications experience: evidence-first, stable order, quiet cards. */
       body[data-page="status"] .container{max-width:1380px}
@@ -700,7 +723,7 @@
       :root[data-theme="light"] body[data-page="status"] #appsCard{--warn:#8b4b08;--err:#b42332}
       :root:not([data-theme="light"]) body[data-page="status"] #appsCard{--warn:#f6bf67;--err:#f8a5ad}
       @media(max-width:480px){
-        body[data-page="status"] .overviewCard{padding:8px 12px;margin-bottom:8px}
+        body[data-page="status"] .overviewCard{padding:8px 12px;margin-bottom:0}
         body[data-page="status"] #conflictCard{padding:10px 12px}
         body[data-page="status"] #conflicts{grid-template-columns:minmax(0,1fr)}
         body[data-page="status"] #appsCard > .card-header-row{margin-bottom:12px}
@@ -742,7 +765,7 @@
       }
     </style>
     <script src="/status/config.js"></script>
-    <script src="/status/common.v230-52fe914776d6.js"></script>
+    <script src="/status/common.v230-b3b9857c1891.js"></script>
   
     <style data-workspace-grammar>
       body > header nav[aria-label="Workspace"] a {
@@ -886,7 +909,7 @@
               <div class="header-main">
                 <span class="icon-badge settings"><i data-lucide="alert-triangle" stroke-width="2.5" style="width:18px;height:18px;"></i></span>
                 <div>
-                  <p class="card-title">Route Conflicts</p>
+                  <h2 class="card-title" id="conflictCardTitle" tabindex="-1">Route Conflicts</h2>
                   <p class="card-subtitle">Historical observations; verify current configuration before acting</p>
                 </div>
               </div>
@@ -1739,49 +1762,87 @@
           return up.replace(/:\d+.*$/, '').replace(/\/$/, '');
         }
       }
+      function reportedCheckStatus(raw){
+        if (Number.isSafeInteger(raw)) return raw;
+        if (typeof raw === 'string' && /^(0|[1-5]\d{2})$/.test(raw)) return Number(raw);
+        return null;
+      }
+      function reportedObservation(info){
+        if (!info || typeof info !== 'object' || Array.isArray(info)) return { code: null, kind: 'missing' };
+        const status = reportedCheckStatus(info.status);
+        if (status === null && typeof info.error === 'string' && info.error.trim()) return { code: null, kind: 'transport' };
+        if (status === 0) return { code: null, kind: 'none' };
+        if (status === null || status < 100 || status > 599) {
+          const absent = info.status == null || info.status === '';
+          return { code: null, kind: absent ? 'missing' : 'invalid' };
+        }
+        if (status < 200) return { code: status, kind: 'informational' };
+        if (status < 300) return { code: status, kind: 'success' };
+        if (status === 308) return { code: status, kind: 'redirect-permanent' };
+        if (status < 400) return { code: status, kind: 'redirect' };
+        if (status === 404) return { code: status, kind: 'not-found' };
+        if (status < 500) return { code: status, kind: 'client' };
+        return { code: status, kind: 'server' };
+      }
       function addStatusChips(container, route, targets, routes){
+        container.classList.add('route-checks');
+        container.setAttribute('role', 'group');
+        container.setAttribute('aria-label', 'Reported checks for ' + route);
+        const caption = document.createElement('span');
+        caption.className = 'route-check-caption';
+        caption.textContent = 'Last scan only';
+        container.appendChild(caption);
+        const phrases = {
+          missing: ['Not reported. Last scan only.', 'unknown'],
+          invalid: ['Invalid status. Last scan only.', 'unknown'],
+          transport: ['Transport problem. Last scan only: transport problem, distinct from an unknown reading', 'warn'],
+          none: ['No response. Last scan only: No response recorded on that scan', 'warn'],
+          informational: ['Informational. Last scan only.', 'unknown'],
+          success: ['Success. Last scan only.', 'ok'],
+          'redirect-permanent': ['Permanent redirect. Last scan only.', 'ok'],
+          redirect: ['Redirect. Last scan only.', 'warn'],
+          'not-found': ['Not found. Last scan only.', 'warn'],
+          client: ['Client error. Last scan only.', 'warn'],
+          server: ['Server error. Last scan only: Reported server error on that scan', 'err'],
+          absent: ['No targets reported. Last scan only.', 'unknown']
+        };
+        const append = (target, view) => {
+          const phrase = phrases[view.kind];
+          const badge = document.createElement('span');
+          badge.className = 'route-check route-check--' + phrase[1];
+          const name = document.createElement('span');
+          name.className = 'route-check-target';
+          name.textContent = target;
+          const result = document.createElement('span');
+          result.className = 'route-check-result';
+          result.textContent = view.code === null ? phrase[0] : view.code + ' ' + phrase[0];
+          badge.append(name, result);
+          container.appendChild(badge);
+        };
+        if (!targets.length) {
+          append('Checks', { code: null, kind: 'absent' });
+          return;
+        }
         for (const t of targets) {
           const info = (routes.summary?.[t] || {})[route];
-          if (!info) continue;
-          
           const labelName = (t === 'local-proxy') ? 'localhost' : t;
-          const code = Number.isSafeInteger(info.status) ? info.status : null;
-          if (code === null && typeof info.error === 'string' && info.error) {
-            container.appendChild(chip(labelName + ': transport problem', 'warn', 'Last scan only: transport problem, distinct from an unknown reading'));
-            continue;
-          }
-          if (code === null) continue;
-          const status = code;
-          let cls = 'err', reason = '';
-          // Treat 2xx as ok; 308 Permanent Redirect is also OK for prefixed routes
-          if (status >= 200 && status < 300) { cls = 'ok'; reason = 'Working correctly'; }
-          else if (status === 308) { cls = 'ok'; reason = 'Permanent redirect'; }
-          else if (status >= 300 && status < 400) { cls = 'warn'; reason = 'Redirect'; }
-          else if (status === 404) { cls = 'warn'; reason = 'Not found - check route configuration'; }
-          else if (status === 0) { cls = 'warn'; reason = 'No response recorded on that scan'; }
-          else if (status >= 400 && status < 500) { cls = 'warn'; reason = 'Client error - check route configuration'; }
-          else if (status >= 500) { cls = 'err'; reason = 'Reported server error on that scan'; }
-          
-          const label = `${labelName}: ${status}`;
-          const statusChip = chip(label, cls, 'Last scan only: ' + reason);
-          container.appendChild(statusChip);
+          append(labelName, reportedObservation(info));
         }
       }
       function severityOf(route, targets, routes){
-        // Treat 308 as ok, other 3xx/0 as warn. If ANY target is 5xx, it's an error.
+        // 308 stays accepted. Missing evidence is not a server error.
         let highestSev = 'ok';
         let foundAny = false;
         for (const t of targets){
           const info=(routes.summary?.[t]||{})[route];
           if (!info) continue;
           foundAny = true;
-          const s = info.status||0;
-          if (s >= 500) return 'err'; // Critical failure on any target
-          if (s === 0) { highestSev = 'warn'; continue; }
-          if (s >= 400) { highestSev = 'warn'; continue; }
-          if (s >= 300 && s < 400 && s !== 308) { highestSev = 'warn'; continue; }
+          const s = reportedCheckStatus(info.status);
+          if (s === null) { highestSev = 'warn'; continue; }
+          if (s >= 500) return 'err';
+          if (s === 0 || s >= 400 || (s >= 300 && s < 400 && s !== 308) || s < 200) highestSev = 'warn';
         }
-        return foundAny ? highestSev : 'err';
+        return foundAny ? highestSev : 'warn';
       }
       function applyFilter(routeGroups, filterValue, targets, routes){
         const q=(filterValue||'').trim().toLowerCase(); if(!q) return routeGroups;
@@ -2943,20 +3004,29 @@
         appendLabeledSummaryChip('Proxy URL', ngrokTxt);
         appendLabeledSummaryChip('Targets', targets.join(', ') || '—');
 
-        // Add conflict alert chip if any
+        // Route conflict navigation reports a count or a warnings-only fallback.
         const conf = routes.nginxConflicts || routes.conflictSummary || {};
-        if (conf.totalConflicts > 0) {
-          const c = chipEl('Reported conflicts', 'warn');
-          c.style.fontWeight = '700';
-          c.style.cursor = 'pointer';
-          c.onclick = () => { 
+        const conflictCount = Number(conf.totalConflicts);
+        const hasCount = Number.isSafeInteger(conflictCount) && conflictCount > 0;
+        const hasWarnings = Array.isArray(routes.nginxWarnings) && routes.nginxWarnings.length > 0;
+        if (hasCount || hasWarnings) {
+          const c = document.createElement('button');
+          c.type = 'button';
+          c.id = 'reviewRouteConflicts';
+          c.className = 'chip err conflict-review';
+          c.textContent = hasCount ? 'Review ' + conflictCount + ' route ' + (conflictCount === 1 ? 'conflict' : 'conflicts') : 'Review route warnings';
+          c.setAttribute('aria-controls', 'conflictCard');
+          c.onclick = () => {
             const el = document.getElementById('conflictCard');
-            if (el) {
-              el.classList.remove('hidden');
-              el.scrollIntoView({ behavior: 'smooth' });
-            }
+            const heading = document.getElementById('conflictCardTitle');
+            if (!el || !heading) return;
+            el.classList.remove('hidden');
+            if (heading.focus) heading.focus({ preventScroll: true });
+            const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            heading.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
           };
-          summaryWrap.appendChild(c);
+          const visibleSummary = document.getElementById('summaryChips') || summaryWrap;
+          visibleSummary.appendChild(c);
         }
 
         // Group by source file from metadata (data-driven)
@@ -3353,6 +3423,8 @@
 
         if (ackBtn) ackBtn.onclick = () => {
           conflictCard.classList.add('hidden');
+          const review = document.getElementById('reviewRouteConflicts');
+          if (review && review.focus) review.focus();
           window.DTP.showToast('Historical conflict report dismissed', 'info');
         };
         if (fixBtn) fixBtn.onclick = () => {

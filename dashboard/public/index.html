@@ -428,8 +428,11 @@
       }
       .dialog-modal h2 { margin: 0 0 8px 0 !important; font-size: 18px !important; color: var(--heading) !important; font-weight: 700 !important; }
       .dialog-modal p { margin: 0 0 24px 0 !important; font-size: 14px !important; color: var(--text) !important; line-height: 1.6 !important; white-space: pre-wrap !important; }
+      .dialog-modal[role="dialog"] { max-height: calc(100dvh - 32px); overflow-y: auto; overflow-wrap: anywhere; }
       .dialog-footer { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
-      .dialog-footer button { padding: 10px 20px; font-size: 14px; }
+      .dialog-footer button { padding: 10px 20px; font-size: 14px; min-height: 44px; max-width: 100%; white-space: normal; }
+      .dialog-footer button:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; }
+      @media (prefers-reduced-motion: reduce) { .dialog-footer button { transition: none; } }
       .dialog-btn-cancel { background: var(--btnBg); color: var(--btnText); border: 1px solid var(--btnBorder); }
       .dialog-btn-cancel:hover { background: var(--btnBgHover); }
       .dialog-btn-ok { background: #2459c3; color: #ffffff; border: none; }
@@ -442,13 +445,26 @@
 
       .toast-container {
         position: fixed;
-        bottom: 24px;
-        right: 24px;
+        bottom: max(16px, env(safe-area-inset-bottom));
+        right: max(16px, env(safe-area-inset-right));
         z-index: 11000;
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 8px;
+        width: min(380px, calc(100% - 32px));
+        max-height: 45dvh;
+        overflow-y: auto;
       }
+      .toast-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+      .toast-heading { display: block; font-size: 13px; margin-bottom: 3px; }
+      .toast-message { display: block; line-height: 1.45; white-space: pre-wrap; }
+      .toast .toast-dismiss { flex: 0 0 44px; width: 44px; height: 44px; border: 0; background: transparent; color: inherit; font-size: 24px; cursor: pointer; }
+      #routeRecovery { margin-top: 12px; min-width: 0; }
+      #routeRecovery h3, #routeRecovery h4 { margin: 10px 0 4px; }
+      #routeRecovery ul { margin: 0; padding-left: 18px; overflow-wrap: anywhere; }
+      #routeRecoveryAuthorize { min-height: 44px; max-width: 100%; white-space: normal; }
+      .toast.error { border-left-color: var(--err, #ef4444); }
+      .toast.warning { border-left-color: var(--warn, #f59e0b); }
       .toast {
         background: var(--panel);
         color: var(--text);
@@ -1178,12 +1194,27 @@
             <p class="pri-note" id="routeConnectionNext" role="status" aria-live="polite"></p>
           </section>
           <p id="routeCheckEvidence" class="info-box" role="status" aria-live="polite" hidden></p>
+          <section id="routeRecovery" class="route-recovery" hidden aria-labelledby="routeRecoveryTitle">
+            <h3 id="routeRecoveryTitle">Recovery review</h3>
+            <h4>Observed</h4>
+            <ul id="routeRecoveryObserved"></ul>
+            <h4>Unknown</h4>
+            <ul id="routeRecoveryUnknown"></ul>
+            <h4>What may be wrong</h4>
+            <p id="routeRecoveryInference"></p>
+            <ul id="routeRecoveryHypotheses"></ul>
+            <h4>Safe next</h4>
+            <ul id="routeRecoveryNext"></ul>
+            <button type="button" id="routeRecoveryAuthorize" hidden>Authorize one scoped change</button>
+            <h4>Outcome</h4>
+            <p id="routeRecoveryOutcome" role="status"></p>
+          </section>
         </div>
 
-        <!-- Secure mode: Heal/Reindex endpoints are blocked; do not advertise them -->
+        <!-- Secure mode: legacy heal endpoints stay blocked. Scoped recovery is a separate confirmation. -->
         <div class="tool-card" id="secureCapabilityNote">
           <h2>Healing &amp; Reindex</h2>
-          <p>Automated heal and knowledge reindex controls are unavailable under secure management policy. Use Check Route for a truthful read-only observation.</p>
+          <p>Legacy heal and reindex controls stay unavailable. A scoped recovery can be authorized from Check Route after a real observation, and it is not a success until a later read-only check says so.</p>
           <div class="info-box">
             <strong>Why:</strong> Those actions are blocked as unsettled legacy management — the Dashboard does not offer buttons that cannot succeed.
           </div>
@@ -1324,6 +1355,7 @@
       </div>
     </div>
     
+    <script src="/status/intelligent-recovery.js"></script>
     <script>
       // Initialize theme
       window.DTP.initTheme();
@@ -1362,64 +1394,139 @@
         if (!container) {
           container = document.createElement('div');
           container.className = 'toast-container';
+          container.setAttribute('role', 'region');
+          container.setAttribute('aria-label', 'Notifications');
           document.body.appendChild(container);
         }
-        
+        const tone = ['success', 'error', 'warning', 'info'].includes(type) ? type : 'info';
+        const labels = { success: 'Success', error: 'Error', warning: 'Warning', info: 'Notice' };
         const toast = document.createElement('div');
-        toast.className = `toast ${type}`;
-        toast.textContent = message;
+        toast.className = 'toast ' + tone;
+        const copy = document.createElement('div');
+        copy.className = 'toast-copy';
+        copy.setAttribute('role', tone === 'error' ? 'alert' : 'status');
+        copy.setAttribute('aria-atomic', 'true');
+        const heading = document.createElement('strong');
+        heading.className = 'toast-heading';
+        const detail = document.createElement('span');
+        detail.className = 'toast-message';
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'toast-dismiss';
+        close.setAttribute('aria-label', 'Dismiss notification');
+        close.textContent = '\u00d7';
+        copy.append(heading, detail);
+        toast.append(copy, close);
         container.appendChild(toast);
-        
         setTimeout(() => {
-          toast.classList.add('fade-out');
-          setTimeout(() => toast.remove(), 300);
-        }, 4000);
+          if (!toast.isConnected) return;
+          heading.textContent = labels[tone];
+          detail.textContent = message == null ? '' : String(message);
+        }, 50);
+        let timer;
+        let hovered = false;
+        let previousFocus;
+        const pause = () => clearTimeout(timer);
+        const dismiss = () => {
+          pause();
+          const restore = toast.contains(document.activeElement);
+          toast.remove();
+          if (restore && previousFocus && previousFocus.isConnected) previousFocus.focus();
+        };
+        const resume = () => {
+          pause();
+          if (toast.isConnected && tone !== 'error' && !hovered && !toast.contains(document.activeElement)) {
+            timer = setTimeout(dismiss, 6000);
+          }
+        };
+        toast.addEventListener('pointerenter', () => { hovered = true; pause(); });
+        toast.addEventListener('pointerleave', () => { hovered = false; resume(); });
+        toast.addEventListener('focusin', event => {
+          if (!toast.contains(event.relatedTarget)) previousFocus = event.relatedTarget;
+          pause();
+        });
+        toast.addEventListener('focusout', () => setTimeout(resume, 0));
+        close.addEventListener('click', dismiss);
+        resume();
       }
 
+      let dialogSequence = 0;
       function showDialog(options = {}) {
         return new Promise((resolve) => {
+          const previousFocus = document.activeElement;
           const overlay = document.createElement('div');
           overlay.className = 'dialog-overlay';
-          
           const modal = document.createElement('div');
           modal.className = 'dialog-modal';
-          
+          modal.setAttribute('role', 'dialog');
+          modal.setAttribute('aria-modal', 'true');
+          const id = 'dtp-dialog-' + (++dialogSequence);
           const title = document.createElement('h2');
+          title.id = id + '-title';
           title.textContent = options.title || 'Confirm';
+          modal.setAttribute('aria-labelledby', title.id);
           modal.appendChild(title);
-          
           const msg = document.createElement('p');
+          msg.id = id + '-message';
           msg.textContent = options.message || '';
+          if (msg.textContent) modal.setAttribute('aria-describedby', msg.id);
           modal.appendChild(msg);
-          
           const footer = document.createElement('div');
           footer.className = 'dialog-footer';
-          
-          if (options.type === 'confirm') {
-            const cancelBtn = document.createElement('button');
+          const isConfirm = options.type === 'confirm';
+          let cancelBtn;
+          const okBtn = document.createElement('button');
+          const isTopmost = () => Array.from(document.querySelectorAll('.dialog-overlay')).at(-1) === overlay;
+          const initialFocus = () => (cancelBtn || okBtn).focus();
+          let closed = false;
+          function finish(value) {
+            if (closed) return;
+            closed = true;
+            document.removeEventListener('keydown', onKey, true);
+            document.removeEventListener('focusin', onFocus, true);
+            const wasTopmost = isTopmost();
+            overlay.remove();
+            if (wasTopmost && previousFocus && previousFocus.isConnected) previousFocus.focus();
+            resolve(value);
+          }
+          function onKey(event) {
+            if (!isTopmost()) return;
+            if (event.key === 'Escape') {
+              event.preventDefault();
+              event.stopPropagation();
+              finish(!isConfirm);
+            } else if (event.key === 'Tab') {
+              const first = cancelBtn || okBtn;
+              const last = okBtn;
+              const active = document.activeElement;
+              if (!modal.contains(active) || (event.shiftKey ? active === first : active === last)) {
+                event.preventDefault();
+                (event.shiftKey ? last : first).focus();
+              }
+            }
+          }
+          function onFocus(event) {
+            if (isTopmost() && !modal.contains(event.target)) initialFocus();
+          }
+          if (isConfirm) {
+            cancelBtn = document.createElement('button');
+            cancelBtn.type = 'button';
             cancelBtn.className = 'dialog-btn-cancel';
             cancelBtn.textContent = options.cancelText || 'Cancel';
-            cancelBtn.onclick = () => {
-              overlay.remove();
-              resolve(false);
-            };
+            cancelBtn.onclick = () => finish(false);
             footer.appendChild(cancelBtn);
           }
-          
-          const okBtn = document.createElement('button');
+          okBtn.type = 'button';
           okBtn.className = 'dialog-btn-ok';
           okBtn.textContent = options.okText || 'OK';
-          okBtn.onclick = () => {
-            overlay.remove();
-            resolve(true);
-          };
+          okBtn.onclick = () => finish(true);
           footer.appendChild(okBtn);
-          
           modal.appendChild(footer);
           overlay.appendChild(modal);
           document.body.appendChild(overlay);
-          
-          okBtn.focus();
+          document.addEventListener('keydown', onKey, true);
+          document.addEventListener('focusin', onFocus, true);
+          initialFocus();
         });
       }
       
@@ -2254,6 +2361,91 @@
         write('routeConnection-destination-state', connectionStateLabel[view.nodes.destination] || 'Unknown');
         write('routeConnectionNext', view.next);
       }
+      let recoveryAuthorizedRoute = '';
+      function fillRecoveryList(id, values, emptyText) {
+        const list = document.getElementById(id);
+        if (!list) return;
+        list.textContent = '';
+        const rows = values && values.length ? values : (emptyText ? [emptyText] : []);
+        for (const value of rows) {
+          const li = document.createElement('li');
+          li.textContent = value;
+          list.appendChild(li);
+        }
+      }
+      function renderRecoveryReview(review, outcomeNote) {
+        const root = document.getElementById('routeRecovery');
+        if (!root || !review) return;
+        root.hidden = false;
+        root.dataset.recoveryState = review.state || 'unknown';
+        root.dataset.inference = review.inference || 'unavailable';
+        const observed = (review.observed || []).map(entry => entry.label + ': ' + entry.value);
+        fillRecoveryList('routeRecoveryObserved', observed, 'Nothing from this check was usable.');
+        fillRecoveryList('routeRecoveryUnknown', review.unknown || [], 'Nothing further was marked unknown.');
+        const inference = document.getElementById('routeRecoveryInference');
+        const hypotheses = review.mayBeWrong || [];
+        if (inference) {
+          inference.textContent = review.inference === 'completed'
+            ? 'A consented local inference cited this observation.'
+            : 'Inference did not complete. No cause is shown.';
+        }
+        fillRecoveryList('routeRecoveryHypotheses', hypotheses.map(entry => entry.text));
+        fillRecoveryList('routeRecoveryNext', review.safeNext || [], 'No next step was reported.');
+        const authorize = document.getElementById('routeRecoveryAuthorize');
+        const routeItem = (review.observed || []).find(entry => entry.id && entry.id.indexOf('route:') === 0);
+        const route = routeItem ? routeItem.value : '';
+        if (authorize) {
+          const offer = review.repairOffered === true && review.state === 'observed' && route;
+          authorize.hidden = !offer;
+          authorize.disabled = !offer;
+          authorize.onclick = async () => {
+            if (!offer || authorize.disabled) return;
+            const confirmed = await showDialog({
+              type: 'confirm',
+              title: 'Authorize one scoped change',
+              message: 'Authorize one change for ' + route + ' only. This does not verify the result. A later read-only check decides whether it succeeded.',
+              okText: 'Authorize',
+              cancelText: 'Cancel'
+            });
+            if (!confirmed) {
+              recoveryAuthorizedRoute = '';
+              const outcome = document.getElementById('routeRecoveryOutcome');
+              if (outcome) outcome.textContent = 'Not authorized. No change was requested.';
+              return;
+            }
+            recoveryAuthorizedRoute = route;
+            const outcome = document.getElementById('routeRecoveryOutcome');
+            if (outcome) outcome.textContent = 'Authorization recorded for ' + route + ' only. Outcome is not verified until the next read-only check.';
+            root.dataset.outcome = 'not_verified';
+          };
+        }
+        const outcome = document.getElementById('routeRecoveryOutcome');
+        if (outcome) {
+          if (outcomeNote === 'succeeded') {
+            outcome.textContent = 'The later read-only check succeeded. The earlier action response was not the proof.';
+            root.dataset.outcome = 'succeeded';
+          } else if (outcomeNote === 'not_verified') {
+            outcome.textContent = 'Authorization recorded for ' + recoveryAuthorizedRoute + ' only. This check did not verify the recovery.';
+            root.dataset.outcome = 'not_verified';
+          } else {
+            outcome.textContent = 'No recovery has been verified.';
+            root.dataset.outcome = 'not_attempted';
+          }
+        }
+      }
+      function presentRecovery(audit) {
+        const api = window.PierloomRecovery;
+        if (!api) return;
+        const completion = typeof window.__recoveryCompletion === 'function' ? window.__recoveryCompletion(audit) : null;
+        const review = api.review(audit, completion);
+        let outcomeNote = null;
+        if (recoveryAuthorizedRoute) {
+          const judged = api.recoveryOutcome({ action: { ok: true }, followUp: audit });
+          const routeItem = (review.observed || []).find(entry => entry.id && entry.id.indexOf('route:') === 0);
+          if (routeItem && routeItem.value === recoveryAuthorizedRoute) outcomeNote = judged.succeeded ? 'succeeded' : 'not_verified';
+        }
+        renderRecoveryReview(review, outcomeNote);
+      }
       function showRouteCheckObservation(res) {
         if (res && res.healingPerformed === true) {
           showError(new Error('Unexpected healingPerformed=true from read-only route check'));
@@ -2319,6 +2511,7 @@
             phase: 'result',
             audit: res
           }));
+          presentRecovery(res);
         } catch (e) {
           // Auth/session/capability unavailable or HTTP error — honest no-diagnosis.
           output.className = 'result-content';
@@ -2333,6 +2526,7 @@
             meta: selectedRouteMeta(requested),
             phase: 'unavailable'
           }));
+          presentRecovery(null);
         } finally {
           routeCheckPending = false;
           button.disabled = false;

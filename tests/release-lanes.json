@@ -163,6 +163,8 @@
       "tests/security/pierloom-route-review.test.cjs",
       "tests/security/pierloom-connection-visibility.test.cjs",
       "tests/security/pierloom-connection-experience.test.cjs",
+      "tests/security/pierloom-intelligent-recovery.test.cjs",
+      "tests/security/pierloom-route-response-evidence.test.cjs",
       "tests/security/v179-production-auth-prefix-parity.test.cjs",
       "tests/security/v190-private-api-regex-auth-precedence.test.cjs",
       "tests/security/v191-calliope-agent-envelope.test.cjs",
@@ -242,6 +244,7 @@
       "tests/visuals/test_pierloom_route_review_browser.py",
       "tests/visuals/test_pierloom_choice_controls_browser.py",
       "tests/visuals/test_pierloom_first_use_recovery_browser.py",
+      "tests/visuals/test_pierloom_intelligent_recovery_browser.py",
       "tests/visuals/test_pierloom_connect_contrast_browser.py",
       "tests/visuals/test_pierloom_connection_visibility_browser.py",
       "tests/visuals/test_pierloom_notification_rules_browser.py"
