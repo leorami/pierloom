@@ -745,14 +745,11 @@
     close.className = 'toast-dismiss';
     close.setAttribute('aria-label', 'Dismiss notification');
     close.textContent = '\u00d7';
+    heading.textContent = labels[tone];
+    detail.textContent = message == null ? '' : String(message);
     copy.append(heading, detail);
     toast.append(copy, close);
     container.appendChild(toast);
-    setTimeout(() => {
-      if (!toast.isConnected) return;
-      heading.textContent = labels[tone];
-      detail.textContent = message == null ? '' : String(message);
-    }, 50);
     let timer;
     let hovered = false;
     let previousFocus;

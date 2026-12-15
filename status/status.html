@@ -583,6 +583,10 @@
       
       /* Remove page-specific header overrides; rely on shared common.css */
       #summaryChips .conflict-review, #workspaceScanMeta .conflict-review{min-height:44px;max-width:100%;box-sizing:border-box;padding:8px 14px;font:inherit;font-weight:700;white-space:normal;text-align:left;cursor:pointer;color:#fecaca;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.55);border-radius:999px}
+      @media (max-width:520px){
+        #summaryChips{align-items:center}
+        #summaryChips .conflict-review{flex:0 0 auto;width:84px;max-width:84px;height:44px;padding:4px 6px;font-size:11px;line-height:1.15;overflow:hidden}
+      }
       :root[data-theme="light"] #summaryChips .conflict-review, :root[data-theme="light"] #workspaceScanMeta .conflict-review{color:#991b1b;background:#fef2f2;border-color:#b91c1c}
       .conflict-review:hover{text-decoration:underline;text-underline-offset:3px}
       .conflict-review:focus-visible,#conflictCardTitle:focus-visible{outline:2px solid var(--accent,#6aa6ff);outline-offset:3px}
@@ -719,7 +723,7 @@
       :root[data-theme="light"] body[data-page="status"] #appsCard{--warn:#8b4b08;--err:#b42332}
       :root:not([data-theme="light"]) body[data-page="status"] #appsCard{--warn:#f6bf67;--err:#f8a5ad}
       @media(max-width:480px){
-        body[data-page="status"] .overviewCard{padding:8px 12px;margin-bottom:8px}
+        body[data-page="status"] .overviewCard{padding:8px 12px;margin-bottom:0}
         body[data-page="status"] #conflictCard{padding:10px 12px}
         body[data-page="status"] #conflicts{grid-template-columns:minmax(0,1fr)}
         body[data-page="status"] #appsCard > .card-header-row{margin-bottom:12px}
@@ -761,7 +765,7 @@
       }
     </style>
     <script src="/status/config.js"></script>
-    <script src="/status/common.v230-2f4f1a9331c0.js"></script>
+    <script src="/status/common.v230-b3b9857c1891.js"></script>
   
     <style data-workspace-grammar>
       body > header nav[aria-label="Workspace"] a {
