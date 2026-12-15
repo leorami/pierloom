@@ -415,8 +415,8 @@
         backdrop-filter: blur(4px);
       }
       .dialog-modal {
-        background: #ffffff;
-        color: #111827;
+        background: var(--panel);
+        color: var(--text);
         border-radius: 16px;
         width: 100%;
         max-width: 440px;
@@ -424,16 +424,21 @@
         display: flex;
         flex-direction: column;
         padding: 24px;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--border);
       }
-      .dialog-modal h2 { margin: 0 0 8px 0 !important; font-size: 18px !important; color: #111827 !important; font-weight: 700 !important; }
-      .dialog-modal p { margin: 0 0 24px 0 !important; font-size: 14px !important; color: #4b5563 !important; line-height: 1.6 !important; white-space: pre-wrap !important; }
-      .dialog-footer { display: flex; justify-content: flex-end; gap: 10px; }
+      .dialog-modal h2 { margin: 0 0 8px 0 !important; font-size: 18px !important; color: var(--heading) !important; font-weight: 700 !important; }
+      .dialog-modal p { margin: 0 0 24px 0 !important; font-size: 14px !important; color: var(--text) !important; line-height: 1.6 !important; white-space: pre-wrap !important; }
+      .dialog-footer { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
       .dialog-footer button { padding: 10px 20px; font-size: 14px; }
-      .dialog-btn-cancel { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
-      .dialog-btn-cancel:hover { background: #e5e7eb; }
-      .dialog-btn-ok { background: #2563eb; color: #ffffff; border: none; }
+      .dialog-btn-cancel { background: var(--btnBg); color: var(--btnText); border: 1px solid var(--btnBorder); }
+      .dialog-btn-cancel:hover { background: var(--btnBgHover); }
+      .dialog-btn-ok { background: #2459c3; color: #ffffff; border: none; }
       .dialog-btn-ok:hover { background: #1d4ed8; }
+      @media (forced-colors: active) {
+        .dialog-modal { background: Canvas; color: CanvasText; border-color: CanvasText; }
+        .dialog-modal h2, .dialog-modal p { color: CanvasText !important; }
+        .dialog-btn-cancel, .dialog-btn-ok { background: ButtonFace; color: ButtonText; border: 1px solid ButtonText; }
+      }
 
       .toast-container {
         position: fixed;
@@ -445,16 +450,17 @@
         gap: 10px;
       }
       .toast {
-        background: #ffffff;
-        color: #111827;
+        background: var(--panel);
+        color: var(--text);
         padding: 14px 20px;
         border-radius: 12px;
         box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
         display: flex;
         align-items: center;
         gap: 12px;
-        min-width: 300px;
-        border: 1px solid #e5e7eb;
+        min-width: 0;
+        width: min(300px, calc(100vw - 32px));
+        border: 1px solid var(--border);
         border-left: 4px solid #3b82f6;
         font-weight: 500;
         font-size: 14px;
@@ -463,6 +469,9 @@
       .toast.success { border-left-color: #10b981; }
       .toast.error { border-left-color: #ef4444; }
       .toast.info { border-left-color: #3b82f6; }
+      @media (forced-colors: active) {
+        .toast { background: Canvas; color: CanvasText; border-color: CanvasText; }
+      }
       @keyframes toastIn { 
         from { transform: translateX(100%) scale(0.9); opacity: 0; } 
         to { transform: translateX(0) scale(1); opacity: 1; } 
@@ -610,9 +619,13 @@
         --route-focus: #8cbbff;
         background: var(--panel);
       }
+      #routeModal .modal {
+        min-height: 0;
+        padding-bottom: 2px;
+      }
       #routeModal .modal-header {
-        max-height: 220px;
-        overflow: auto;
+        flex-shrink: 0;
+        overflow: visible;
       }
       :root[data-theme="light"] #routeModal .modal {
         --muted: #465875;
@@ -664,6 +677,83 @@
         #routeModal input[type="text"], #routeModal select { border-color: ButtonText; }
         #routeModal :is(button, a, input, select, summary, [tabindex="-1"]):focus-visible { outline-color: Highlight; }
       }
+      /* Shared native choice controls. Same rules as the hashed status stylesheet. */
+      :root {
+        --choice-border: #8ea3c4;
+        --choice-fill: #121a2b;
+        --choice-mark: #0b1220;
+        --choice-accent: #8cbbff;
+      }
+      :root[data-theme="light"] {
+        --choice-border: #3d5274;
+        --choice-fill: #ffffff;
+        --choice-mark: #ffffff;
+        --choice-accent: #2458b5;
+      }
+      input[type="checkbox"]:not(.toggle-checkbox),
+      input[type="radio"] {
+        appearance: none;
+        -webkit-appearance: none;
+        box-sizing: border-box;
+        width: 1.125rem;
+        height: 1.125rem;
+        margin: 0.15rem 0.5rem 0 0;
+        flex: 0 0 auto;
+        border: 2px solid var(--choice-border);
+        background: var(--choice-fill);
+        color: var(--choice-mark);
+        vertical-align: middle;
+      }
+      input[type="radio"] { border-radius: 50%; }
+      input[type="checkbox"]:not(.toggle-checkbox) { border-radius: 4px; }
+      input[type="checkbox"]:not(.toggle-checkbox):checked {
+        background-color: var(--choice-accent);
+        border-color: var(--choice-accent);
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='none' stroke='%230b1220' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M3.5 8.2 6.4 11.1 12.5 4.8'/></svg>");
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: 0.8rem 0.8rem;
+      }
+      :root[data-theme="light"] input[type="checkbox"]:not(.toggle-checkbox):checked {
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M3.5 8.2 6.4 11.1 12.5 4.8'/></svg>");
+      }
+      input[type="checkbox"]:not(.toggle-checkbox):indeterminate {
+        background-color: var(--choice-accent);
+        border-color: var(--choice-accent);
+        background-image: linear-gradient(var(--choice-mark), var(--choice-mark));
+        background-size: 0.55rem 2px;
+        background-position: center;
+        background-repeat: no-repeat;
+      }
+      input[type="radio"]:checked {
+        background-color: var(--choice-fill);
+        border-color: var(--choice-accent);
+        background-image: radial-gradient(circle, var(--choice-accent) 0 42%, transparent 46%);
+      }
+      input[type="checkbox"]:not(.toggle-checkbox):focus-visible,
+      input[type="radio"]:focus-visible {
+        outline: 2px solid var(--choice-accent);
+        outline-offset: 2px;
+      }
+      input[type="checkbox"]:not(.toggle-checkbox):disabled,
+      input[type="radio"]:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      @media (forced-colors: active) {
+        input[type="checkbox"]:not(.toggle-checkbox),
+        input[type="radio"] {
+          appearance: auto;
+          -webkit-appearance: auto;
+          background: ButtonFace;
+          background-image: none;
+          border: 1px solid ButtonText;
+          color: ButtonText;
+          forced-color-adjust: auto;
+        }
+        input[type="checkbox"]:not(.toggle-checkbox):focus-visible,
+        input[type="radio"]:focus-visible { outline-color: Highlight; }
+      }
 /* Dedicated local check evidence. The existing captured-route status remains authoritative. */
 #routeCheckEvidence{--check-tone:var(--accent);--check-bg:var(--panel);position:relative;display:block;margin:14px 0 0;padding:14px 14px 14px 16px;border:1px solid var(--border);border-inline-start:3px solid var(--check-tone);border-radius:10px;background:var(--check-bg);background:color-mix(in srgb,var(--check-tone) 5%,var(--check-bg));color:var(--text);font-size:14px;font-weight:650;line-height:1.5;overflow-wrap:anywhere;min-width:0}
 #routeCheckEvidence[hidden]{display:none}
@@ -699,6 +789,35 @@
 #routeModal .pri-note{margin:10px 0 0;font-size:12px;line-height:1.5;color:var(--pri-note)}
 @media(max-width:540px){#routeModal .pri-grid{grid-template-columns:minmax(0,1fr)}#routeModal .pri-node{flex-direction:row;align-items:center;padding:8px 10px}#routeModal .pri-connector{height:10px;border-top:0;border-inline-start:2px dotted var(--pri-note);width:0;margin-inline-start:25px;justify-self:start}#routeModal .pri-icon{width:28px;height:28px}}
 @media(forced-colors:active){#routeModal .pri-icon{display:none}#routeModal .pri-node,#routeModal .pri-view,#routeModal .pri-draft{border-color:CanvasText}#routeModal .pri-connector{border-color:CanvasText}#routeModal .pri-label,#routeModal .pri-note{color:CanvasText}}
+/* Saved connection facts. Reachability is only the separate check evidence. */
+#routeConnection.pri-view{--pri-path:#c6b0ff;--pri-proxy:#a3c8ff;--pri-upstream:#9ce7d5;--pri-note:#b7c5db;border:1px solid var(--border);background:var(--panel);border-radius:13px;padding:12px;margin:14px 0;min-width:0;overflow-wrap:anywhere}
+#routeConnection[hidden]{display:none}
+:root[data-theme="light"] #routeConnection.pri-view{--pri-path:#7049ae;--pri-proxy:#245bb8;--pri-upstream:#08766d;--pri-note:#465875}
+#routeConnection .pri-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+#routeConnection .pri-title{font-size:15px;color:var(--heading);margin:0}
+#routeConnection .pri-draft{font-size:12px;font-weight:650;border:1px solid var(--border);padding:3px 8px;border-radius:6px;color:var(--text)}
+#routeConnection .route-connection-app{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:0 0 10px;min-width:0}
+#routeConnection .pri-grid{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch}
+#routeConnection .pri-node{min-width:0;display:flex;flex-direction:row;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--bg);background:color-mix(in srgb,var(--role) 7%,var(--panel));color:var(--role)}
+#routeConnection .pri-path{--role:var(--pri-path)}
+#routeConnection .pri-proxy{--role:var(--pri-proxy)}
+#routeConnection .pri-upstream{--role:var(--pri-upstream)}
+#routeConnection .pri-icon{display:block;width:32px;height:32px;flex:none}
+#routeConnection .pri-icon svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#routeConnection .pri-content{min-width:0;display:flex;flex-direction:column;gap:4px}
+#routeConnection .pri-label{font-size:12px;font-weight:700}
+#routeConnection .pri-value{font-size:13px;font-weight:650;color:var(--text);overflow-wrap:anywhere}
+#routeConnection .pri-state{font-size:12px;font-weight:700;color:var(--text)}
+#routeConnection .pri-connector{height:10px;border-top:0;border-inline-start:2px dotted var(--pri-note);width:0;margin-inline-start:25px;justify-self:start}
+#routeConnection .pri-note{margin:10px 0 0;font-size:12px;line-height:1.5;color:var(--pri-note)}
+#routeConnection[data-connection-state="verified"]{--pri-note:#16c784}
+#routeConnection[data-connection-state="observed"]{--pri-note:#f59e0b}
+#routeConnection[data-connection-state="unavailable"],#routeConnection[data-connection-state="unknown"]{--pri-note:#a5b5cd}
+:root[data-theme="light"] #routeConnection[data-connection-state="verified"]{--pri-note:#147b52}
+:root[data-theme="light"] #routeConnection[data-connection-state="observed"]{--pri-note:#a56712}
+:root[data-theme="light"] #routeConnection[data-connection-state="unavailable"],:root[data-theme="light"] #routeConnection[data-connection-state="unknown"]{--pri-note:#52637b}
+@media(max-width:540px){#routeConnection .pri-icon{width:28px;height:28px}}
+@media(forced-colors:active){#routeConnection .pri-icon{display:none}#routeConnection,#routeConnection .pri-node,#routeConnection .pri-draft{border-color:CanvasText}#routeConnection .pri-connector{border-color:CanvasText}#routeConnection .pri-label,#routeConnection .pri-note,#routeConnection .pri-state,#routeConnection .pri-value{color:CanvasText}}
     </style>
     <script>
       // Inline config and theme management
@@ -843,6 +962,46 @@
             <button id="btnAudit" class="primary">Check Route</button>
           </div>
           <div id="routeCheckScope"><span class="check-scope-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></svg></span><div class="check-scope-copy"><strong>Local reachability only</strong>Does not establish public tunnel availability or overall application health.</div></div>
+          <section id="routeConnection" class="route-connection pri-view" hidden aria-labelledby="routeConnectionTitle">
+            <div class="pri-heading">
+              <h3 class="pri-title" id="routeConnectionTitle">Connection</h3>
+              <span class="pri-draft" id="routeConnectionState">Unknown</span>
+            </div>
+            <div class="route-connection-app">
+              <span class="pri-label">Application</span>
+              <span class="pri-value" id="routeConnection-app">Unknown</span>
+              <span class="pri-state" id="routeConnection-app-state">Unknown</span>
+            </div>
+            <div class="pri-grid">
+              <div class="pri-node pri-path">
+                <span class="pri-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><circle cx="16" cy="16" r="11"/><path d="M5 16h22M16 5c6 6 6 16 0 22M16 5c-6 6-6 16 0 22"/></svg></span>
+                <div class="pri-content">
+                  <span class="pri-label">Configured route</span>
+                  <span class="pri-value" id="routeConnection-route">Unknown</span>
+                  <span class="pri-state" id="routeConnection-route-state">Unknown</span>
+                </div>
+              </div>
+              <span class="pri-connector" aria-hidden="true"></span>
+              <div class="pri-node pri-proxy">
+                <span class="pri-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><rect x="4" y="4" width="9" height="9" rx="2"/><rect x="19" y="19" width="9" height="9" rx="2"/><path d="M13 8.5h7a4 4 0 0 1 4 4V19M8.5 13v7a4 4 0 0 0 4 4H19"/></svg></span>
+                <div class="pri-content">
+                  <span class="pri-label">Pierloom proxy</span>
+                  <span class="pri-value" id="routeConnection-proxy">Local proxy</span>
+                  <span class="pri-state" id="routeConnection-proxy-state">Unknown</span>
+                </div>
+              </div>
+              <span class="pri-connector" aria-hidden="true"></span>
+              <div class="pri-node pri-upstream">
+                <span class="pri-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><rect x="3" y="5" width="26" height="20" rx="3"/><path d="m9 11 5 4-5 4m9 0h5M12 29h8"/></svg></span>
+                <div class="pri-content">
+                  <span class="pri-label">Destination service</span>
+                  <span class="pri-value" id="routeConnection-destination">Unknown</span>
+                  <span class="pri-state" id="routeConnection-destination-state">Unknown</span>
+                </div>
+              </div>
+            </div>
+            <p class="pri-note" id="routeConnectionNext" role="status" aria-live="polite"></p>
+          </section>
           <p id="routeCheckEvidence" class="info-box" role="status" aria-live="polite" hidden></p>
         </div>
 
@@ -1212,8 +1371,11 @@
               
               byConfig[configFile].sort().forEach(route => {
                 const opt = document.createElement('option');
+                const info = meta[route] || {};
                 opt.value = route;
                 opt.textContent = route;
+                opt.dataset.sourceFile = typeof info.sourceFile === 'string' ? info.sourceFile : '';
+                opt.dataset.upstream = typeof info.upstream === 'string' ? info.upstream : '';
                 optgroup.appendChild(opt);
               });
               
@@ -1428,6 +1590,113 @@
       syncRouteReview();
       
       // Check Route — bounded authenticated ai/audit only; never claim repair.
+      const connectionStateLabel = {
+        configured: 'Configured',
+        observed: 'Observed',
+        verified: 'Verified',
+        unavailable: 'Unavailable',
+        unknown: 'Unknown'
+      };
+      function classifyRouteConnection(input) {
+        const route = input && typeof input.route === 'string' ? input.route : '';
+        const meta = input && input.meta && typeof input.meta === 'object' ? input.meta : {};
+        const sourceFile = typeof meta.sourceFile === 'string' ? meta.sourceFile : '';
+        const identity = sourceFile.split('/').pop().replace(/\.conf$/i, '').trim();
+        const destination = typeof meta.upstream === 'string' ? meta.upstream.trim() : '';
+        const nodes = {
+          app: identity ? 'configured' : 'unknown',
+          route: route ? 'configured' : 'unknown',
+          proxy: 'configured',
+          destination: destination ? 'configured' : 'unknown'
+        };
+        let state = identity && destination && route ? 'configured' : 'unknown';
+        let next = state === 'configured'
+          ? 'Saved configuration. Not a live connection. Check this route to observe local reachability.'
+          : 'This saved route is missing an application identity or destination. Review the route configuration. Do not treat it as connected.';
+        const phase = input && input.phase;
+        const audit = input && input.audit;
+        if (phase === 'unavailable') {
+          state = 'unavailable';
+          next = 'The check could not run. Confirm you are signed in and try again. No repair was attempted.';
+        } else if (phase === 'result' && audit && typeof audit === 'object') {
+          const summary = audit.summary && typeof audit.summary === 'object' ? audit.summary : {};
+          const unauthorized = audit.healingPerformed === true || summary.healingPerformed === true;
+          const verified = !unauthorized
+            && audit.ok === true
+            && summary.reachable === true
+            && summary.mode === 'LOCAL_HTTP_HEAD_ONLY'
+            && summary.route === route
+            && route.length > 0;
+          if (unauthorized) {
+            state = 'observed';
+            nodes.route = route ? 'observed' : 'unknown';
+            nodes.proxy = 'observed';
+            next = 'Stop. Repair was not authorized.';
+          } else if (audit.code === 'LOCAL_HTTP_PROBE_UNAVAILABLE' || audit.code === 'LOCAL_HTTP_PROBE_TIMEOUT' || audit.code === 'LOCAL_HTTP_PROBE_INVALID') {
+            state = 'unavailable';
+            next = 'The check could not run. Confirm you are signed in and try again. No repair was attempted.';
+          } else if (verified) {
+            state = 'verified';
+            nodes.route = 'verified';
+            nodes.proxy = 'verified';
+            next = 'Local route responded. This does not show that the public tunnel or the destination service is healthy.';
+          } else if (audit.ok === true && summary.reachable === true) {
+            state = 'observed';
+            nodes.route = route ? 'observed' : 'unknown';
+            nodes.proxy = 'observed';
+            next = 'This response is not a verified local HEAD. Saved configuration is not live connectivity.';
+          } else {
+            state = 'observed';
+            nodes.route = route ? 'observed' : 'unknown';
+            nodes.proxy = 'observed';
+            next = 'The local proxy did not return a successful response. Check that the destination service is running. No repair was attempted.';
+          }
+        }
+        return {
+          state,
+          next,
+          identity: identity || 'Unknown',
+          destination: destination || 'Unknown',
+          route: route || 'Unknown',
+          nodes
+        };
+      }
+      function selectedRouteMeta(route) {
+        const select = document.getElementById('auditRoute');
+        const options = select && select.options;
+        if (!options || typeof options.length !== 'number') return null;
+        for (let i = 0; i < options.length; i += 1) {
+          const opt = options[i];
+          if (opt && opt.value === route) {
+            const data = opt.dataset || {};
+            return {
+              sourceFile: typeof data.sourceFile === 'string' ? data.sourceFile : '',
+              upstream: typeof data.upstream === 'string' ? data.upstream : ''
+            };
+          }
+        }
+        return null;
+      }
+      function renderRouteConnection(view) {
+        const figure = document.getElementById('routeConnection');
+        if (!figure) return;
+        figure.hidden = false;
+        figure.dataset.connectionState = view.state;
+        const write = (id, text) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = text;
+        };
+        write('routeConnectionState', connectionStateLabel[view.state] || 'Unknown');
+        write('routeConnection-app', view.identity);
+        write('routeConnection-app-state', connectionStateLabel[view.nodes.app] || 'Unknown');
+        write('routeConnection-route', view.route);
+        write('routeConnection-route-state', connectionStateLabel[view.nodes.route] || 'Unknown');
+        write('routeConnection-proxy', 'Local proxy');
+        write('routeConnection-proxy-state', connectionStateLabel[view.nodes.proxy] || 'Unknown');
+        write('routeConnection-destination', view.destination);
+        write('routeConnection-destination-state', connectionStateLabel[view.nodes.destination] || 'Unknown');
+        write('routeConnectionNext', view.next);
+      }
       function showRouteCheckObservation(res) {
         if (res && res.healingPerformed === true) {
           showError(new Error('Unexpected healingPerformed=true from read-only route check'));
@@ -1451,24 +1720,48 @@
       }
 
       let routeCheckPending = false;
+      const auditSelect = document.getElementById('auditRoute');
+      if (auditSelect && typeof auditSelect.addEventListener === 'function') {
+        auditSelect.addEventListener('change', () => {
+          if (routeCheckPending) return;
+          const route = auditSelect.value;
+          const figure = document.getElementById('routeConnection');
+          if (!route) {
+            if (figure) figure.hidden = true;
+            return;
+          }
+          renderRouteConnection(classifyRouteConnection({
+            route,
+            meta: selectedRouteMeta(route),
+            phase: 'saved'
+          }));
+        });
+      }
       document.getElementById('btnAudit').onclick = async () => {
         if (routeCheckPending) return;
         const route = document.getElementById('auditRoute').value;
         if (!route) { showError(new Error('Please select a route')); return; }
+        const requested = route;
         const button = document.getElementById('btnAudit');
         const evidence = document.getElementById('routeCheckEvidence');
         routeCheckPending = true;
         button.disabled = true;
         evidence.hidden = false;
         evidence.dataset.observation = "pending";
-        evidence.textContent = `Route ${route}: Checking (read-only)…`;
+        evidence.textContent = `Route ${requested}: Checking (read-only)…`;
         try {
           showLoading('Checking route (read-only)...');
-          const url = `${window.location.origin}${route}`;
+          const url = `${window.location.origin}${requested}`;
           const res = await post('ai/audit', { url, wait: 2000, timeout: 30000 });
           const outcome = showRouteCheckObservation(res);
           evidence.dataset.observation = outcome === "Reachable — no repair attempted" ? "reachable" : outcome === "Unexpected response — repair was not authorized" ? "unexpected" : "attention";
-          evidence.textContent = `Route ${route}: ${outcome}`;
+          evidence.textContent = `Route ${requested}: ${outcome}`;
+          renderRouteConnection(classifyRouteConnection({
+            route: requested,
+            meta: selectedRouteMeta(requested),
+            phase: 'result',
+            audit: res
+          }));
         } catch (e) {
           // Auth/session/capability unavailable or HTTP error — honest no-diagnosis.
           output.className = 'result-content';
@@ -1477,7 +1770,12 @@
           setStatus('Needs attention — no repair attempted', 'error');
           showToast('Route check unavailable — no repair attempted', 'error');
           evidence.dataset.observation = "unavailable";
-          evidence.textContent = `Route ${route}: Check unavailable — no repair attempted`;
+          evidence.textContent = `Route ${requested}: Check unavailable — no repair attempted`;
+          renderRouteConnection(classifyRouteConnection({
+            route: requested,
+            meta: selectedRouteMeta(requested),
+            phase: 'unavailable'
+          }));
         } finally {
           routeCheckPending = false;
           button.disabled = false;

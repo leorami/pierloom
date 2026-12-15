@@ -161,6 +161,7 @@
       "tests/security/v160-status-calliope-experience.test.cjs",
       "tests/security/v162-secure-dashboard-truthful-actions.test.cjs",
       "tests/security/pierloom-route-review.test.cjs",
+      "tests/security/pierloom-connection-visibility.test.cjs",
       "tests/security/v179-production-auth-prefix-parity.test.cjs",
       "tests/security/v190-private-api-regex-auth-precedence.test.cjs",
       "tests/security/v191-calliope-agent-envelope.test.cjs",
@@ -238,8 +239,10 @@
       "tests/visuals/test_verified_public_login_artifact.py",
       "tests/visuals/test_pierloom_adaptive_applications_browser.py",
       "tests/visuals/test_pierloom_route_review_browser.py",
+      "tests/visuals/test_pierloom_choice_controls_browser.py",
       "tests/visuals/test_pierloom_first_use_recovery_browser.py",
       "tests/visuals/test_pierloom_connect_contrast_browser.py",
+      "tests/visuals/test_pierloom_connection_visibility_browser.py",
       "tests/visuals/test_pierloom_notification_rules_browser.py"
     ],
     "blocked-capability": [

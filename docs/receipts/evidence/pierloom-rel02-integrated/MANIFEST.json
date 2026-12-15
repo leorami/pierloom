@@ -1,0 +1,71 @@
+{
+  "syntheticOnly": true,
+  "ownerData": false,
+  "productSha": "47c36bd672ff62409e0740fb0afacd4db1b58fb5",
+  "files": [
+    {
+      "file": "connection-configured-desktop-dark.png",
+      "sha256": "58bebe8ba27260a7e253b4b27ecc77005ca60352e4ccaf4f7d529a0295bc8910",
+      "bytes": 63076,
+      "viewport": "1365x900",
+      "theme": "dark",
+      "state": "configured",
+      "textChunks": []
+    },
+    {
+      "file": "connection-configured-desktop-light.png",
+      "sha256": "d6b9f8a6fd8fbe64e005225eb23ddd2f615e525971358362a640c1dd5f25b0ba",
+      "bytes": 63538,
+      "viewport": "1365x900",
+      "theme": "light",
+      "state": "configured",
+      "textChunks": []
+    },
+    {
+      "file": "connection-configured-mobile-dark.png",
+      "sha256": "cb00f05c00fe45993f94224e8e58ebb3421cda46c4e96ae6ba0c5758df117e48",
+      "bytes": 62558,
+      "viewport": "390x844",
+      "theme": "dark",
+      "state": "configured",
+      "textChunks": []
+    },
+    {
+      "file": "connection-configured-mobile-light.png",
+      "sha256": "f2b91659f537e5726bbed9417a8fa7ec69ec29be26781c609255ffdedd8fb746",
+      "bytes": 62448,
+      "viewport": "390x844",
+      "theme": "light",
+      "state": "configured",
+      "textChunks": []
+    },
+    {
+      "file": "connection-verified-desktop-light.png",
+      "sha256": "dd2874bede0150c255f1baf55e5ab85fc9d851f8b96b390ca4a59e55cc8c3182",
+      "bytes": 69224,
+      "viewport": "1365x900",
+      "theme": "light",
+      "state": "verified",
+      "textChunks": []
+    },
+    {
+      "file": "connection-unavailable-mobile-dark.png",
+      "sha256": "53d608b2dfd579898601198594b0034778bd3bca09650603a2ac49d84cb111f8",
+      "bytes": 68862,
+      "viewport": "390x844",
+      "theme": "dark",
+      "state": "unavailable",
+      "textChunks": []
+    },
+    {
+      "file": "connection-unknown-forced-desktop-light.png",
+      "sha256": "1a577fe8c2c55e748083433588184dc44a6cfd0234329435042b522c645d8ba8",
+      "bytes": 47352,
+      "viewport": "1365x900",
+      "theme": "light",
+      "state": "unknown",
+      "forcedColors": true,
+      "textChunks": []
+    }
+  ]
+}
