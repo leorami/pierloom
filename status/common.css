@@ -774,3 +774,64 @@ select:focus-visible {
     transition: none !important;
   }
 }
+
+/* Shared Calliope drawer: a side panel on desktop, an overlay on small screens. */
+.ai-drawer--shared {
+  box-sizing: border-box;
+  visibility: visible;
+  overflow: hidden;
+}
+.ai-drawer--shared.collapsed {
+  visibility: hidden;
+  pointer-events: none;
+}
+.ai-drawer--shared .ai-header { flex-wrap: wrap; gap: 6px; }
+.ai-drawer--shared .ai-meta { flex-wrap: wrap; min-width: 0; }
+.ai-drawer--shared .ai-close {
+  flex: 0 0 44px;
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--btnText);
+  background: var(--btnBg);
+  border: 1px solid var(--btnBorder);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.ai-drawer--shared .ai-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 899px) {
+  body.ai-open[data-calliope-layout="shared"] .container,
+  body.ai-open[data-calliope-layout="shared"] .content {
+    max-width: none !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-right: 16px !important;
+  }
+  body.ai-open[data-calliope-layout="shared"] section.card.content {
+    min-width: 0 !important;
+    flex-shrink: 1 !important;
+  }
+  .ai-drawer--shared {
+    left: 12px;
+    right: 12px;
+    top: auto !important; /* Override desktop measurements from the existing controller. */
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: auto;
+    height: min(60vh, 480px) !important;
+    height: min(60dvh, 480px) !important;
+    max-height: calc(100dvh - 24px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .ai-drawer--shared.collapsed { transform: translateY(calc(100% + 24px)); }
+  .ai-drawer--shared .ai-content { overflow-y: auto; }
+  .ai-drawer--shared .ai-chat { min-height: 48px; }
+  .ai-drawer--shared .ai-composer textarea { font-size: 16px; }
+  .ai-drawer--shared .ai-header h2 { flex-shrink: 0; }
+  .ai-drawer--shared .ai-close { align-self: center; }
+}
