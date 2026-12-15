@@ -33,6 +33,16 @@
       .pagination-info{color:var(--muted);font-size:13px;margin-bottom:12px}
       .empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
       .empty-state svg{width:64px;height:64px;margin-bottom:16px;opacity:0.5}
+      .pagination{flex-wrap:wrap}
+      .pagination button{min-height:44px}
+      .pagination button[aria-current="page"]{border-color:var(--accent,#6aa6ff);color:var(--heading);font-weight:700}
+      .pagination button:disabled:not([aria-current]){opacity:.5;cursor:default}
+      .pagination-info{color:var(--text,var(--heading));min-height:20px}
+      .pagination-info:focus-visible,.report-state button:focus-visible,.pagination button:focus-visible{outline:2px solid var(--accent,#6aa6ff);outline-offset:3px}
+      .report-state{text-align:left;max-width:260px;padding:28px 12px;color:var(--text,var(--heading));overflow-wrap:anywhere}
+      .report-state strong{display:block;font-size:16px;color:var(--heading)}
+      .report-state p{margin:8px 0 14px;line-height:1.5}
+      .report-state button{min-height:44px}
     </style>
   </head>
   <body data-page="reports">
@@ -48,7 +58,7 @@
           <button id="prune30" class="warning">Prune > 30 days</button>
           <button id="pruneAllButLatest" class="danger">Keep Latest Only</button>
         </div>
-        <div id="pagination-info" class="pagination-info"></div>
+        <div id="pagination-info" class="pagination-info" role="status" aria-atomic="true" tabindex="-1"></div>
         <table>
           <thead>
             <tr>
@@ -62,7 +72,7 @@
             <tr><td colspan="4" style="text-align:center;padding:40px;color:var(--muted)">Loading reports...</td></tr>
           </tbody>
         </table>
-        <div class="pagination" id="pagination-controls"></div>
+        <div class="pagination" id="pagination-controls" role="navigation" aria-label="Report pages"></div>
       </div>
     </div>
 
@@ -94,68 +104,69 @@
         return name.split('.').pop();
       }
       
-      async function load(page = 1){
+      let reportLoadSequence = 0;
+      function reportState(title, detail, retryPage, retryLabel = 'Try again') {
+        const tbody = document.getElementById('rows');
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 4;
+        const box = document.createElement('div');
+        box.className = 'empty-state report-state';
+        const heading = document.createElement('strong');
+        heading.textContent = title;
+        const description = document.createElement('p');
+        description.textContent = detail;
+        box.append(heading, description);
+        if (retryPage !== undefined) {
+          const retry = document.createElement('button');
+          retry.type = 'button';
+          retry.textContent = retryLabel;
+          retry.onclick = () => load(retryPage);
+          box.appendChild(retry);
+        }
+        td.appendChild(box);
+        tr.appendChild(td);
+        tbody.replaceChildren(tr);
+      }
+
+      async function load(page = 1, allowRecovery = true){
+        const request = ++reportLoadSequence;
+        const tbody = document.getElementById('rows');
+        const info = document.getElementById('pagination-info');
+        const controls = document.getElementById('pagination-controls');
+        const moveFocus = controls.contains(document.activeElement) || tbody.contains(document.activeElement);
+        currentPage = page;
+        info.textContent = `Loading reports (page ${page})…`;
+        if (moveFocus) info.focus();
+        controls.textContent = '';
+        tbody.setAttribute('aria-busy', 'true');
+        reportState('Loading reports…', 'Retrieving the latest report inventory.');
         try {
-          currentPage = page;
           const data = await api(`${window.DTP.config.apiPath('reports/list')}?page=${page}&limit=${itemsPerPage}`);
-          const tbody = document.getElementById('rows');
+          if (request !== reportLoadSequence) return;
+          if (data?.ok === false) throw new Error(String(data.error || 'reports_error'));
+          if (!Array.isArray(data?.items)) throw new Error('Invalid report list response');
+          const items = data.items;
+          const offset = (page - 1) * itemsPerPage;
+          const rawTotal = data.pagination?.total;
+          const numericTotal = Number(rawTotal);
+          const hasTotal = rawTotal != null && rawTotal !== '' && Number.isSafeInteger(numericTotal) && numericTotal >= 0;
+          const total = hasTotal ? numericTotal : offset + items.length;
+          const lastPage = Math.max(1, Math.ceil(total / itemsPerPage));
+          if (hasTotal && !items.length && page > lastPage && allowRecovery) {
+            return load(lastPage, false);
+          }
+          if (!items.length) {
+            if ((hasTotal && total === 0) || (!hasTotal && page === 1)) {
+              info.textContent = 'No reports';
+              reportState('No reports yet', 'Reports will appear here as they are generated.');
+            } else {
+              info.textContent = 'Report page unavailable';
+              reportState('This page is unavailable', 'The report inventory may have changed. Return to the first page.', 1, 'Back to first page');
+            }
+            return;
+          }
           tbody.textContent = '';
-
-          // V138: honor API contract {ok,items,pagination.total,mtimeMs}.
-          const items = (data && Array.isArray(data.items)) ? data.items : null;
-          const total = (data && data.pagination && Number.isFinite(Number(data.pagination.total)))
-            ? Number(data.pagination.total)
-            : (items ? items.length : 0);
-          if (data && data.ok === false) {
-            const tr = document.createElement('tr');
-            const td = document.createElement('td');
-            td.colSpan = 4;
-            const box = document.createElement('div');
-            box.className = 'empty-state';
-            const title = document.createElement('div');
-            title.style.fontSize = '16px';
-            title.style.fontWeight = '600';
-            title.style.marginBottom = '8px';
-            title.textContent = 'Could not load reports';
-            const detail = document.createElement('div');
-            detail.textContent = String((data && data.error) || 'reports_error');
-            box.appendChild(title);
-            box.appendChild(detail);
-            td.appendChild(box);
-            tr.appendChild(td);
-            tbody.appendChild(tr);
-            document.getElementById('pagination-info').textContent = '';
-            document.getElementById('pagination-controls').textContent = '';
-            return;
-          }
-          if (!items || items.length === 0) {
-            const tr = document.createElement('tr');
-            const td = document.createElement('td');
-            td.colSpan = 4;
-            const box = document.createElement('div');
-            box.className = 'empty-state';
-            const glyph = document.createElement('div');
-            glyph.style.fontSize = '48px';
-            glyph.style.opacity = '0.3';
-            glyph.textContent = '(No Reports)';
-            const title = document.createElement('div');
-            title.style.fontSize = '16px';
-            title.style.fontWeight = '600';
-            title.style.marginBottom = '8px';
-            title.textContent = 'No reports found';
-            const detail = document.createElement('div');
-            detail.textContent = 'Reports will appear here as they are generated';
-            box.appendChild(glyph);
-            box.appendChild(title);
-            box.appendChild(detail);
-            td.appendChild(box);
-            tr.appendChild(td);
-            tbody.appendChild(tr);
-            document.getElementById('pagination-info').textContent = '';
-            document.getElementById('pagination-controls').textContent = '';
-            return;
-          }
-
           items.forEach(r => {
             const row = document.createElement('tr');
             const nameTd = document.createElement('td');
@@ -163,7 +174,7 @@
             nameTd.style.fontSize = '12px';
             nameTd.textContent = String(r && r.name != null ? r.name : '');
             const kindTd = document.createElement('td');
-            const kind = kindOf(r && r.name);
+            const kind = kindOf(String(r?.name ?? ''));
             const tag = document.createElement('span');
             tag.className = 'tag ' + kind;
             tag.textContent = kind;
@@ -172,94 +183,55 @@
             sizeTd.textContent = fmtSize(r && r.size);
             const mtimeTd = document.createElement('td');
             mtimeTd.style.color = 'var(--muted)';
-            const ms = r && Number(r.mtimeMs);
+            const ms = r?.mtimeMs == null ? NaN : Number(r.mtimeMs);
             mtimeTd.textContent = Number.isFinite(ms) ? new Date(ms).toLocaleString() : '';
-            row.appendChild(nameTd);
-            row.appendChild(kindTd);
-            row.appendChild(sizeTd);
-            row.appendChild(mtimeTd);
+            row.append(nameTd, kindTd, sizeTd, mtimeTd);
             tbody.appendChild(row);
           });
-
-          const start = (page - 1) * itemsPerPage + 1;
-          const end = Math.min(page * itemsPerPage, total);
-          document.getElementById('pagination-info').textContent =
-            `Showing ${start}-${end} of ${total} reports`;
-
-          const totalPages = Math.ceil(total / itemsPerPage) || 0;
-          const controls = document.getElementById('pagination-controls');
-          controls.textContent = '';
-
+          const start = offset + 1;
+          const end = offset + items.length;
+          info.textContent = hasTotal && total >= end
+            ? `Showing ${start}–${end} of ${total} reports`
+            : `Showing ${start}–${end} reports (total unavailable)`;
+          const totalPages = Math.max(page, lastPage);
           if (totalPages > 1) {
-            const prev = document.createElement('button');
-            prev.textContent = '← Previous';
-            prev.disabled = page === 1;
-            prev.onclick = () => load(page - 1);
-            controls.appendChild(prev);
-
-            const maxButtons = 5;
-            let startPage = Math.max(1, page - Math.floor(maxButtons / 2));
-            let endPage = Math.min(totalPages, startPage + maxButtons - 1);
-            if (endPage - startPage < maxButtons - 1) {
-              startPage = Math.max(1, endPage - maxButtons + 1);
-            }
-            if (startPage > 1) {
-              const first = document.createElement('button');
-              first.textContent = '1';
-              first.onclick = () => load(1);
-              controls.appendChild(first);
-              if (startPage > 2) {
-                const dots = document.createElement('span');
-                dots.textContent = '…';
-                dots.style.padding = '0 6px';
-                controls.appendChild(dots);
-              }
-            }
-            for (let i = startPage; i <= endPage; i++) {
+            const button = (label, destination, disabled = false, current = false) => {
               const btn = document.createElement('button');
-              btn.textContent = String(i);
-              if (i === page) btn.disabled = true;
-              btn.onclick = () => load(i);
+              btn.type = 'button';
+              btn.textContent = label;
+              btn.disabled = disabled;
+              if (current) btn.setAttribute('aria-current', 'page');
+              btn.onclick = () => load(destination);
               controls.appendChild(btn);
+            };
+            const dots = () => {
+              const span = document.createElement('span');
+              span.textContent = '…';
+              span.setAttribute('aria-hidden', 'true');
+              controls.appendChild(span);
+            };
+            button('← Previous', page - 1, page === 1);
+            const maxButtons = 5;
+            const startPage = Math.max(1, Math.min(page - Math.floor(maxButtons / 2), totalPages - maxButtons + 1));
+            const endPage = Math.min(totalPages, startPage + maxButtons - 1);
+            if (startPage > 1) {
+              button('1', 1);
+              if (startPage > 2) dots();
             }
+            for (let i = startPage; i <= endPage; i++) button(String(i), i, i === page, i === page);
             if (endPage < totalPages) {
-              if (endPage < totalPages - 1) {
-                const dots = document.createElement('span');
-                dots.textContent = '…';
-                dots.style.padding = '0 6px';
-                controls.appendChild(dots);
-              }
-              const last = document.createElement('button');
-              last.textContent = String(totalPages);
-              last.onclick = () => load(totalPages);
-              controls.appendChild(last);
+              if (endPage < totalPages - 1) dots();
+              button(String(totalPages), totalPages);
             }
-
-            const next = document.createElement('button');
-            next.textContent = 'Next →';
-            next.disabled = page === totalPages;
-            next.onclick = () => load(page + 1);
-            controls.appendChild(next);
+            button('Next →', page + 1, page === totalPages);
           }
         } catch (err) {
-          document.getElementById('rows').textContent = '';
-          const tr = document.createElement('tr');
-          const td = document.createElement('td');
-          td.colSpan = 4;
-          const box = document.createElement('div');
-          box.className = 'empty-state';
-          const title = document.createElement('div');
-          title.style.fontSize = '16px';
-          title.style.fontWeight = '600';
-          title.style.marginBottom = '8px';
-          title.textContent = 'Error loading reports';
-          const detail = document.createElement('div');
-          detail.textContent = String((err && err.message) || err || 'error');
-          box.appendChild(title);
-          box.appendChild(detail);
-          td.appendChild(box);
-          tr.appendChild(td);
-          document.getElementById('rows').appendChild(tr);
+          if (request !== reportLoadSequence) return;
+          controls.textContent = '';
+          info.textContent = 'Reports unavailable';
+          reportState('Could not load reports', 'Check your connection and try again.', page);
+        } finally {
+          if (request === reportLoadSequence) tbody.setAttribute('aria-busy', 'false');
         }
       }
 
