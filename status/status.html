@@ -576,6 +576,14 @@
       @media (prefers-reduced-motion: reduce){
         *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
       }
+      /* Promoted route groups: clear, keyboard-operable disclosure. */
+      .promoted-parent .children-toggle-badge{display:inline-flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;max-width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid var(--btnBorder);border-radius:8px;background:var(--btnBg);color:var(--btnText);font:600 13px/1.4 system-ui,sans-serif;text-align:left;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+      .promoted-parent .children-toggle-badge[aria-expanded="true"]{border-color:var(--accent);background:var(--panel);color:var(--heading)}
+      .promoted-parent .children-toggle-badge:hover{border-color:var(--accent)}
+      .promoted-parent .children-toggle-badge:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+      .promoted-parent .children-toggle-badge .chevron{flex-shrink:0;display:inline-block;transition:transform .15s ease}
+      .promoted-parent .children-toggle-badge[aria-expanded="true"] .chevron{transform:rotate(180deg)}
+      @media(prefers-reduced-motion:reduce){.promoted-parent .children-toggle-badge .chevron{transition:none}}
     </style>
     <link rel="stylesheet" href="/status/common.css" />
     <script src="/status/config.js"></script>
@@ -2443,6 +2451,7 @@
         return app;
       }
 
+      let routeDisclosureSequence = 0;
       async function rebuildApps(){
         const routes = routesData;
         const appsEl = document.getElementById('apps');
@@ -2747,16 +2756,31 @@
                 badgeRow.style.cssText = 'display:flex;justify-content:flex-start;align-items:center;min-height:32px;margin-top:8px;';
                 
                 // Add collapsible badge
-                const badge = document.createElement('div');
+                const badge = document.createElement('button');
+                badge.type = 'button';
                 badge.className = 'children-toggle-badge';
-                badge.style.cssText = 'background:rgba(22,199,132,0.8);color:#fff;padding:6px 10px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;transition:background 0.2s, transform 0.2s;';
                 const count = mode === 'config' ? allRoutes.length : children.length;
-                badge.innerHTML = `<span>${count} route${count > 1 ? 's' : ''}</span><span class="chevron" style="transition:transform 0.2s;">▼</span>`;
+                const disclosureId = `route-group-${++routeDisclosureSequence}`;
+                badge.setAttribute('aria-controls', disclosureId);
+                const badgeLabel = document.createElement('span');
+                const chevron = document.createElement('span');
+                chevron.className = 'chevron';
+                chevron.textContent = '\u25be';
+                chevron.setAttribute('aria-hidden', 'true');
+                badge.append(badgeLabel, chevron);
+                const setDisclosureLabel = expanded => {
+                  const label = `${expanded ? 'Hide' : 'Show'} ${count} ${mode === 'config' ? '' : 'child '}route${count === 1 ? '' : 's'}`;
+                  badgeLabel.textContent = label;
+                  badge.setAttribute('aria-label', `${label} in ${displayName}`);
+                  badge.setAttribute('aria-expanded', String(expanded));
+                };
+                setDisclosureLabel(false);
                 badgeRow.appendChild(badge);
-                
+
                 // Create children container (expanded state, replaces summary chips)
                 const childrenContainer = document.createElement('div');
                 childrenContainer.className = 'promoted-children';
+                childrenContainer.id = disclosureId;
                 childrenContainer.style.cssText = 'display:none;padding-top:16px;border-top:1px solid var(--border);flex-direction:column;gap:8px;margin-top:8px;';
                 
                 // In config mode, show ALL routes (including the promoted one)
@@ -2773,26 +2797,17 @@
                 
                 // Append in order: summary chips (LAST ROW), badge row (SECOND TO LAST), children container (replaces summary when expanded)
                 parentCard.appendChild(summaryRow);
-                parentCard.appendChild(badgeRow);
+                if (count > 0) parentCard.appendChild(badgeRow);
                 parentCard.appendChild(childrenContainer);
                 
                 // Set up badge click handler
                 badge.addEventListener('click', (e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  const isExpanded = childrenContainer.style.display === 'flex';
-                  childrenContainer.style.display = isExpanded ? 'none' : 'flex';
-                  summaryRow.style.display = isExpanded ? 'flex' : 'none'; // Toggle summary chips
-                  badge.querySelector('.chevron').style.transform = isExpanded ? 'rotate(0deg)' : 'rotate(180deg)';
-                  badge.style.background = isExpanded ? 'rgba(22,199,132,0.8)' : 'rgba(127,176,255,0.8)';
-                });
-                
-                badge.addEventListener('mouseenter', () => {
-                  badge.style.transform = 'scale(1.05)';
-                });
-                
-                badge.addEventListener('mouseleave', () => {
-                  badge.style.transform = 'scale(1)';
+                  const expanded = badge.getAttribute('aria-expanded') !== 'true';
+                  childrenContainer.style.display = expanded ? 'flex' : 'none';
+                  summaryRow.style.display = expanded ? 'none' : 'flex';
+                  setDisclosureLabel(expanded);
                 });
               }
               
