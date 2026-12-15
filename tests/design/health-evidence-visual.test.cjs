@@ -14,7 +14,7 @@ assert(start>=0&&end>start,'actual Health renderer required');
 const states=['pending','available','partial','unavailable'];
 const cards=['health-observation-card','routes-report-card','status-snapshot-card'];
 const labels=['Reading evidence','Evidence available','Evidence incomplete','Evidence unavailable'];
-const fields=['observed-health','observed-at','report-available','scan-time','scan-freshness','scan-conflicts','targets','ngrok-url','status-report-time','status-source','status-json','routes-json','health-read-summary'];
+const fields=['observed-health','observed-at','report-available','scan-time','scan-freshness','scan-conflicts','targets','ngrok-url','status-report-time','status-source','status-json','routes-json','health-read-summary','system-health'];
 function setup(read){
   const node=()=>({dataset:{},textContent:'',className:'',removeAttribute(key){delete this[key]}});
   const ids=Object.fromEntries([...cards,...fields].map(id=>[id,node()]));
@@ -45,7 +45,8 @@ test('pending and partial evidence follow independent lanes',async()=>{
   const data=fixture({partial:true});const h=setup(url=>data[url]);const work=h.refresh();
   assert.deepEqual(h.lanes(),['pending','pending','pending']);await work;
   assert.deepEqual(h.lanes(),['available','available','partial']);
-  assert.equal(h.ids['status-report-time'].textContent,'Unknown');assert.equal(h.main.dataset.healthState,'partial');
+  assert.equal(h.ids['status-report-time'].textContent,'Not reported');assert.equal(h.main.dataset.healthState,'partial');
+  assert.equal(h.ids['system-health'].dataset.systemHealth,'conflict');
 });
 test('available evidence does not mean healthy proxy',async()=>{
   const data=fixture({proxy:'unavailable'});const h=setup(url=>data[url]);await h.refresh();
@@ -57,6 +58,28 @@ test('unavailable sources stay unavailable without false success',async()=>{
   const h=setup(()=>undefined);await h.refresh();
   assert.deepEqual(h.lanes(),['unavailable','unavailable','unavailable']);
   assert.equal(h.ids['observed-health'].textContent,'Unavailable');assert.equal(h.main.dataset.healthState,'unavailable');
+});
+test('system health keeps healthy, partial, unknown, conflict, and reported error distinct',async()=>{
+  const time=now();
+  const healthy={'/health.json':{status:'ok'},'/status.json':{ngrok:'https://studio.example.invalid',generatedAt:time},'/routes.json':{generatedAt:time,nginxConflicts:{totalConflicts:0},summary:{local:{},ngrok:{}}}};
+  const h=setup(url=>healthy[url]);await h.refresh();
+  assert.equal(h.ids['system-health'].dataset.systemHealth,'healthy');
+  assert.equal(h.ids['scan-conflicts'].textContent,'0 reported on that scan');
+  const legacy={'/health.json':{status:'ok'},'/status.json':{ngrok:'https://studio.example.invalid',generatedAt:time},'/routes.json':{generatedAt:time,conflictWarnings:['legacy warning without a count'],summary:{local:{},ngrok:{}}}};
+  const w=setup(url=>legacy[url]);await w.refresh();
+  assert.equal(w.ids['system-health'].dataset.systemHealth,'conflict');
+  assert.equal(w.ids['scan-conflicts'].textContent,'Route conflicts detected');
+  assert.doesNotMatch(w.ids['scan-conflicts'].textContent,/1 route/);
+  const broken={'/health.json':{status:'unavailable'},'/status.json':{ngrok:'https://studio.example.invalid',generatedAt:time},'/routes.json':{generatedAt:time,nginxConflicts:{totalConflicts:0},summary:{local:{},ngrok:{}}}};
+  const e=setup(url=>broken[url]);await e.refresh();
+  assert.equal(e.ids['system-health'].dataset.systemHealth,'error');
+  assert.equal(e.main.dataset.healthState,'complete');
+  const quiet={'/health.json':{status:'ok'},'/status.json':{ngrok:'https://studio.example.invalid'},'/routes.json':{nginxConflicts:{totalConflicts:0},summary:{local:{},ngrok:{}}}};
+  const p=setup(url=>quiet[url]);await p.refresh();
+  assert.equal(p.ids['system-health'].dataset.systemHealth,'partial');
+  assert.equal(p.ids['scan-time'].textContent,'Not reported');
+  const missing=setup(()=>undefined);await missing.refresh();
+  assert.equal(missing.ids['system-health'].dataset.systemHealth,'unknown');
 });
 test('late earlier generation cannot overwrite newer evidence',async()=>{
   const data=fixture();const waits=[];let old=true;
