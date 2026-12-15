@@ -7,7 +7,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from tests.visuals.status_browser_harness import ROOT as _UNUSED_ROOT, StatusBrowser
+from tests.visuals.status_browser_harness import StatusBrowser
 
 ROOT = Path(__file__).resolve().parents[2]
 CAPTURE = os.environ.get("PIERLOOM_SHARED_CALLIOPE_CAPTURE_DIR", "")
@@ -102,7 +102,7 @@ class SharedCalliopeDrawer(unittest.TestCase):
                 self.assertEqual([
                     item for item in session.traffic
                     if item["method"] == "POST" and item["path"] in (
-                        "/devproxy/api/ai/ask", "/devproxy/api/ai/self-check?http=1"
+                        "/devproxy/api/ai/ask", "/devproxy/api/ai/self-check"
                     )
                 ], [])
 
