@@ -580,8 +580,9 @@
       #summaryChips .conflict-review{min-height:44px;max-width:100%;box-sizing:border-box;padding:8px 14px;font:inherit;font-weight:700;white-space:normal;text-align:left;cursor:pointer;color:#fecaca;background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.55)}
       :root[data-theme="light"] #summaryChips .conflict-review{color:#991b1b;background:#fef2f2;border-color:#b91c1c}
       #summaryChips .conflict-review:hover{text-decoration:underline;text-underline-offset:3px}
-      #summaryChips .conflict-review:focus-visible,#conflictCardTitle:focus-visible{outline:2px solid var(--accent,#6aa6ff);outline-offset:3px}
+      #summaryChips .conflict-review:focus-visible,#conflictCardTitle:focus-visible,#statusOverviewTitle:focus-visible{outline:2px solid var(--accent,#6aa6ff);outline-offset:3px}
       #conflictCardTitle{scroll-margin-top:calc(var(--headerH,64px) + 16px);margin:0;width:fit-content;max-width:100%}
+      #statusOverviewTitle{width:fit-content;max-width:100%}
     </style>
     <link rel="stylesheet" href="/status/common.css" />
     <script src="/status/config.js"></script>
@@ -621,7 +622,7 @@
             <div class="header-main">
               <span class="icon-badge status"><i data-lucide="activity" stroke-width="2.5" style="width:18px;height:18px;"></i></span>
               <div>
-                <p class="card-title">Status Overview</p>
+                <h2 class="card-title" id="statusOverviewTitle" tabindex="-1">Status Overview</h2>
                 <p class="card-subtitle">Proxy URL, targets, generated timestamp</p>
               </div>
             </div>
@@ -2903,6 +2904,7 @@
         
         // Build overview chips row with bold labels (DOM text nodes; no HTML interpolation)
         const summaryWrap = document.getElementById('summaryChips');
+        const restoreConflictReviewFocus = summaryWrap.contains(document.activeElement) && document.activeElement.id === 'reviewRouteConflicts';
         summaryWrap.textContent = '';
         const generatedTime = routes.generatedAt ? new Date(routes.generatedAt).toLocaleString() : '—';
         const targets = Object.keys(routes.summary||{});
@@ -2940,6 +2942,10 @@
             heading.scrollIntoView({behavior: reducedMotion ? 'auto' : 'smooth', block:'start'});
           };
           summaryWrap.appendChild(c);
+        }
+        if (restoreConflictReviewFocus) {
+          const focusTarget = document.getElementById('reviewRouteConflicts') || document.getElementById('statusOverviewTitle');
+          focusTarget?.focus({preventScroll:true});
         }
 
         // Group by source file from metadata (data-driven)
