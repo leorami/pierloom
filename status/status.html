@@ -576,6 +576,28 @@
       @media (prefers-reduced-motion: reduce){
         *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
       }
+      /* Notification settings: accessible modal and deliberate draft dismissal. */
+      .notification-settings-modal{outline:none;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overscroll-behavior:contain}
+      .notification-settings-modal .notif-header{align-items:center}
+      .notification-settings-modal .notif-header h2{line-height:1.35}
+      .notification-settings-modal .notif-actions .btn{min-width:44px;min-height:44px}
+      .notification-settings-modal .notif-actions .btn[aria-label]{font-size:18px}
+      .notification-settings-modal :focus-visible{outline:2px solid var(--accent,#6aa6ff);outline-offset:3px}
+      .notification-discard{padding:8px 4px}
+      .notification-discard h2{font-size:20px;line-height:1.35;color:var(--heading);margin:0 0 10px}
+      .notification-discard p{font-size:14px;line-height:1.6;color:var(--text);margin:0 0 22px}
+      .notification-discard-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px}
+      .notification-discard-actions .btn{min-height:44px;padding:9px 14px}
+      .notification-discard-actions .notification-discard-action{border-color:var(--err);color:var(--err);background:transparent}
+      .notification-discard-actions .notification-discard-action:hover{background:rgba(239,68,68,.08)}
+      @media(max-width:560px){
+        .notification-settings-backdrop{padding:10px}
+        .notification-settings-modal{width:100%;padding:16px}
+        .notification-settings-modal .notif-row{align-items:flex-start;flex-direction:column}
+        .notification-settings-modal .notif-controls{justify-content:flex-start}
+        .notification-discard-actions{display:grid;grid-template-columns:1fr}
+        .notification-discard-actions .btn{width:100%}
+      }
     </style>
     <link rel="stylesheet" href="/status/common.css" />
     <script src="/status/config.js"></script>
@@ -1508,6 +1530,7 @@
       }
 
       async function openNotificationsModal(ctx){
+        const previousFocus = document.activeElement;
         const route = ctx?.route;
         const source = ctx?.source || ctx?.meta?.sourceFile || 'unknown';
         const upstream = ctx?.meta?.upstream || routesData?.metadata?.[route]?.upstream || '';
@@ -1521,17 +1544,111 @@
         }
 
         const backdrop = document.createElement('div');
-        backdrop.className = 'backdrop';
+        backdrop.className = 'backdrop notification-settings-backdrop';
 
         const modal = document.createElement('div');
-        modal.className = 'modal';
+        modal.className = 'modal notification-settings-modal';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.setAttribute('aria-labelledby', 'notification-settings-title');
+        modal.tabIndex = -1;
 
-        // Close on backdrop click
-        backdrop.addEventListener('click', (e) => {
-          if (e.target === backdrop) backdrop.remove();
+        let view = { mode: 'list', editingId: null, step: 0, draft: null, initialDraft: null };
+
+        function draftSignature(draft){
+          const snapshot = JSON.parse(JSON.stringify(draft));
+          delete snapshot._touched;
+          return JSON.stringify(snapshot);
+        }
+        function hasUnsavedDraft(){
+          return view.mode === 'wizard' && !!view.draft &&
+            draftSignature(view.draft) !== view.initialDraft;
+        }
+        function closeNotificationsModal(){
+          document.removeEventListener('keydown', handleModalKeydown, true);
+          document.removeEventListener('focusin', handleModalFocus, true);
+          backdrop.remove();
+          if (previousFocus?.isConnected) previousFocus.focus({preventScroll:true});
+        }
+        function renderDiscardConfirmation(){
+          modal.replaceChildren();
+          const panel = document.createElement('div');
+          panel.className = 'notification-discard';
+          const heading = document.createElement('h2');
+          heading.id = 'notification-settings-title';
+          heading.textContent = 'Discard unsaved changes?';
+          const detail = document.createElement('p');
+          detail.id = 'notification-discard-description';
+          detail.textContent = 'Your notification has not been saved. Keep editing or discard this draft.';
+          modal.setAttribute('aria-describedby', detail.id);
+          const actions = document.createElement('div');
+          actions.className = 'notification-discard-actions';
+          const keep = document.createElement('button');
+          keep.type = 'button';
+          keep.className = 'btn';
+          keep.textContent = 'Keep editing';
+          keep.addEventListener('click', () => { view.mode = 'wizard'; render(); });
+          const discard = document.createElement('button');
+          discard.type = 'button';
+          discard.className = 'btn notification-discard-action';
+          discard.textContent = 'Discard draft';
+          discard.addEventListener('click', closeNotificationsModal);
+          actions.append(keep, discard);
+          panel.append(heading, detail, actions);
+          modal.appendChild(panel);
+          keep.focus();
+        }
+        function requestNotificationsClose(){
+          if (view.mode === 'discard') {
+            view.mode = 'wizard';
+            render();
+            return;
+          }
+          if (hasUnsavedDraft()) {
+            view.mode = 'discard';
+            renderDiscardConfirmation();
+            return;
+          }
+          closeNotificationsModal();
+        }
+        function modalFocusable(){
+          return Array.from(modal.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])'))
+            .filter(el => el.getClientRects().length > 0);
+        }
+        function handleModalKeydown(event){
+          if (!backdrop.isConnected || document.querySelector('.dialog-overlay')) return;
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            event.stopPropagation();
+            requestNotificationsClose();
+            return;
+          }
+          if (event.key !== 'Tab') return;
+          const items = modalFocusable();
+          if (!items.length) { event.preventDefault(); modal.focus(); return; }
+          const first = items[0], last = items[items.length - 1], active = document.activeElement;
+          if (!modal.contains(active) || (event.shiftKey && active === first)) {
+            event.preventDefault();
+            (event.shiftKey ? last : first).focus();
+          } else if (!event.shiftKey && active === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+        function handleModalFocus(event){
+          if (!backdrop.isConnected || modal.contains(event.target) || document.querySelector('.dialog-overlay')) return;
+          const items = modalFocusable();
+          (items[0] || modal).focus({preventScroll:true});
+        }
+        function focusCurrentView(){
+          const selector = view.mode === 'wizard'
+            ? '.notif-wiz input:not([disabled]),.notif-wiz textarea,.notif-wiz button:not([disabled])'
+            : '.notif-actions button:not([disabled]),.notif-list button:not([disabled])';
+          (modal.querySelector(selector) || modal).focus({preventScroll:true});
+        }
+        backdrop.addEventListener('click', (event) => {
+          if (event.target === backdrop) requestNotificationsClose();
         });
-
-        let view = { mode: 'list', editingId: null, step: 0, draft: null };
 
         function getRouteNotifications(){
           const arr = store.routes?.[routeKey]?.notifications || [];
@@ -1641,7 +1758,19 @@
           }
         }
 
+        function restoreRenderFocus(focusedKey, previousMode, previousStep){
+          const target = focusedKey && Array.from(modal.querySelectorAll('[data-notification-focus]'))
+            .find(el => el.dataset.notificationFocus === focusedKey);
+          if (target) target.focus({preventScroll:true});
+          else if (previousMode !== view.mode || (view.mode === 'wizard' && previousStep !== view.step) || !modal.contains(document.activeElement)) focusCurrentView();
+          view.renderedMode = view.mode;
+          view.renderedStep = view.step;
+        }
         function render(){
+          const focusedKey = modal.contains(document.activeElement) ? document.activeElement.dataset.notificationFocus || null : null;
+          const previousMode = view.renderedMode;
+          const previousStep = view.renderedStep;
+          modal.removeAttribute('aria-describedby');
           modal.innerHTML = '';
 
           // Header
@@ -1650,7 +1779,7 @@
 
           const title = document.createElement('div');
           title.className = 'title';
-          title.innerHTML = `<h2 style="margin:0">Notification Settings</h2><small>${escapeHtml(source)} • <span style="font-family:var(--mono, monospace)">${escapeHtml(route)}</span></small>`;
+          title.innerHTML = `<h2 id="notification-settings-title" style="margin:0">Notification Settings</h2><small>${escapeHtml(source)} • <span style="font-family:var(--mono, monospace)">${escapeHtml(route)}</span></small>`;
           header.appendChild(title);
 
           const actions = document.createElement('div');
@@ -1658,6 +1787,7 @@
 
           const addBtn = document.createElement('button');
           addBtn.className = 'btn';
+          addBtn.dataset.notificationFocus = 'add';
           addBtn.textContent = '+';
           addBtn.title = 'Add notification';
           addBtn.addEventListener('click', () => {
@@ -1666,9 +1796,12 @@
 
           const closeBtn = document.createElement('button');
           closeBtn.className = 'btn';
+          closeBtn.dataset.notificationFocus = 'close';
+          closeBtn.type = 'button';
           closeBtn.textContent = '×';
           closeBtn.title = 'Close';
-          closeBtn.addEventListener('click', () => backdrop.remove());
+          closeBtn.setAttribute('aria-label', 'Close notification settings');
+          closeBtn.addEventListener('click', requestNotificationsClose);
 
           if (view.mode === 'wizard') actions.appendChild(closeBtn);
           else {
@@ -1684,6 +1817,7 @@
 
           if (view.mode === 'wizard') {
             renderWizard();
+            restoreRenderFocus(focusedKey, previousMode, previousStep);
             return;
           }
 
@@ -1714,6 +1848,7 @@
           }
 
           modal.appendChild(list);
+          restoreRenderFocus(focusedKey, previousMode, previousStep);
         }
 
         function renderNotificationItem(n, isRecycled){
@@ -1739,6 +1874,7 @@
 
           const toggleBtn = document.createElement('button');
           toggleBtn.className = 'btn-small';
+          toggleBtn.dataset.notificationFocus = 'toggle:' + n.id;
           toggleBtn.textContent = n.enabled ? 'Disable' : 'Enable';
           toggleBtn.title = n.enabled ? 'Disable' : 'Enable';
           toggleBtn.addEventListener('click', async (e) => {
@@ -1753,6 +1889,7 @@
 
           const editBtn = document.createElement('button');
           editBtn.className = 'btn-small';
+          editBtn.dataset.notificationFocus = 'edit:' + n.id;
           editBtn.textContent = 'Edit';
           editBtn.title = 'Edit';
           editBtn.addEventListener('click', (e) => {
@@ -1763,6 +1900,7 @@
 
           const testBtn = document.createElement('button');
           testBtn.className = 'btn-small';
+          testBtn.dataset.notificationFocus = 'test:' + n.id;
           testBtn.textContent = 'Test';
           testBtn.title = 'Send test';
           testBtn.disabled = !!n.recycledAt || ((n?.action?.type || 'text').toLowerCase() !== 'text');
@@ -1774,6 +1912,7 @@
 
           const recycleBtn = document.createElement('button');
           recycleBtn.className = 'btn-small';
+          recycleBtn.dataset.notificationFocus = 'recycle:' + n.id;
           recycleBtn.textContent = isRecycled ? 'Restore' : 'Recycle';
           recycleBtn.title = isRecycled ? 'Restore' : 'Recycle';
           recycleBtn.addEventListener('click', async (e) => {
@@ -1853,6 +1992,7 @@
           });
           if (!view.draft.message.subject) view.draft.message.subject = dm.subject;
           if (!view.draft.message.body) view.draft.message.body = dm.body;
+          view.initialDraft = draftSignature(view.draft);
           render();
         }
 
@@ -2047,6 +2187,7 @@
             await saveNotificationsStore(store);
             view.mode = 'list';
             view.draft = null;
+            view.initialDraft = null;
             render();
           });
 
@@ -2156,6 +2297,8 @@
 
         backdrop.appendChild(modal);
         document.body.appendChild(backdrop);
+        document.addEventListener('keydown', handleModalKeydown, true);
+        document.addEventListener('focusin', handleModalFocus, true);
         render();
       }
 
