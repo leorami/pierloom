@@ -45,7 +45,7 @@ test('pending and partial evidence follow independent lanes',async()=>{
   const data=fixture({partial:true});const h=setup(url=>data[url]);const work=h.refresh();
   assert.deepEqual(h.lanes(),['pending','pending','pending']);await work;
   assert.deepEqual(h.lanes(),['available','available','partial']);
-  assert.equal(h.ids['status-report-time'].textContent,'Not reported');assert.equal(h.main.dataset.healthState,'partial');
+  assert.equal(h.ids['status-report-time'].textContent,'Unknown');assert.equal(h.main.dataset.healthState,'partial');
   assert.equal(h.ids['system-health'].dataset.systemHealth,'conflict');
 });
 test('available evidence does not mean healthy proxy',async()=>{
@@ -77,7 +77,8 @@ test('system health keeps healthy, partial, unknown, conflict, and reported erro
   const quiet={'/health.json':{status:'ok'},'/status.json':{ngrok:'https://studio.example.invalid'},'/routes.json':{nginxConflicts:{totalConflicts:0},summary:{local:{},ngrok:{}}}};
   const p=setup(url=>quiet[url]);await p.refresh();
   assert.equal(p.ids['system-health'].dataset.systemHealth,'partial');
-  assert.equal(p.ids['scan-time'].textContent,'Not reported');
+  assert.equal(p.ids['scan-time'].textContent,'Unknown');
+  assert.doesNotMatch(p.ids['scan-conflicts'].className, /\bok\b/);
   const missing=setup(()=>undefined);await missing.refresh();
   assert.equal(missing.ids['system-health'].dataset.systemHealth,'unknown');
 });

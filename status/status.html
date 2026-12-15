@@ -594,11 +594,13 @@
       .route-check--ok .route-check-result{color:#6ee7b7}
       .route-check--warn .route-check-result{color:#fcd34d}
       .route-check--err .route-check-result{color:#fca5a5}
+      .route-check-caption{flex:1 0 100%;font-size:11px;line-height:1.4;color:var(--text)}
       .route-check--unknown{border-style:dashed}
       .route-check--unknown .route-check-result{color:var(--text);font-weight:400}
       :root[data-theme="light"] .route-check--ok .route-check-result{color:#166534}
       :root[data-theme="light"] .route-check--warn .route-check-result{color:#92400e}
       :root[data-theme="light"] .route-check--err .route-check-result{color:#b91c1c}
+      @media(forced-colors:active){.route-check,.route-check-caption{color:CanvasText!important;border-color:CanvasText}}
       
       /* Lucide icon animations */
       @keyframes spin {
@@ -1761,54 +1763,66 @@
         if (typeof raw === 'string' && /^(0|[1-5]\d{2})$/.test(raw)) return Number(raw);
         return null;
       }
+      function reportedObservation(info){
+        if (!info || typeof info !== 'object' || Array.isArray(info)) return { code: null, kind: 'missing' };
+        const status = reportedCheckStatus(info.status);
+        if (status === null && typeof info.error === 'string' && info.error.trim()) return { code: null, kind: 'transport' };
+        if (status === 0) return { code: null, kind: 'none' };
+        if (status === null || status < 100 || status > 599) {
+          const absent = info.status == null || info.status === '';
+          return { code: null, kind: absent ? 'missing' : 'invalid' };
+        }
+        if (status < 200) return { code: status, kind: 'informational' };
+        if (status < 300) return { code: status, kind: 'success' };
+        if (status === 308) return { code: status, kind: 'redirect-permanent' };
+        if (status < 400) return { code: status, kind: 'redirect' };
+        if (status === 404) return { code: status, kind: 'not-found' };
+        if (status < 500) return { code: status, kind: 'client' };
+        return { code: status, kind: 'server' };
+      }
       function addStatusChips(container, route, targets, routes){
         container.classList.add('route-checks');
         container.setAttribute('role', 'group');
         container.setAttribute('aria-label', 'Reported checks for ' + route);
-        const append = (target, code, description, tone) => {
+        const caption = document.createElement('span');
+        caption.className = 'route-check-caption';
+        caption.textContent = 'Last scan only';
+        container.appendChild(caption);
+        const phrases = {
+          missing: ['Not reported. Last scan only.', 'unknown'],
+          invalid: ['Invalid status. Last scan only.', 'unknown'],
+          transport: ['Transport problem. Last scan only: transport problem, distinct from an unknown reading', 'warn'],
+          none: ['No response. Last scan only: No response recorded on that scan', 'warn'],
+          informational: ['Informational. Last scan only.', 'unknown'],
+          success: ['Success. Last scan only.', 'ok'],
+          'redirect-permanent': ['Permanent redirect. Last scan only.', 'ok'],
+          redirect: ['Redirect. Last scan only.', 'warn'],
+          'not-found': ['Not found. Last scan only.', 'warn'],
+          client: ['Client error. Last scan only.', 'warn'],
+          server: ['Server error. Last scan only: Reported server error on that scan', 'err'],
+          absent: ['No targets reported. Last scan only.', 'unknown']
+        };
+        const append = (target, view) => {
+          const phrase = phrases[view.kind];
           const badge = document.createElement('span');
-          badge.className = 'route-check route-check--' + tone;
+          badge.className = 'route-check route-check--' + phrase[1];
           const name = document.createElement('span');
           name.className = 'route-check-target';
           name.textContent = target;
           const result = document.createElement('span');
           result.className = 'route-check-result';
-          result.textContent = code === null ? description : code + ' ' + description;
+          result.textContent = view.code === null ? phrase[0] : view.code + ' ' + phrase[0];
           badge.append(name, result);
           container.appendChild(badge);
         };
         if (!targets.length) {
-          append('Checks', null, 'No targets reported. Last scan only.', 'unknown');
+          append('Checks', { code: null, kind: 'absent' });
           return;
         }
         for (const t of targets) {
           const info = (routes.summary?.[t] || {})[route];
           const labelName = (t === 'local-proxy') ? 'localhost' : t;
-          if (!info) {
-            append(labelName, null, 'Not reported. Last scan only.', 'unknown');
-            continue;
-          }
-          const status = reportedCheckStatus(info.status);
-          if (status === null && typeof info.error === 'string' && info.error) {
-            append(labelName, null, 'Transport problem. Last scan only: transport problem, distinct from an unknown reading', 'warn');
-            continue;
-          }
-          if (status === 0) {
-            append(labelName, null, 'No response. Last scan only: No response recorded on that scan', 'warn');
-            continue;
-          }
-          if (status === null || status < 100 || status > 599) {
-            append(labelName, null, 'Not reported. Last scan only.', 'unknown');
-            continue;
-          }
-          // Treat 2xx as ok; 308 Permanent Redirect is also OK for prefixed routes.
-          if (status < 200) append(labelName, status, 'Informational. Last scan only.', 'unknown');
-          else if (status < 300) append(labelName, status, 'Success. Last scan only.', 'ok');
-          else if (status === 308) append(labelName, status, 'Permanent redirect. Last scan only.', 'ok');
-          else if (status < 400) append(labelName, status, 'Redirect. Last scan only.', 'warn');
-          else if (status === 404) append(labelName, status, 'Not found. Last scan only.', 'warn');
-          else if (status < 500) append(labelName, status, 'Client error. Last scan only.', 'warn');
-          else append(labelName, status, 'Server error. Last scan only: Reported server error on that scan', 'err');
+          append(labelName, reportedObservation(info));
         }
       }
       function severityOf(route, targets, routes){

@@ -139,9 +139,25 @@ class IntelligentRecoveryBrowser(unittest.TestCase):
         page = self.session.open("/status/status.html", 1365, 900, "dark", conflict_key="ambiguous", ready="header")
         page.wait_for_selector("#reviewRouteConflicts")
         self.assertIn("Review 2 route conflicts", page.locator("#reviewRouteConflicts").inner_text())
+        page.locator("#reviewRouteConflicts").scroll_into_view_if_needed()
+        page.locator("#reviewRouteConflicts").screenshot(path=str(PIXELS / "desktop-dark-conflict.png"))
         page.locator("#reviewRouteConflicts").click()
         self.assertEqual(page.evaluate("() => document.activeElement && document.activeElement.id"), "conflictCardTitle")
-        page.locator("#reviewRouteConflicts").screenshot(path=str(PIXELS / "desktop-dark-conflict.png"))
+
+        self.session.close_page()
+        self.session = StatusBrowser(ROOT, self.browser)
+        self.session.fixture["generatedAt"] = ""
+        self.session.fixture["conflicts"]["decoded"]["totalConflicts"] = 0
+        page = self.session.open("/status/health.html", 1365, 900, "light", conflict_key="decoded", ready="header")
+        page.wait_for_function(
+            "() => document.getElementById('scan-time') && document.getElementById('scan-time').textContent === 'Unknown'",
+            timeout=8000,
+        )
+        conflicts = page.locator("#scan-conflicts")
+        self.assertEqual(conflicts.inner_text(), "0 reported on that scan")
+        self.assertNotRegex(conflicts.get_attribute("class") or "", r"\bok\b")
+        self.assertNotEqual(page.locator("#system-health").get_attribute("data-system-health"), "healthy")
+        page.locator("#routes-report-card").screenshot(path=str(PIXELS / "desktop-light-unknown-scan.png"))
 
         self.session.close_page()
         self.session = StatusBrowser(ROOT, self.browser)

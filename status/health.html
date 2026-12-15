@@ -232,13 +232,12 @@ body[data-page="health"] [data-evidence-label="unavailable"]{border-style:dashed
       }
       // Match the Status projection's strict UTC and non-future evidence rule.
       function reportedTime(value, now = Date.now()){
-        if (value == null || value === '') return 'Not reported';
         if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/.test(value)) return 'Unknown';
         const ms = Date.parse(value);
         if (!Number.isFinite(ms) || ms > now || new Date(ms).toISOString().slice(0,19) !== value.slice(0,19)) return 'Unknown';
         return value;
       }
-      function timeMissing(value){ return value === 'Unknown' || value === 'Not reported'; }
+      function timeMissing(value){ return value === 'Unknown'; }
       function systemHealth(outcomes, healthDoc, routesDoc){
         const proxyKnown = healthRecord(healthDoc) && ['ok','unavailable'].includes(healthDoc.status);
         const proxyHealthy = !!(healthDoc && healthDoc.status === 'ok');
@@ -251,7 +250,7 @@ body[data-page="health"] [data-evidence-label="unavailable"]{border-style:dashed
         if (partial) return ['partial', 'Proxy is responding, but some report data is unavailable.'];
         return ['healthy', 'Proxy is responding and no route conflicts were reported.'];
       }
-      function paintConflicts(el, doc){
+      function paintConflicts(el, doc, knownTime){
         const count = doc && doc.nginxConflicts ? doc.nginxConflicts.totalConflicts : null;
         const warnings = doc && Array.isArray(doc.conflictWarnings) ? doc.conflictWarnings : [];
         const numeric = safeCount(count);
@@ -259,7 +258,7 @@ body[data-page="health"] [data-evidence-label="unavailable"]{border-style:dashed
         let tone = '';
         if (numeric && count > 0) { label = count + ' reported on that scan'; tone = ' err'; }
         else if (!numeric && warnings.length) { label = 'Route conflicts detected'; tone = ' err'; }
-        else if (numeric && count === 0) { label = '0 reported on that scan'; tone = ' ok'; }
+        else if (numeric && count === 0) { label = '0 reported on that scan'; tone = knownTime ? ' ok' : ''; }
         el.className = 'value' + tone;
         el.textContent = '';
         if ((numeric && count > 0) || (!numeric && warnings.length)) {
@@ -343,7 +342,7 @@ body[data-page="health"] [data-evidence-label="unavailable"]{border-style:dashed
           else {
             if (!doc) reasons.push('Snapshot response is not a status document.');
             if (proxy === 'Unknown') reasons.push('Snapshot proxy is unknown.');
-            if (timeMissing(when)) reasons.push(when === 'Not reported' ? 'Snapshot time was not reported.' : 'Snapshot time is unknown.');
+            if (timeMissing(when)) reasons.push('Snapshot time is unknown.');
           }
           const kind = !result.ok ? 'unavailable' : reasons.length ? 'partial' : 'available';
           lane('status-snapshot-card',kind);
@@ -365,7 +364,7 @@ body[data-page="health"] [data-evidence-label="unavailable"]{border-style:dashed
           if (!result.ok) reasons.push('Routes report is unavailable.');
           else {
             if (!doc) reasons.push('Routes response is not a scan document.');
-            if (!knownTime) reasons.push(when === 'Not reported' ? 'Scan time on that report was not reported.' : 'Scan time on that report is missing or invalid.');
+            if (!knownTime) reasons.push('Scan time on that report is missing or invalid.');
             if (!conflictKnown) reasons.push('Conflict count on that scan is not a usable number.');
             if (!names.length) reasons.push('Historical target names are unknown.');
           }
@@ -373,8 +372,8 @@ body[data-page="health"] [data-evidence-label="unavailable"]{border-style:dashed
           lane('routes-report-card',kind);
           text('report-available', kind === 'available' ? 'Available' : kind === 'partial' ? 'Incomplete' : 'Unavailable');
           text('scan-time',when);
-          text('scan-freshness', when === 'Not reported' ? 'Not reported' : !knownTime ? 'Unknown' : now - Date.parse(when) > 15 * 60 * 1000 ? 'Older scan' : 'Recent scan');
-          paintConflicts(field('scan-conflicts'), doc);
+          text('scan-freshness', !knownTime ? 'Unknown' : now - Date.parse(when) > 15 * 60 * 1000 ? 'Older scan' : 'Recent scan');
+          paintConflicts(field('scan-conflicts'), doc, knownTime);
           text('targets', names.length ? names.join(', ') : 'Unknown');
           text('routes-json',result.ok && doc ? JSON.stringify(result.value,null,2) : 'Unavailable');
           return {kind,reasons,read:result.ok,doc:result.value};
