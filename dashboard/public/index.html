@@ -624,8 +624,9 @@
         padding-bottom: 2px;
       }
       #routeModal .modal-header {
-        flex-shrink: 0;
-        overflow: visible;
+        max-height: min(220px, 28vh);
+        max-height: min(220px, 28dvh);
+        overflow: auto;
       }
       :root[data-theme="light"] #routeModal .modal {
         --muted: #465875;
@@ -789,6 +790,172 @@
 #routeModal .pri-note{margin:10px 0 0;font-size:12px;line-height:1.5;color:var(--pri-note)}
 @media(max-width:540px){#routeModal .pri-grid{grid-template-columns:minmax(0,1fr)}#routeModal .pri-node{flex-direction:row;align-items:center;padding:8px 10px}#routeModal .pri-connector{height:10px;border-top:0;border-inline-start:2px dotted var(--pri-note);width:0;margin-inline-start:25px;justify-self:start}#routeModal .pri-icon{width:28px;height:28px}}
 @media(forced-colors:active){#routeModal .pri-icon{display:none}#routeModal .pri-node,#routeModal .pri-view,#routeModal .pri-draft{border-color:CanvasText}#routeModal .pri-connector{border-color:CanvasText}#routeModal .pri-label,#routeModal .pri-note{color:CanvasText}}
+/* Project-first local manifest suggestions; never a network or installation action. */
+#routeModal .project-intake{margin:0 0 18px;padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--panel)}
+#routeModal .project-intake-header{display:flex;gap:12px;align-items:flex-start}
+#routeModal .project-intake-icon{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:12px;border:1px solid currentColor;color:#9ce7d5;background:var(--chip)}
+:root[data-theme="light"] #routeModal .project-intake-icon{color:#08766d}
+#routeModal .project-intake-icon svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#routeModal .project-intake h3{font-size:17px;margin:0 0 4px;color:var(--heading)}
+#routeModal .project-intake p{font-size:13px;line-height:1.5;margin:0;color:var(--muted);overflow-wrap:anywhere}
+#routeModal .project-file-row{margin:14px 0 10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+#routeModal .project-file-row label{font-weight:650;font-size:13px;color:var(--text)}
+#routeModal #routeProjectFile{width:100%;min-width:0;max-width:100%;color:var(--text);font-size:13px}
+#routeModal #routeProjectFile::file-selector-button{font:inherit;font-weight:650;padding:10px 12px;margin-inline-end:8px;border:1px solid var(--btnBorder);border-radius:8px;background:var(--btnBg);color:var(--btnText);cursor:pointer}
+#routeModal #routeProjectFile:disabled::file-selector-button{cursor:default}
+#routeModal .project-proposal{margin-top:12px;min-width:0}
+#routeModal .project-proposal[hidden]{display:none}
+#routeModal .project-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px;margin:0 0 12px}
+#routeModal .project-fact{min-width:0;padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--bg);overflow-wrap:anywhere}
+#routeModal .project-fact dt{font-size:12px;font-weight:650;color:var(--muted);margin:0 0 4px}
+#routeModal .project-fact dd{font-size:13px;font-weight:650;color:var(--text);margin:0}
+#routeModal .project-fact[data-project-role="unknown"]{border-style:dashed}
+#routeModal .project-proposal-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#routeModal .project-proposal-actions button{min-height:44px}
+#routeModal .project-proposal-actions p{flex:1 1 160px}
+@media(max-width:480px){#routeModal .project-intake{padding:12px}#routeModal .project-intake-icon{width:36px;height:36px;flex-basis:36px}#routeModal .project-intake-icon svg{width:24px;height:24px}}
+@media(forced-colors:active){#routeModal .project-intake-icon{display:none}#routeModal .project-intake,#routeModal .project-fact,#routeModal #routeProjectFile::file-selector-button{border-color:CanvasText}}
+/* Historical route inventory is an advisory hint, never an availability decision. */
+#routeModal .draft-path-evidence{--path-hint:#b5a5ff;--path-muted:#b7c5db;--path-attention:#f7c36f;display:flex;align-items:flex-start;gap:12px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--panel);margin:14px 0;min-width:0;overflow-wrap:anywhere}
+:root[data-theme="light"] #routeModal .draft-path-evidence{--path-hint:#6949b3;--path-muted:#465875;--path-attention:#80500c}
+#routeModal .draft-path-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid currentColor;border-radius:10px;color:var(--path-hint)}
+#routeModal .draft-path-icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#routeModal .draft-path-copy{flex:1;min-width:0}
+#routeModal .draft-path-copy h3{margin:0 0 5px;color:var(--heading);font-size:14px}
+#routeModal .draft-path-status{margin:0;font-weight:700;font-size:14px;color:var(--text)}
+#routeModal .draft-path-evidence[data-path-state="listed"]{border-inline-start:3px solid var(--path-attention)}
+#routeModal .draft-path-evidence[data-path-state="listed"] .draft-path-status{color:var(--path-attention)}
+#routeModal .draft-path-time,#routeModal .draft-path-note{margin:5px 0 0;font-size:12px;line-height:1.5;color:var(--path-muted)}
+#routeModal .draft-path-time[hidden],#routeModal .draft-path-scope[hidden]{display:none}
+#routeModal .draft-path-scope{margin:5px 0 0;font-size:12px;line-height:1.5;color:var(--path-muted);overflow-wrap:anywhere}
+#routeModal .draft-path-scope strong{color:var(--text);font-weight:650}
+@media(forced-colors:active){#routeModal .draft-path-scope,#routeModal .draft-path-scope strong{color:CanvasText}}
+@media(max-width:480px){#routeModal .draft-path-evidence{gap:9px;padding:10px}#routeModal .draft-path-icon{width:32px;height:32px;flex-basis:32px}#routeModal .draft-path-icon svg{width:21px;height:21px}}
+@media(forced-colors:active){#routeModal .draft-path-icon{display:none}#routeModal .draft-path-evidence{border-color:CanvasText}#routeModal .draft-path-evidence[data-path-state="listed"]{border-inline-start:3px solid CanvasText}#routeModal .draft-path-status,#routeModal .draft-path-time,#routeModal .draft-path-note{color:CanvasText}}
+#routeModal .draft-path-related{margin:10px 0 0;padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--bg);min-width:0}
+#routeModal .draft-path-related[hidden],#routeModal .draft-path-related [hidden]{display:none}
+#routeModal .draft-path-related h4{font-size:12px;margin:0 0 6px;color:var(--heading)}
+#routeModal .draft-path-related dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px;margin:0}
+#routeModal .draft-path-related dt{font-size:12px;font-weight:650;color:var(--text)}
+#routeModal .draft-path-related dd{font:12px/1.55 ui-monospace,monospace;margin:4px 0 0;color:var(--path-muted);overflow-wrap:anywhere;white-space:pre-wrap}
+#routeModal .draft-path-evidence[data-path-state="related"]{border-inline-start:3px solid var(--path-attention)}
+#routeModal .draft-path-evidence[data-path-state="related"] .draft-path-status{color:var(--path-attention)}
+@media(forced-colors:active){#routeModal .draft-path-related{border-color:CanvasText}#routeModal .draft-path-evidence[data-path-state="related"]{border-inline-start:3px solid CanvasText}}
+/* A declared port is a project clue, not an observed service. */
+#routeModal .project-address-assist{margin:12px 0 0;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--bg);min-width:0}
+#routeModal .project-address-assist[hidden]{display:none}
+#routeModal .project-address-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+#routeModal .project-address-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:9px;border:1px solid currentColor;color:#9ce7d5}
+:root[data-theme="light"] #routeModal .project-address-icon{color:#08766d}
+#routeModal .project-address-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#routeModal .project-address-head h4{font-size:14px;color:var(--heading);margin:0}
+#routeModal .project-address-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:10px 0}
+#routeModal .project-address-fields label{display:block;font-size:12px;font-weight:650;color:var(--text);margin-bottom:4px}
+#routeModal .project-address-fields input{width:100%;min-width:0}
+#routeModal .project-address-action{min-height:44px;max-width:100%;margin-bottom:8px}
+#routeModal .project-address-preview{margin:8px 0;padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--panel);min-width:0}
+#routeModal .project-address-preview dt{font-size:12px;font-weight:650;color:var(--heading)}
+#routeModal .project-address-preview dd{margin:4px 0 0;font:13px/1.5 ui-monospace,monospace;color:var(--text);overflow-wrap:anywhere}
+#routeModal .project-address-preview[data-state="waiting"] dd,#routeModal .project-address-preview[data-state="invalid"] dd,#routeModal .project-address-preview[data-state="preserved"] dd{font-family:inherit}
+@media(forced-colors:active){#routeModal .project-address-preview{border-color:CanvasText}}
+#routeModal .project-port-clue{font-weight:650;color:var(--text)}
+@media(max-width:540px){#routeModal .project-address-fields{grid-template-columns:minmax(0,1fr)}}
+@media(forced-colors:active){#routeModal .project-address-icon{display:none}#routeModal .project-address-assist{border-color:CanvasText}}
+/* Draft completeness is presence only, never validation or installation readiness. */
+#routeModal .connection-checklist{margin:0 0 18px;padding:14px;border:1px solid var(--border);border-radius:13px;background:var(--panel);min-width:0;--check-accent:#a3c8ff;--check-muted:#b7c5db}
+:root[data-theme="light"] #routeModal .connection-checklist{--check-accent:#245bb8;--check-muted:#465875}
+#routeModal .connection-checklist-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;min-width:0}
+#routeModal .connection-checklist-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border:1px solid currentColor;border-radius:10px;color:var(--check-accent);background:var(--chip)}
+#routeModal .connection-checklist-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#routeModal .connection-checklist h3{font-size:15px;color:var(--heading);margin:0 0 3px}
+#routeModal .connection-checklist-status{margin:0;font-size:13px;font-weight:650;color:var(--check-accent);overflow-wrap:anywhere}
+#routeModal .connection-checklist-items{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:0}
+#routeModal .connection-checklist-items li{display:flex;flex-direction:column;gap:4px;border:1px solid var(--border);border-radius:9px;padding:10px;min-width:0;background:var(--bg);overflow-wrap:anywhere}
+#routeModal .connection-checklist-items li[data-entry="needed"]{border-style:dashed;border-color:var(--check-muted)}
+#routeModal .connection-checklist-items li[data-entry="needed"] .connection-checklist-entry{font-weight:650;color:var(--text)}
+#routeModal .connection-checklist-label{font-size:12px;font-weight:650;color:var(--text)}
+#routeModal .connection-checklist-entry{font-size:12px;color:var(--check-muted)}
+#routeModal .connection-checklist-items li[data-entry="entered"] .connection-checklist-entry{color:var(--check-accent);font-weight:650}
+#routeModal .connection-checklist-foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+#routeModal .connection-checklist-foot p{flex:1 1 180px;margin:0;font-size:12px;line-height:1.5;color:var(--check-muted)}
+#routeModal .connection-checklist-foot button{min-height:44px}
+@media(max-width:480px){#routeModal .connection-checklist{padding:10px}#routeModal .connection-checklist-items{grid-template-columns:minmax(0,1fr);gap:5px}#routeModal .connection-checklist-items li{flex-direction:row;justify-content:space-between;align-items:center;padding:8px 10px}#routeModal .connection-checklist-foot button{width:100%}}
+@media(forced-colors:active){#routeModal .connection-checklist-icon{display:none}#routeModal .connection-checklist,#routeModal .connection-checklist-items li{border-color:CanvasText}#routeModal .connection-checklist-status,#routeModal .connection-checklist-label,#routeModal .connection-checklist-entry,#routeModal .connection-checklist-foot p{color:CanvasText}}
+/* Keep project details primary and installation consent outside optional settings. */
+#routeModal .route-required-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 14px}
+#routeModal .route-required-grid .input-group:last-child{grid-column:1/-1}
+#routeModal .route-advanced{border:1px solid var(--border);border-radius:12px;background:var(--panel);margin:0 0 14px;padding:0 12px;min-width:0;overflow-wrap:anywhere}
+#routeModal .route-advanced summary{cursor:pointer;min-height:44px;padding:12px 0;color:var(--heading);font-weight:650;font-size:14px;line-height:1.5}
+#routeModal .route-option-summary{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 2px;min-width:0;font-weight:400}
+#routeModal .route-option-summary span{display:inline-flex;align-items:baseline;gap:4px;padding:3px 7px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+#routeModal .route-option-summary strong{font-weight:650;color:var(--heading)}
+#routeModal .route-option-summary span[data-enabled="false"]{border-style:dashed}
+@media(forced-colors:active){#routeModal .route-option-summary span{border-color:CanvasText;color:CanvasText}#routeModal .route-option-summary strong{color:CanvasText}}
+#routeModal .route-advanced-hint{margin:0 0 12px;font-size:12px;color:var(--muted);line-height:1.5}
+#routeModal .route-advanced-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;border-top:1px solid var(--border);padding:14px 0 12px}
+#routeModal .route-advanced-body .input-group{min-width:0}
+#routeModal .route-preset-warning{margin:4px 0 0;font-size:12px;line-height:1.5;color:var(--muted)}
+#routeModal .route-authorization{margin:14px 0 0;min-width:0;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--panel)}
+#routeModal .route-authorization h3{margin:0 0 5px;font-size:14px;color:var(--heading)}
+#routeModal .route-authorization p{margin:0 0 10px;font-size:12px;line-height:1.5;color:var(--muted)}
+#routeModal .route-authorization label.checkbox-row{margin:0}
+#routeModal .route-action-state{flex:1 0 100%;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;min-width:0;margin:0;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--panel);color:var(--text);font-size:12px;line-height:1.45;overflow-wrap:anywhere;box-sizing:border-box}
+#routeModal .route-action-state strong{font-size:13px;color:var(--heading)}
+#routeModal #routeAuthorizationJump{min-height:44px;max-width:100%;margin-inline-end:auto;font-size:13px}
+#routeModal #routeAuthorizationJump[hidden]{display:none}
+/* Keep the action area bounded when enlarged text or short screens wrap its controls. */
+#routeModal .modal-footer{min-height:0;max-height:calc((100vh - 32px)*.55);max-height:calc((100dvh - 32px)*.55);overflow-y:auto;scroll-padding-block:6px;overscroll-behavior:contain}
+#routeModal .modal-footer>button{min-width:0;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:480px){#routeModal .modal-footer{gap:6px;margin-top:4px;padding:8px 12px 10px}#routeModal .modal-footer>button{flex:1 0 100%;min-height:44px}}
+#routeModal .route-action-state[data-state="ready"]{border-inline-start:3px solid #9ce7d5}
+:root[data-theme="light"] #routeModal .route-action-state[data-state="ready"]{border-inline-start-color:#08766d}
+#routeModal .route-action-state[data-state="uncertain"]{border-inline-start:3px solid #f7c36f}
+:root[data-theme="light"] #routeModal .route-action-state[data-state="uncertain"]{border-inline-start-color:#80500c}
+@media(forced-colors:active){#routeModal .route-action-state{border-color:CanvasText}#routeModal .route-action-state[data-state="ready"],#routeModal .route-action-state[data-state="uncertain"]{border-inline-start-color:CanvasText}}
+@media(max-width:600px){#routeModal .route-required-grid,#routeModal .route-advanced-body{grid-template-columns:minmax(0,1fr)}}
+@media(forced-colors:active){#routeModal .route-advanced,#routeModal .route-authorization{border-color:CanvasText}}
+/* Project-first entry and explicit manual alternative. */
+#routeModal .project-entry-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+#routeModal .project-entry-actions button{min-height:44px}
+#routeModal .project-entry-actions span{font-size:12px;color:var(--muted)}
+#routeModal #routeProjectTitle:focus-visible{outline:2px solid var(--route-focus);outline-offset:4px;border-radius:3px}
+@media(max-width:480px){#routeModal .project-entry-actions button{width:100%}}
+@media(forced-colors:active){#routeModal #routeProjectTitle:focus-visible{outline-color:Highlight}}
+/* Show returned preview values separately from the editable draft. */
+#routeModal .review-receipt{margin:14px 0;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--panel);min-width:0;overflow-wrap:anywhere;--receipt-accent:#a3c8ff;--receipt-note:#b7c5db;--receipt-difference:#f7c36f}
+:root[data-theme="light"] #routeModal .review-receipt{--receipt-accent:#245bb8;--receipt-note:#465875;--receipt-difference:#80500c}
+#routeModal .review-receipt[hidden],#routeModal .review-receipt [hidden]{display:none}
+#routeModal .review-receipt-head{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
+#routeModal .review-receipt-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid currentColor;border-radius:10px;color:var(--receipt-accent);background:var(--chip)}
+#routeModal .review-receipt-icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#routeModal .review-receipt h3{margin:0 0 3px;font-size:15px;color:var(--heading)}
+#routeModal .review-receipt p{margin:0;font-size:12px;line-height:1.5;color:var(--receipt-note)}
+#routeModal .review-receipt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+#routeModal .review-receipt-grid>div{padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--bg);min-width:0}
+#routeModal .review-receipt-grid dt{font-size:12px;font-weight:650;color:var(--receipt-note);margin:0 0 5px}
+#routeModal .review-receipt-grid dd{margin:0;color:var(--text);font-size:14px;font-weight:650;overflow-wrap:anywhere}
+#routeModal .review-receipt-grid .receipt-submitted{margin:7px 0 0;padding-top:7px;border-top:1px dashed var(--receipt-note);font-size:12px;font-weight:400;color:var(--receipt-note)}
+#routeModal .review-receipt-grid .receipt-submitted span{display:block;overflow-wrap:anywhere;color:var(--text)}
+#routeModal .review-receipt-grid .receipt-submitted strong{color:var(--receipt-difference);font-weight:650}
+@media(forced-colors:active){#routeModal .review-receipt-grid .receipt-submitted strong,#routeModal .review-receipt-grid .receipt-submitted span{color:CanvasText}}
+@media(max-width:540px){#routeModal .review-receipt-grid{grid-template-columns:minmax(0,1fr)}#routeModal .review-receipt{padding:10px}}
+@media(forced-colors:active){#routeModal .review-receipt-icon{display:none}#routeModal .review-receipt,#routeModal .review-receipt-grid>div{border-color:CanvasText}#routeModal .review-receipt p,#routeModal .review-receipt-grid dt,#routeModal .review-receipt-grid .receipt-submitted{color:CanvasText}}
+/* Preset impact is a read-only comparison, not a configuration review. */
+#routeModal .preset-impact{grid-column:1/-1;border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--bg);min-width:0}
+#routeModal .preset-impact[hidden]{display:none}
+#routeModal .preset-impact h4{margin:0 0 4px;font-size:14px;color:var(--heading)}
+#routeModal .preset-impact p{margin:0 0 8px;font-size:12px;color:var(--muted);line-height:1.5}
+#routeModal .preset-impact table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;color:var(--text)}
+#routeModal .preset-impact th,#routeModal .preset-impact td{text-align:left;padding:7px 5px;border-top:1px solid var(--border);vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}
+#routeModal .preset-impact thead th{color:var(--muted);font-weight:650}
+#routeModal .preset-impact tbody th{font-weight:650}
+#routeModal .preset-impact td[data-change="yes"]{font-weight:700;color:var(--heading)}
+#routeModal .preset-impact td[data-change="yes"]::before{content:"";display:block;width:16px;border-top:2px solid currentColor;margin-bottom:4px}
+#routeModal .preset-impact-actions{grid-column:1/-1;display:flex;justify-content:flex-end}
+#routeModal .preset-impact-actions button{min-height:44px}
+@media(max-width:480px){#routeModal .preset-impact-actions button{width:100%}}
+@media(max-width:480px){#routeModal .preset-impact{padding:8px}#routeModal .preset-impact th,#routeModal .preset-impact td{padding:6px 3px}}
+@media(forced-colors:active){#routeModal .preset-impact,#routeModal .preset-impact th,#routeModal .preset-impact td{border-color:CanvasText}#routeModal .preset-impact td[data-change="yes"]{color:CanvasText}}
 /* Saved connection facts. Reachability is only the separate check evidence. */
 #routeConnection.pri-view{--pri-path:#c6b0ff;--pri-proxy:#a3c8ff;--pri-upstream:#9ce7d5;--pri-note:#b7c5db;border:1px solid var(--border);background:var(--panel);border-radius:13px;padding:12px;margin:14px 0;min-width:0;overflow-wrap:anywhere}
 #routeConnection[hidden]{display:none}
@@ -1063,21 +1230,24 @@
           <button class="modal-close" id="closeRouteModal" aria-label="Close">×</button>
         </div>
         <div class="modal-body">
-          <div class="modal-grid">
-          <div class="input-group">
-            <label for="routePreset">Preset</label>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <select id="routePreset" style="flex:1;min-width:0">
-                <option value="">Select a preset...</option>
-                <option value="next">Next.js (basePath, HMR)</option>
-                <option value="vite">Vite/React (HMR)</option>
-                <option value="rails">Rails (relative_url_root)</option>
-                <option value="django">Django (FORCE_SCRIPT_NAME)</option>
-                <option value="express">Express/Node</option>
-              </select>
-              <button id="btnApplyPreset">Apply</button>
+          <section class="project-intake" aria-labelledby="routeProjectTitle">
+            <div class="project-intake-header"><span class="project-intake-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M4 8h9l3 4h12v14H4zM11 18l-3 3 3 3m10-6 3 3-3 3m-5-6-2 6"/></svg></span><div><h3 id="routeProjectTitle" tabindex="-1">Start with your project</h3><p>Choose a package.json to suggest a name and application path. The file is read locally in this browser, not uploaded. Or enter the connection manually below.</p></div></div>
+            <div class="project-file-row"><label for="routeProjectFile">Project manifest (optional)</label><input type="file" id="routeProjectFile" accept=".json,application/json" aria-describedby="routeProjectStatus"></div>
+            <div class="project-entry-actions"><button type="button" id="routeManualEntry">Enter details manually</button><span>Skip the optional manifest.</span></div>
+            <p id="routeProjectStatus" role="status" aria-live="polite">No manifest selected. Choose a manifest or enter the connection manually.</p>
+            <div class="project-proposal" id="routeProjectProposal" hidden>
+              <dl class="project-facts">
+                <div class="project-fact"><dt>Suggested name</dt><dd id="routeProjectName"></dd></div>
+                <div class="project-fact"><dt>Suggested path</dt><dd id="routeProjectPath"></dd></div>
+                <div class="project-fact"><dt>Framework clues</dt><dd id="routeProjectFramework"></dd></div>
+                <div class="project-fact" data-project-role="unknown"><dt>Manifest address</dt><dd>Not inferred</dd></div>
+              </dl>
+              <div class="project-proposal-actions"><button type="button" id="routeProjectApply" disabled>Fill empty name and path</button><p>Suggestions only. Confirm the path is available and enter the service address. Existing entries and options are preserved.</p></div>
+              <section class="project-address-assist" id="routeProjectAddressAssist" aria-labelledby="routeProjectAddressTitle" hidden><div class="project-address-head"><span class="project-address-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h6"/></svg></span><div><h4 id="routeProjectAddressTitle">Build a proposed service address</h4><p><span class="project-port-clue" id="routeProjectPort"></span> · package.json scripts.dev</p></div></div><p>Declared port only. Enter the hostname reachable from Pierloom, not necessarily your browser. No service has been checked.</p><div class="project-address-fields"><div><label for="routeProjectHost">Service hostname</label><input id="routeProjectHost" type="text" maxlength="253" placeholder="studio-web" autocomplete="off" spellcheck="false" aria-describedby="routeProjectAddressPreview routeProjectAddressStatus"></div></div><dl class="project-address-preview" id="routeProjectAddressPreview" data-state="waiting"><dt id="routeProjectAddressPreviewLabel">Proposed HTTP address</dt><dd id="routeProjectAddressPreviewValue">Enter a service hostname.</dd></dl><button type="button" class="project-address-action" id="routeProjectAddressApply" aria-describedby="routeProjectAddressPreview">Fill empty HTTP address</button><p id="routeProjectAddressStatus" role="status" aria-live="polite">Nothing filled yet. The upstream URL remains editable.</p></section>
             </div>
-          </div>
+          </section>
+          <section class="connection-checklist" id="routeChecklist" aria-labelledby="routeChecklistTitle"><div class="connection-checklist-head"><span class="connection-checklist-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 11h6M9 15h6M9 18h4"/></svg></span><div><h3 id="routeChecklistTitle">Connection details</h3><p id="routeChecklistStatus" class="connection-checklist-status" role="status" aria-live="polite">0 of 3 entered. Next: application name.</p></div></div><ul class="connection-checklist-items" aria-label="Required connection details"><li id="routeChecklistName" data-entry="needed"><span class="connection-checklist-label">Application name</span><span class="connection-checklist-entry">Needed</span></li><li id="routeChecklistPath" data-entry="needed"><span class="connection-checklist-label">Application path</span><span class="connection-checklist-entry">Needed</span></li><li id="routeChecklistUpstream" data-entry="needed"><span class="connection-checklist-label">Service address</span><span class="connection-checklist-entry">Needed</span></li></ul><div class="connection-checklist-foot"><p>Entered means a value is present, not validated or reviewed.</p><button id="routeChecklistNext" type="button">Go to application name</button></div></section>
+          <div class="modal-grid route-required-grid">
           <div class="input-group">
             <label for="routeName">Application name (config file)</label>
             <input type="text" id="routeName" placeholder="constitution-timeline" />
@@ -1090,16 +1260,39 @@
             <label for="routeUpstream">Where your app is running (upstream URL)</label>
             <input type="text" id="routeUpstream" placeholder="http://web:5173" />
           </div>
+          </div>
+          <details class="route-advanced" id="routeAdvanced">
+            <summary>Optional presets and routing settings<span class="route-option-summary" id="routeOptionSummary"><span id="routeOptionRedirect" data-enabled="true">Redirect <strong id="routeOptionRedirectValue">On</strong></span><span id="routeOptionWebsockets" data-enabled="true">WebSockets <strong id="routeOptionWebsocketsValue">On</strong></span><span id="routeOptionPrefix" data-enabled="true">Prefix header <strong id="routeOptionPrefixValue">On</strong></span></span></summary>
+            <p class="route-advanced-hint">Adjust redirects, WebSockets and forwarded prefixes if your project needs them.</p>
+            <div class="route-advanced-body">
+          <div class="input-group">
+            <label for="routePreset">Preset</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select id="routePreset" style="flex:1;min-width:0">
+                <option value="">Select a preset...</option>
+                <option value="next">Next.js (basePath, HMR)</option>
+                <option value="vite">Vite/React (HMR)</option>
+                <option value="rails">Rails (relative_url_root)</option>
+                <option value="django">Django (FORCE_SCRIPT_NAME)</option>
+                <option value="express">Express/Node</option>
+              </select>
+            </div>
+            <p class="route-preset-warning" id="routePresetWarning">Applying a preset replaces the current draft name, path, service address and routing options.</p>
+          </div>
           <div class="input-group">
             <label>Options</label>
             <label class="checkbox-row"><input type="checkbox" id="routeRedirect" checked /> Add /path → /path/ redirect</label>
             <label class="checkbox-row"><input type="checkbox" id="routeWebsockets" checked /> Enable WebSocket headers</label>
             <label class="checkbox-row"><input type="checkbox" id="routePrefixHeader" checked /> Send X-Forwarded-Prefix</label>
-            <label class="checkbox-row"><input type="checkbox" id="routeInstall" disabled aria-describedby="routeReviewMessage" /> Install this reviewed route (may expose it through the existing tunnel)</label>
           </div>
-          </div>
+              <section class="preset-impact" id="routePresetImpact" aria-labelledby="routePresetImpactTitle" hidden><h4 id="routePresetImpactTitle">Before you apply</h4><p id="routePresetImpactStatus" role="status" aria-live="polite"></p><table><thead><tr><th scope="col">Setting</th><th scope="col">Current draft</th><th scope="col">Preset value</th></tr></thead><tbody><tr><th scope="row">Application name</th><td id="routePresetCurrentName"></td><td id="routePresetProposedName"></td></tr><tr><th scope="row">Application path</th><td id="routePresetCurrentPath"></td><td id="routePresetProposedPath"></td></tr><tr><th scope="row">Service address</th><td id="routePresetCurrentAddress"></td><td id="routePresetProposedAddress"></td></tr><tr><th scope="row">Path redirect</th><td id="routePresetCurrentRedirect"></td><td id="routePresetProposedRedirect"></td></tr><tr><th scope="row">WebSockets</th><td id="routePresetCurrentWebsockets"></td><td id="routePresetProposedWebsockets"></td></tr><tr><th scope="row">Forwarded prefix</th><td id="routePresetCurrentPrefix"></td><td id="routePresetProposedPrefix"></td></tr></tbody></table><p>Applying replaces the draft and clears any previous connection review. It does not install a route.</p></section>
+              <div class="preset-impact-actions"><button id="btnApplyPreset" type="button" aria-describedby="routePresetWarning" disabled>Apply preset</button></div>
+            </div>
+          </details>
+          <section class="draft-path-evidence" id="routeDraftPathEvidence" data-path-state="empty" aria-labelledby="routeDraftPathEvidenceTitle"><span class="draft-path-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 4h9l4 4v4M14 4v5h4M5 4v16h7M8 9h3m-3 4h3"/><circle cx="16" cy="16" r="4"/><path d="m19 19 3 3"/></svg></span><div class="draft-path-copy"><h3 id="routeDraftPathEvidenceTitle">Saved route inventory</h3><p id="routeDraftPathStatus" class="draft-path-status" role="status" aria-live="polite">Enter an application path to compare.</p><p id="routeDraftPathScope" class="draft-path-scope" hidden><strong id="routeDraftPathCompared"></strong><span id="routeDraftPathCoverage"></span></p><p id="routeDraftPathTime" class="draft-path-time" hidden></p><section class="draft-path-related" id="routeDraftPathRelated" aria-labelledby="routeDraftPathRelatedTitle" hidden><h4 id="routeDraftPathRelatedTitle">Related paths in the saved report</h4><dl><div id="routeDraftPathParentGroup" hidden><dt id="routeDraftPathParentLabel">Parent paths</dt><dd id="routeDraftPathParents"></dd></div><div id="routeDraftPathChildGroup" hidden><dt id="routeDraftPathChildLabel">Child paths</dt><dd id="routeDraftPathChildren"></dd></div></dl></section><p class="draft-path-note">Compares literal non-root paths by segment, ignoring trailing slashes. Related paths may coexist. Verify current configuration before installing; other conflicts may exist.</p></div></section>
           <section class="pri-view" aria-labelledby="routeDraftTitle"><div class="pri-heading"><h3 class="pri-title" id="routeDraftTitle">Proposed route</h3><span class="pri-draft">Draft only</span></div><div class="pri-grid"><div class="pri-node pri-path"><span class="pri-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><circle cx="16" cy="16" r="11"/><path d="M5 16h22M16 5c6 6 6 16 0 22M16 5c-6 6-6 16 0 22"/></svg></span><div class="pri-content"><span class="pri-label">Application path</span><span class="pri-value" id="routeDraft-path">Not entered</span></div></div><span class="pri-connector" aria-hidden="true"></span><div class="pri-node pri-proxy"><span class="pri-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><rect x="4" y="4" width="9" height="9" rx="2"/><rect x="19" y="19" width="9" height="9" rx="2"/><path d="M13 8.5h7a4 4 0 0 1 4 4V19M8.5 13v7a4 4 0 0 0 4 4H19"/></svg></span><div class="pri-content"><span class="pri-label">Pierloom proxy</span><span class="pri-value" id="routeDraft-proxy">Route mapping</span></div></div><span class="pri-connector" aria-hidden="true"></span><div class="pri-node pri-upstream"><span class="pri-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><rect x="3" y="5" width="26" height="20" rx="3"/><path d="m9 11 5 4-5 4m9 0h5M12 29h8"/></svg></span><div class="pri-content"><span class="pri-label">Upstream service</span><span class="pri-value" id="routeDraft-upstream">Not entered</span></div></div></div><p class="pri-note">Illustration of the draft, not a reachability check. An installed route may be exposed through the existing tunnel.</p></section>
           <p id="routeReviewMessage" tabindex="-1" role="status" aria-live="polite" style="margin:12px 0;color:var(--muted)">Review the connection before installation is available.</p>
+          <section class="review-receipt" id="routeReviewedSummary" aria-labelledby="routeReviewedTitle" hidden><div class="review-receipt-head"><span class="review-receipt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg></span><div><h3 id="routeReviewedTitle">Server preview</h3><p>Returned configuration values. This review did not install or check reachability.</p></div></div><dl class="review-receipt-grid"><div><dt>Returned application path</dt><dd id="routeReviewedPath"></dd><dd class="receipt-submitted" id="routeSubmittedPathRow" hidden><strong>Different from submitted path</strong><span id="routeSubmittedPath"></span></dd></div><div><dt>Returned service address</dt><dd id="routeReviewedUpstream"></dd><dd class="receipt-submitted" id="routeSubmittedUpstreamRow" hidden><strong>Different from submitted address</strong><span id="routeSubmittedUpstream"></span></dd></div></dl></section>
           <details id="routePreviewEvidence" hidden style="margin:12px 0;min-width:0">
             <summary>Review generated configuration</summary>
             <pre id="routePreviewText" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;margin:8px 0;font-size:12px"></pre>
@@ -1108,10 +1301,17 @@
             <a id="routeDownload" class="btn" href="#" download>Download config</a>
             <span id="routeDownloadMeta" style="color:var(--muted);font-size:12px;"></span>
           </div>
+          <section class="route-authorization input-group" aria-labelledby="routeAuthorizationTitle">
+            <h3 id="routeAuthorizationTitle">Installation authorization</h3>
+            <p>A successful connection review is required before this choice becomes available. Review alone does not install anything.</p>
+            <label class="checkbox-row"><input type="checkbox" id="routeInstall" disabled aria-describedby="routeReviewMessage" /> Install this reviewed route (may expose it through the existing tunnel)</label>
+          </section>
         </div>
         <div class="modal-footer">
+          <p class="route-action-state" id="routeActionState" data-state="review" role="status" aria-live="polite" aria-atomic="true"><strong id="routeActionStateTitle">Review required</strong><span id="routeActionStateDetail">A current successful review is required before installation.</span></p>
+          <button type="button" id="routeAuthorizationJump" aria-controls="routeInstall" hidden>Go to authorization</button>
           <button type="button" id="btnPreviewRoute" class="primary">Review connection</button>
-          <button type="button" id="btnCreateRoute" disabled>Install reviewed route</button>
+          <button type="button" id="btnCreateRoute" disabled aria-describedby="routeActionState">Install reviewed route</button>
         </div>
       </div>
     </div>
@@ -1303,14 +1503,15 @@
       }
 
       function applyPreset(key) {
+        if (!Object.hasOwn(PRESETS, key)) return false;
         const p = PRESETS[key];
-        if (!p) return;
         document.getElementById('routeName').value = p.name;
         document.getElementById('routeBase').value = p.basePath;
         document.getElementById('routeUpstream').value = p.upstream;
         document.getElementById('routeRedirect').checked = p.options.addRedirect !== false;
         document.getElementById('routeWebsockets').checked = p.options.websockets !== false;
         document.getElementById('routePrefixHeader').checked = p.options.includePrefixHeader !== false;
+        return true;
       }
       
       async function post(path, body) {
@@ -1326,6 +1527,8 @@
       
       // Load routes organized by config file
       async function loadRoutes() {
+        const pathReportGeneration = ++draftPathReadGeneration;
+        setDraftPathReport(null, pathReportGeneration);
         console.log('[Dashboard] loadRoutes() called');
         try {
           const r = await fetch('/routes.json', { headers: { 'ngrok-skip-browser-warning': 'true' } });
@@ -1385,7 +1588,9 @@
             
             console.log(`[Dashboard] ${selectId} now has ${select.options.length} options`);
           });
+          setDraftPathReport(r.ok ? data : null, pathReportGeneration);
         } catch (e) {
+          setDraftPathReport(null, pathReportGeneration);
           console.error('[Dashboard] Failed to load routes:', e);
         }
       }
@@ -1401,9 +1606,175 @@
       function exactRouteReview() {
         return reviewedRouteDraft !== null && reviewedRouteDraft === JSON.stringify(collectRoutePayload(false));
       }
+      // Advisory comparison of the existing saved report. No new read or install gate.
+      let draftPathReport = null;
+      let draftPathReadGeneration = 0;
+      function literalDraftPath(value) {
+        if (typeof value !== 'string' || value.length > 256 || !/^\/[A-Za-z0-9_@.-]+(?:\/[A-Za-z0-9_@.-]+)*\/?$/.test(value) || value.split('/').some(part => part === '.' || part === '..')) return null;
+        return value.replace(/\/$/, '');
+      }
+      function setDraftPathReport(data, generation, now = Date.now()) {
+        if (generation !== draftPathReadGeneration) return;
+        draftPathReport = null;
+        if (data && typeof data === 'object' && !Array.isArray(data)) {
+          const when = data.generatedAt;
+          const ms = typeof when === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/.test(when) ? Date.parse(when) : NaN;
+          const meta = data.metadata;
+          if (Number.isFinite(ms) && ms <= now && new Date(ms).toISOString().slice(0,19) === when.slice(0,19) && meta && typeof meta === 'object' && !Array.isArray(meta)) {
+            const keys = Object.keys(meta);
+            if (keys.length <= 10000) draftPathReport = {when, entryCount:keys.length, paths:new Set(keys.map(literalDraftPath).filter(Boolean))};
+          }
+        }
+        syncDraftPathEvidence();
+      }
+      // Compare literal path segments, not nginx location precedence or live availability.
+      function relatedDraftPaths(literal, paths) {
+        const parents = [], children = [];
+        for (const saved of paths) {
+          if (literal.startsWith(saved + '/')) parents.push(saved);
+          else if (saved.startsWith(literal + '/')) children.push(saved);
+        }
+        return {parents:parents.sort(), children:children.sort()};
+      }
+      function paintRelatedDraftPaths(literal, related) {
+        routeField('routeDraftPathRelatedTitle').textContent = literal && (related.parents.length || related.children.length) ? 'Compared path: ' + literal : 'Related paths';
+        routeField('routeDraftPathRelated').hidden = !related.parents.length && !related.children.length;
+        for (const [kind, values] of [['Parent',related.parents],['Child',related.children]]) {
+          routeField('routeDraftPath' + kind + 'Group').hidden = !values.length;
+          routeField('routeDraftPath' + kind + 'Label').textContent = kind + ' paths (' + values.length + ')';
+          routeField('routeDraftPath' + (kind === 'Parent' ? 'Parents' : 'Children')).textContent = values.slice(0,3).join('\n') + (values.length > 3 ? '\n+ ' + (values.length - 3) + ' more' : '');
+        }
+      }
+      function syncDraftPathEvidence() {
+        const panel = routeField('routeDraftPathEvidence');
+        if (!panel) return;
+        const path = routeField('routeBase').value.trim();
+        const literal = literalDraftPath(path);
+        let state = 'empty', message = 'Enter an application path to compare.';
+        if (path && !literal) { state = 'unknown'; message = 'Enter a literal slash-prefixed path to compare.'; }
+        else if (literal && !draftPathReport) { state = 'unknown'; message = 'No usable saved route inventory.'; }
+        else if (literal && !draftPathReport.paths.size) { state = 'unknown'; message = 'Saved report contains no comparable literal paths.'; }
+        else if (literal && draftPathReport.paths.has(literal)) { state = 'listed'; message = 'Path listed in saved report.'; }
+        else if (literal) { state = 'unlisted'; message = 'No exact match in saved report.'; }
+        const related = literal && draftPathReport ? relatedDraftPaths(literal, draftPathReport.paths) : {parents:[],children:[]};
+        if (state === 'unlisted' && (related.parents.length || related.children.length)) { state = 'related'; message = 'Related paths in saved report; no exact match.'; }
+        paintRelatedDraftPaths(literal, related);
+        panel.dataset.pathState = state;
+        const status = routeField('routeDraftPathStatus');
+        if (status.textContent !== message) status.textContent = message;
+        const time = routeField('routeDraftPathTime');
+        time.hidden = !literal || !draftPathReport;
+        time.textContent = time.hidden ? '' : 'Report time (UTC): ' + draftPathReport.when;
+        const scope = routeField('routeDraftPathScope');
+        scope.hidden = time.hidden;
+        routeField('routeDraftPathCompared').textContent = scope.hidden ? '' : literal;
+        const count = scope.hidden ? 0 : draftPathReport.paths.size;
+        const entries = scope.hidden ? 0 : draftPathReport.entryCount;
+        routeField('routeDraftPathCoverage').textContent = scope.hidden ? '' : ' compared against ' + count + ' unique literal ' + (count === 1 ? 'path' : 'paths') + ' from ' + entries + ' saved ' + (entries === 1 ? 'entry' : 'entries') + '.';
+      }
+      // Derive completeness from existing draft values; no second validation or review state.
+      function routeChecklistFields() {
+        return [['routeName','routeChecklistName','application name'],['routeBase','routeChecklistPath','application path'],['routeUpstream','routeChecklistUpstream','service address']].map(([id,row,label]) => ({id,row,label,entered:!!routeField(id).value.trim()}));
+      }
+      function syncRouteChecklist() {
+        if (!routeField('routeChecklist')) return;
+        const fields = routeChecklistFields();
+        const missing = fields.find(field => !field.entered);
+        for (const field of fields) {
+          const row = routeField(field.row);
+          row.dataset.entry = field.entered ? 'entered' : 'needed';
+          const entry = row.querySelector('.connection-checklist-entry');
+          const value = field.entered ? 'Entered' : 'Needed';
+          if (entry.textContent !== value) entry.textContent = value;
+        }
+        const message = (fields.filter(field => field.entered).length) + ' of 3 entered. ' + (missing ? 'Next: ' + missing.label + '.' : 'Review the connection before installation.');
+        const status = routeField('routeChecklistStatus');
+        if (status.textContent !== message) status.textContent = message;
+        const next = routeField('routeChecklistNext');
+        const label = missing ? 'Go to ' + missing.label : 'Go to connection review';
+        if (next.textContent !== label) next.textContent = label;
+        next.disabled = routeInstalling;
+      }
+      function focusNextRouteStep() {
+        if (!routeModalOpen || routeInstalling) return;
+        const missing = routeChecklistFields().find(field => !field.entered);
+        if (missing) { routeField(missing.id).focus(); return; }
+        // Navigate only: reviewing remains a separate explicit action.
+        const review = routeField('btnPreviewRoute');
+        (review.disabled ? routeField('routeReviewMessage') : review).focus();
+      }
+      // Compare the exact values used by applyPreset; do not change the draft.
+      function syncPresetImpact() {
+        const panel = routeField('routePresetImpact');
+        if (!panel) return;
+        const key = routeField('routePreset').value;
+        const preset = Object.hasOwn(PRESETS, key) ? PRESETS[key] : null;
+        panel.hidden = !preset;
+        routeField('btnApplyPreset').disabled = routeInstalling || !preset;
+        if (!preset) return;
+        const rows = [
+          ['Name', routeField('routeName').value, preset.name],
+          ['Path', routeField('routeBase').value, preset.basePath],
+          ['Address', routeField('routeUpstream').value, preset.upstream],
+          ['Redirect', routeField('routeRedirect').checked, preset.options.addRedirect !== false],
+          ['Websockets', routeField('routeWebsockets').checked, preset.options.websockets !== false],
+          ['Prefix', routeField('routePrefixHeader').checked, preset.options.includePrefixHeader !== false]
+        ];
+        const display = value => typeof value === 'boolean' ? (value ? 'On' : 'Off') : value === '' ? 'Empty' : !value.trim() ? 'Whitespace only' : value;
+        let changes = 0;
+        for (const [id, current, proposed] of rows) {
+          const changed = current !== proposed;
+          if (changed) changes += 1;
+          routeField('routePresetCurrent' + id).textContent = display(current);
+          const next = routeField('routePresetProposed' + id);
+          next.textContent = display(proposed) + (changed ? ' (changes)' : '');
+          next.dataset.change = changed ? 'yes' : 'no';
+        }
+        const message = changes ? changes + ' of 6 settings would change.' : 'All six values already match this preset.';
+        const status = routeField('routePresetImpactStatus');
+        if (status.textContent !== message) status.textContent = message;
+      }
+      // Reflect the options actually submitted by the existing draft, not a selected preset.
+      function syncRouteOptionSummary() {
+        if (!routeField('routeOptionSummary')) return;
+        const options = collectRoutePayload(false).options;
+        for (const [suffix, enabled] of [['Redirect',options.addRedirect],['Websockets',options.websockets],['Prefix',options.includePrefixHeader]]) {
+          routeField('routeOption' + suffix).dataset.enabled = String(enabled);
+          const value = routeField('routeOption' + suffix + 'Value');
+          const label = enabled ? 'On' : 'Off';
+          if (value.textContent !== label) value.textContent = label;
+        }
+      }
       function syncRouteIllustration() {
         routeField('routeDraft-path').textContent = routeField('routeBase').value.trim() || 'Not entered';
         routeField('routeDraft-upstream').textContent = routeField('routeUpstream').value.trim() || 'Not entered';
+        syncDraftPathEvidence();
+        syncRouteChecklist();
+        syncPresetImpact();
+        syncRouteOptionSummary();
+      }
+      // Explain the existing installation gate at the persistent action footer.
+      function syncRouteActionState(available, chosen) {
+        const panel = routeField('routeActionState');
+        if (!panel) return;
+        let state = 'review', title = 'Review required', detail = 'A current successful review is required before installation.';
+        if (routeInstalling) { state = 'installing'; title = 'Installation in progress'; detail = 'Wait for the server result. Do not retry.'; }
+        else if (routeInstallUncertain) { state = 'uncertain'; title = 'Installation outcome uncertain'; detail = 'Check the current routes and reload before retrying.'; }
+        else if (available && chosen) { state = 'ready'; title = 'Installation selected'; detail = 'Select Install reviewed route to submit. Reachability is not verified.'; }
+        else if (available) { state = 'consent'; title = 'Installation not selected'; detail = 'Choose installation authorization only if the reviewed connection is intended.'; }
+        panel.dataset.state = state;
+        const jump = routeField('routeAuthorizationJump');
+        if (jump) jump.hidden = state !== 'consent';
+        for (const [id, value] of [['routeActionStateTitle', title], ['routeActionStateDetail', detail]]) {
+          const field = routeField(id);
+          if (field.textContent !== value) field.textContent = value;
+        }
+      }
+      // Navigation only. The native checkbox remains the sole consent control.
+      function focusRouteAuthorization() {
+        if (!routeModalOpen || routeInstalling || routeInstallUncertain || !exactRouteReview()) return;
+        const consent = routeField('routeInstall');
+        if (!consent.disabled && !consent.checked) consent.focus();
       }
       function syncRouteReview() {
         const available = !routeInstalling && !routeInstallUncertain && exactRouteReview();
@@ -1411,9 +1782,30 @@
         consent.disabled = !available;
         if (!available) consent.checked = false;
         routeField('btnCreateRoute').disabled = !available || !consent.checked;
+        syncRouteActionState(available, consent.checked);
         syncRouteIllustration();
+        if (routeField('routeProjectAddressPreview')) syncProjectAddressPreview();
+      }
+      // Presentation of the existing confirmed preview; never an additional approval gate.
+      function clearReviewedRouteSummary() {
+        routeField('routeReviewedSummary').hidden = true;
+        for (const id of ['routeReviewedPath','routeReviewedUpstream','routeSubmittedPath','routeSubmittedUpstream']) routeField(id).textContent = '';
+        for (const id of ['routeSubmittedPathRow','routeSubmittedUpstreamRow']) routeField(id).hidden = true;
+      }
+      function renderReviewedRouteSummary(data, submitted) {
+        const differences = [];
+        for (const [key, suffix] of [['basePath','Path'],['upstream','Upstream']]) {
+          routeField('routeReviewed' + suffix).textContent = data[key];
+          const changed = data[key] !== submitted[key];
+          if (changed) differences.push(key === 'basePath' ? 'path' : 'service address');
+          routeField('routeSubmitted' + suffix).textContent = changed ? submitted[key] : '';
+          routeField('routeSubmitted' + suffix + 'Row').hidden = !changed;
+        }
+        routeField('routeReviewedSummary').hidden = false;
+        return differences.length === 2 ? 'Both returned values differ. Compare the path and address below.' : differences.length === 1 ? 'Returned ' + differences[0] + ' differs from the submitted value. Compare it below.' : 'Returned path and service address match the submitted values.';
       }
       function clearRoutePreviewEvidence() {
+        clearReviewedRouteSummary();
         routeField('routePreviewText').textContent = '';
         routeField('routePreviewEvidence').hidden = true;
         routeField('routePreviewEvidence').open = false;
@@ -1443,6 +1835,7 @@
         routeField(id).addEventListener('change', () => invalidateRouteReview(routeInstallUncertain ? uncertainRouteMessage() : 'Connection changed. Review it again.'));
       }
       routeField('routeInstall').addEventListener('change', syncRouteReview);
+      routeField('routeAuthorizationJump').addEventListener('click', focusRouteAuthorization);
 
       document.getElementById('btnPreviewRoute').onclick = async () => {
         if (routeInstalling) return;
@@ -1451,6 +1844,7 @@
         const payload = collectRoutePayload(false);
         if (!payload.name || !payload.basePath || !payload.upstream) {
           routeMessage('Enter an application name, path and running address first.');
+          if (routeModalOpen) focusNextRouteStep();
           return;
         }
         const draft = JSON.stringify(payload);
@@ -1471,9 +1865,10 @@
           }
           reviewedRouteDraft = draft;
           renderRoutePreviewEvidence(res);
+          const comparison = renderReviewedRouteSummary(res, payload);
           setRouteDownload(res.config, payload.name + '.conf');
           routeMessage(routeInstallUncertain ? uncertainRouteMessage() :
-            'Review ready: ' + res.basePath + ' → ' + res.upstream + '. No route installed. Check the installation option only if this connection and its possible exposure are intended.');
+            'Review ready: ' + res.basePath + ' → ' + res.upstream + '. No route installed. ' + comparison + ' Check the installation option only if this connection and its possible exposure are intended.');
           syncRouteReview();
         } catch (e) {
           if (generation !== routeReviewGeneration) return;
@@ -1495,6 +1890,8 @@
         if (routeModalOpen) routeField('routeReviewMessage').focus();
         invalidateRouteReview('Installing the reviewed route. Do not retry while this is in progress.');
         routeInputIds.forEach(id => { routeField(id).disabled = true; });
+        clearProjectProposal('Installation in progress.');
+        lockProjectIntake(true);
         try {
           showLoading('Installing reviewed route...');
           const res = await post('apps/create-route', payload);
@@ -1510,6 +1907,8 @@
         } finally {
           routeInstalling = false;
           routeInputIds.forEach(id => { routeField(id).disabled = false; });
+          resetProjectIntake();
+          lockProjectIntake(false);
           routeField('btnPreviewRoute').disabled = false;
           syncRouteReview();
         }
@@ -1518,7 +1917,7 @@
       document.getElementById('btnApplyPreset').onclick = () => {
         if (routeInstalling) return;
         const key = routeField('routePreset').value;
-        applyPreset(key);
+        if (!applyPreset(key)) return;
         invalidateRouteReview(routeInstallUncertain ? uncertainRouteMessage() : 'Preset applied. Review the connection before installing.');
       };
 
@@ -1529,6 +1928,149 @@
       let routeModalOpen = false;
       let routeModalReturnFocus = null;
       let routeModalBackground = [];
+      // User-selected manifest only. No filesystem discovery, upload, or script execution.
+      const projectManifestLimit = 128 * 1024;
+      let projectReadGeneration = 0;
+      let projectProposal = null;
+      // Recognize only an explicit, simple dev command with a declared port; never run scripts.
+      function declaredProjectPort(manifest, declared) {
+        const scripts = manifest.scripts;
+        if (!scripts || typeof scripts !== 'object' || Array.isArray(scripts) || !Object.hasOwn(scripts, 'dev') || typeof scripts.dev !== 'string' || scripts.dev.length > 256) return null;
+        const script = scripts.dev.trim();
+        const match = declared('vite') && /^vite[ \t]+--port(?:=|[ \t]+)([1-9]\d{0,4})$/.exec(script) ||
+          declared('next') && /^next[ \t]+dev[ \t]+(?:--port(?:=|[ \t]+)|-p[ \t]+)([1-9]\d{0,4})$/.exec(script);
+        const port = match ? Number(match[1]) : null;
+        return port && port <= 65535 ? port : null;
+      }
+      function validProjectHostname(value) {
+        if (typeof value !== 'string' || !value || value.length > 253) return false;
+        const labels = value.split('.');
+        if (!labels.every(label => /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/.test(label))) return false;
+        // Reject ambiguous numeric host formats; allow canonical IPv4.
+        if (/^[0-9.]+$/.test(value)) return labels.length === 4 && labels.every(label => /^(?:0|[1-9]\d{0,2})$/.test(label) && Number(label) <= 255);
+        return !/^(?:[0-9]+|0x[0-9a-f]+)$/i.test(labels[labels.length - 1]);
+      }
+      // Preview and apply use the same address derivation; no network or draft mutation.
+      function proposedProjectAddress() {
+        const host = routeField('routeProjectHost').value.trim();
+        return projectProposal && projectProposal.port && validProjectHostname(host) ? 'http://' + host + ':' + projectProposal.port : null;
+      }
+      function syncProjectAddressPreview() {
+        const panel = routeField('routeProjectAddressPreview');
+        const host = routeField('routeProjectHost').value.trim();
+        const existing = routeField('routeUpstream').value.trim();
+        const proposed = proposedProjectAddress();
+        let state = 'waiting', label = 'Proposed HTTP address', value = 'Enter a service hostname.';
+        if (!projectProposal || !projectProposal.port) { value = ''; }
+        else if (existing) { state = 'preserved'; label = 'Existing service address preserved'; value = 'The service address below will not be replaced.'; }
+        else if (proposed) { state = 'ready'; value = proposed; }
+        else if (host) { state = 'invalid'; value = 'Use a hostname or IPv4 address without a scheme, path or port.'; }
+        panel.dataset.state = state;
+        routeField('routeProjectAddressPreviewLabel').textContent = label;
+        routeField('routeProjectAddressPreviewValue').textContent = value;
+      }
+      function syncProjectAddressAssist() {
+        const panel = routeField('routeProjectAddressAssist');
+        const hasPort = !!(projectProposal && projectProposal.port);
+        panel.hidden = !hasPort;
+        routeField('routeProjectPort').textContent = hasPort ? 'Port ' + projectProposal.port : '';
+        routeField('routeProjectHost').disabled = !hasPort || routeInstalling;
+        routeField('routeProjectAddressApply').disabled = !hasPort || routeInstalling;
+        syncProjectAddressPreview();
+      }
+      function applyProjectAddress() {
+        if (!routeModalOpen || routeInstalling || !projectProposal || !projectProposal.port) return;
+        const upstream = routeField('routeUpstream');
+        const status = routeField('routeProjectAddressStatus');
+        if (upstream.value.trim()) { status.textContent = 'An upstream address is already entered. Nothing changed.'; return; }
+        const proposed = proposedProjectAddress();
+        if (!proposed) { status.textContent = 'Enter a hostname or IPv4 address without a scheme, path or port.'; return; }
+        upstream.value = proposed;
+        invalidateRouteReview(routeInstallUncertain ? uncertainRouteMessage() : 'Proposed upstream filled. Confirm it and review the connection.');
+        status.textContent = 'Filled the proposed HTTP address. Reachability is not verified.';
+        syncProjectAddressPreview();
+      }
+      function parseProjectManifest(text) {
+        if (typeof text !== 'string' || text.length > projectManifestLimit) return null;
+        let manifest;
+        try { manifest = JSON.parse(text); } catch { return null; }
+        if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) return null;
+        const rawName = Object.hasOwn(manifest, 'name') ? manifest.name : null;
+        let name = typeof rawName === 'string' && /^(?:@[a-z0-9][a-z0-9-]*\/)?[a-z0-9][a-z0-9-]{0,62}$/.test(rawName) ? rawName.replace(/^@/, '').replace('/', '--') : null;
+        if (name && (name.length > 63 || /^(health|status|reports|devproxy|config|dashboard|ngrok|api)/.test(name))) name = null;
+        const declared = key => ['dependencies','devDependencies'].some(group => {
+          const deps = Object.hasOwn(manifest, group) && manifest[group];
+          return deps && typeof deps === 'object' && !Array.isArray(deps) && Object.hasOwn(deps, key) && typeof deps[key] === 'string' && deps[key].length > 0;
+        });
+        const frameworks = [['next','Next.js'],['vite','Vite'],['express','Express']].filter(([key]) => declared(key)).map(([,label]) => label);
+        return {name, path:name ? '/' + name + '/' : null, framework:frameworks.length ? frameworks.join(' + ') : 'Not determined', port:declaredProjectPort(manifest, declared)};
+      }
+      function clearProjectProposal(message) {
+        projectReadGeneration += 1;
+        projectProposal = null;
+        routeField('routeProjectProposal').hidden = true;
+        routeField('routeProjectApply').disabled = true;
+        for (const id of ['routeProjectName','routeProjectPath','routeProjectFramework']) routeField(id).textContent = '';
+        routeField('routeProjectStatus').textContent = message;
+        routeField('routeProjectHost').value = '';
+        routeField('routeProjectAddressStatus').textContent = 'Nothing filled yet. The upstream URL remains editable.';
+        syncProjectAddressAssist();
+      }
+      function resetProjectIntake() {
+        clearProjectProposal('No manifest selected. Choose a manifest or enter the connection manually.');
+        routeField('routeProjectFile').value = '';
+      }
+      function lockProjectIntake(locked) {
+        routeField('routeProjectFile').disabled = locked;
+        routeField('routeManualEntry').disabled = locked;
+        routeField('routeProjectApply').disabled = locked || !projectProposal || !projectProposal.name;
+        syncProjectAddressAssist();
+      }
+      async function readProjectManifest(file) {
+        clearProjectProposal('Reading manifest locally…');
+        const generation = projectReadGeneration;
+        if (!file) { resetProjectIntake(); return; }
+        if (file.name !== 'package.json' || file.size > projectManifestLimit || file.size < 1) {
+          clearProjectProposal('Choose a non-empty package.json no larger than 128 KB.');
+          return;
+        }
+        try {
+          const result = parseProjectManifest(await file.text());
+          if (generation !== projectReadGeneration || !routeModalOpen || routeInstalling) return;
+          if (!result) { clearProjectProposal('Could not read a valid project manifest. Enter the connection manually.'); return; }
+          projectProposal = result;
+          routeField('routeProjectName').textContent = result.name || 'Not determined';
+          routeField('routeProjectPath').textContent = result.path || 'Not determined';
+          routeField('routeProjectFramework').textContent = result.framework;
+          routeField('routeProjectProposal').hidden = false;
+          lockProjectIntake(false);
+          routeField('routeProjectStatus').textContent = result.name ? 'Manifest read. Review the suggestions; no connection changed.' : 'Manifest read. No safe name or path suggestion. Enter the connection manually.';
+        } catch {
+          if (generation === projectReadGeneration && routeModalOpen && !routeInstalling) clearProjectProposal('Manifest could not be read. Enter the connection manually.');
+        }
+      }
+      function applyProjectProposal() {
+        if (!routeModalOpen || routeInstalling || !projectProposal || !projectProposal.name) return;
+        let filled = 0;
+        for (const [id,value] of [['routeName',projectProposal.name],['routeBase',projectProposal.path]]) {
+          const field = routeField(id);
+          if (!field.value.trim() && value) { field.value = value; filled += 1; }
+        }
+        if (filled) invalidateRouteReview(routeInstallUncertain ? uncertainRouteMessage() : 'Project suggestions applied. Confirm the service address and review the connection.');
+        routeField('routeProjectStatus').textContent = filled ? 'Filled ' + filled + ' empty field' + (filled === 1 ? '.' : 's.') + ' Existing entries preserved.' : 'Name and path already entered. Nothing changed.';
+      }
+      routeField('routeProjectFile').addEventListener('change', event => {
+        if (!routeInstalling && routeModalOpen) void readProjectManifest(event.target.files[0]);
+      });
+      routeField('routeProjectApply').addEventListener('click', applyProjectProposal);
+      routeField('routeProjectAddressApply').addEventListener('click', applyProjectAddress);
+      routeField('routeProjectHost').addEventListener('input', syncProjectAddressPreview);
+      routeField('routeProjectHost').addEventListener('change', syncProjectAddressPreview);
+      function focusManualRouteEntry() {
+        if (!routeModalOpen || routeInstalling) return;
+        const missing = routeChecklistFields().find(field => !field.entered);
+        routeField(missing ? missing.id : 'routeName').focus();
+      }
       function openRouteModal(){
         if (routeInstalling || routeModalOpen || !routeModal) return;
         invalidateRouteReview(routeInstallUncertain ? uncertainRouteMessage() : 'Review the connection before installation is available.');
@@ -1540,7 +2082,8 @@
         routeModalBackground.forEach(([el]) => { el.inert = true; });
         routeModal.classList.add('open');
         routeModalOpen = true;
-        routeField('routeName').focus();
+        routeModal.querySelector('.modal-body').scrollTop = 0;
+        routeField('routeProjectTitle').focus({preventScroll:true});
       }
       function closeRouteModal(){
         if (routeInstalling) return;
@@ -1548,6 +2091,7 @@
         if (!routeModal || !routeModalOpen) return;
         routeModal.classList.remove('open');
         routeModalOpen = false;
+        resetProjectIntake();
         routeModalBackground.forEach(([el, prior]) => { el.inert = prior; });
         routeModalBackground = [];
         const restore = routeModalReturnFocus && routeModalReturnFocus.isConnected ? routeModalReturnFocus : openRouteModalBtn;
@@ -1568,6 +2112,9 @@
         if (!first) {
           e.preventDefault();
           routeModal.querySelector('[role="dialog"]').focus();
+        } else if (document.activeElement === routeField('routeProjectTitle')) {
+          e.preventDefault();
+          (e.shiftKey ? first : routeField('routeProjectFile')).focus();
         } else if (!controls.includes(document.activeElement)) {
           e.preventDefault();
           (e.shiftKey ? last : first).focus();
@@ -1587,6 +2134,8 @@
           if (e.target === routeModal){ closeRouteModal(); }
         });
       }
+      routeField('routeChecklistNext').addEventListener('click', focusNextRouteStep);
+      routeField('routeManualEntry').addEventListener('click', focusManualRouteEntry);
       syncRouteReview();
       
       // Check Route — bounded authenticated ai/audit only; never claim repair.
