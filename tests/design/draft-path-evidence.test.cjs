@@ -9,19 +9,21 @@ function block(a,b){const start=source.indexOf(a),end=source.indexOf(b,start);as
 const logic=block('      // Advisory comparison of the existing saved report.','      function syncRouteIllustration()');
 const load=block('      async function loadRoutes()','      // Route creator');
 const when='2025-12-10T15:20:00Z';
-const saved={generatedAt:when,metadata:{'/studio/':{},'/docs':{},'~ /wildcard':{}}};
+const saved={generatedAt:when,metadata:{'/studio/':{sourceFile:'apps/studio.conf',upstream:'http://studio.invalid:5173'},'/docs':{},'~ /wildcard':{}}};
 function setup(read=async()=>({ok:true,json:async()=>saved})){
  const ids=Object.fromEntries(['routeBase','routeDraftPathEvidence','routeDraftPathStatus','routeDraftPathTime','routeDraftPathScope','routeDraftPathCompared','routeDraftPathCoverage','routeDraftPathRelated','routeDraftPathRelatedTitle','routeDraftPathParentGroup','routeDraftPathParentLabel','routeDraftPathParents','routeDraftPathChildGroup','routeDraftPathChildLabel','routeDraftPathChildren'].map(id=>[id,{value:'',textContent:'',dataset:{},hidden:false}]));
  const select={options:[{}],remove(){this.options.pop()},appendChild(el){this.options.push(el)}};
- const document={getElementById:id=>id==='auditRoute'?select:ids[id],createElement:()=>({appendChild(){}})};
+ const document={getElementById:id=>id==='auditRoute'?select:ids[id],createElement:()=>({dataset:{},children:[],appendChild(el){this.children.push(el)}})};
  let calls=0;
  const fetch=async(...args)=>{calls++;assert.equal(args[0],'/routes.json');return read(...args)};
  const api=new Function('routeField','document','fetch','console',logic+load+'return {literalDraftPath, syncDraftPathEvidence, loadRoutes, begin(){return ++draftPathReadGeneration}, setDraftPathReport};')(id=>ids[id],document,fetch,{log(){},error(){}});
- return {...api,ids,calls:()=>calls,edit(v){ids.routeBase.value=v;api.syncDraftPathEvidence()},state:()=>ids.routeDraftPathEvidence.dataset.pathState,time:()=>ids.routeDraftPathTime.textContent,message:()=>ids.routeDraftPathStatus.textContent};
+ return {...api,ids,select,calls:()=>calls,edit(v){ids.routeBase.value=v;api.syncDraftPathEvidence()},state:()=>ids.routeDraftPathEvidence.dataset.pathState,time:()=>ids.routeDraftPathTime.textContent,message:()=>ids.routeDraftPathStatus.textContent};
 }
 test('existing successful inventory read provides historical exact path evidence',async()=>{
  const h=setup();h.edit('/studio');assert.equal(h.state(),'unknown');await h.loadRoutes();
  assert.equal(h.calls(),1);assert.equal(h.state(),'listed');assert.equal(h.time(),'Report time (UTC): '+when);
+ const option=h.select.options.flatMap(group=>group.children||[]).find(el=>el.value==='/studio/');
+ assert.equal(option.dataset.sourceFile,'apps/studio.conf');assert.equal(option.dataset.upstream,'http://studio.invalid:5173');
  h.edit('/studio/');assert.equal(h.state(),'listed');h.edit('/studio/extra/');assert.equal(h.state(),'related');assert.match(h.message(),/no exact match/);assert.equal(h.ids.routeDraftPathParents.textContent,'/studio');
  h.edit('/Studio/');assert.equal(h.state(),'unlisted');assert.equal(h.calls(),1);
 });
