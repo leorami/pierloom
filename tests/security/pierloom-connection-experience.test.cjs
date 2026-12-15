@@ -14,7 +14,8 @@ const suite = [
   "project-entry-focus",
   "project-manifest-intake",
   "reviewed-connection",
-  "route-draft-illustration"
+  "route-draft-illustration",
+  "route-filter-experience"
 ].map(name => 'tests/design/' + name + '.test.cjs');
 
 test('native connection experience regressions are part of release qualification', () => {

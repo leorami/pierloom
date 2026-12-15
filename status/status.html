@@ -657,6 +657,12 @@
       body[data-page="status"] .appsHeader .app-search-field{flex:1 1 260px}
       body[data-page="status"] #routeFilter{flex:1 1 160px;min-width:0;width:100%;background:var(--panel);color:var(--text);border-color:var(--border)}
       body[data-page="status"] .app-clear-filter{flex:0 0 auto}
+      body[data-page="status"] .app-search-field{min-width:0}
+      body[data-page="status"] .app-filter-controls{display:flex;align-items:center;gap:6px;width:100%;min-width:0}
+      body[data-page="status"] .app-filter-help{flex:1 0 100%;font-size:12px;line-height:1.5;color:var(--text);overflow-wrap:anywhere}
+      body[data-page="status"] .app-clear-filter:disabled{opacity:.55;cursor:default}
+      body[data-page="status"] .app-filter-controls :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+      @media(forced-colors:active){body[data-page="status"] .app-filter-controls :focus-visible{outline-color:Highlight}}
 
       body[data-page="status"] .application-evidence{font-size:12px;color:var(--muted);margin:0 0 14px;overflow-wrap:anywhere}
       /* The observed old nested conflict card occupied the whole first fold.
@@ -933,8 +939,11 @@
               </details>
               <div class="field app-search-field">
                 <label class="label" for="routeFilter">Search applications or routes</label>
-                <input id="routeFilter" type="text" placeholder="Path, status or target (ngrok:200)" autocomplete="off" aria-describedby="applicationEvidence" />
-                <button type="button" class="btn app-clear-filter" id="clearRouteFilter">Clear</button>
+                <div class="app-filter-controls">
+                  <input id="routeFilter" type="text" placeholder="Path, status or upstream" autocomplete="off" aria-describedby="routeFilterHelp applicationEvidence" />
+                  <button type="button" class="btn app-clear-filter" id="clearRouteFilter" disabled>Clear</button>
+                </div>
+                <span id="routeFilterHelp" class="app-filter-help">Try /api, err, 502 or ngrok:200. Separate alternatives with spaces or commas.</span>
               </div>
             </div>
           </div>
@@ -2007,6 +2016,31 @@
       const APP_ATTENTION_RANK = {failing:0,mixed:1,warning:1,unknown:2,stale:3,reported:4,'ok-reported':5};
       // Filter exact typed observations, not raw error strings. These are historical
       // route matches; an application warning is never erased by a child match.
+      function routeFilterTerms(value) {
+        return String(value || '').split(/[,\s]+/).filter(Boolean).map(part => part.toLowerCase());
+      }
+      function applicationFilterSummary(shown, total, terms, infrastructure, ungrouped) {
+        const grouped = shown + ' of ' + total + ' grouped applications';
+        if (!terms.length) return grouped;
+        if (!shown && !infrastructure && !ungrouped) return 'No application or route matches that search. Clear the filter or try another term.';
+        return grouped + ' · ' + infrastructure + ' matching infrastructure ' + (infrastructure === 1 ? 'route' : 'routes') +
+          ' · ' + ungrouped + ' matching ungrouped ' + (ungrouped === 1 ? 'route' : 'routes');
+      }
+      function bindRouteInventoryFilter(filterEl, clearFilter, preferences, debounced) {
+        if (preferences.filter) filterEl.value = preferences.filter;
+        const syncClear = () => { if (clearFilter) clearFilter.disabled = filterEl.value.length === 0; };
+        filterEl.addEventListener('input', (event) => {
+          preferences.filter = event.target.value;
+          syncClear();
+          debounced();
+        });
+        if (clearFilter) clearFilter.addEventListener('click', () => {
+          filterEl.value = '';
+          filterEl.focus();
+          filterEl.dispatchEvent(new Event('input', {bubbles:true}));
+        });
+        syncClear();
+      }
       function applicationRouteMatches(item, filterParts, meta){
         const signals = item.signals || {};
         const observations = Object.values(signals);
@@ -2103,7 +2137,7 @@
             summaryWrap.appendChild(chip);
           }
         }
-        const filterParts = String(filterVal || '').split(/[\s,]+/).filter(Boolean).map(part => part.toLowerCase());
+        const filterParts = routeFilterTerms(filterVal);
         const routeMatches = item => applicationRouteMatches(item, filterParts, meta);
         const sourceBase = route => {
           const full = (meta[route] && meta[route].sourceFile) || 'unknown.conf';
@@ -2254,13 +2288,13 @@
         }
         if (!shown && filterParts.length && !infraHits.length && !ungroupedHits.length) {
           const empty = document.createElement('p');
-          empty.textContent = 'No application or route matches that search.';
+          empty.textContent = 'No application or route matches that search. Clear the filter or try another term.';
           appsEl.appendChild(empty);
         }
         const evidence = document.getElementById('applicationEvidence');
         if (evidence) {
           const freshness = projected.freshness === 'stale' ? 'Older scan' : projected.freshness === 'fresh' ? 'Recent scan' : 'Scan time unknown';
-          evidence.textContent = shown + ' of ' + projected.cards.length + ' grouped applications · ' + freshness +
+          evidence.textContent = applicationFilterSummary(shown, projected.cards.length, filterParts, infraHits.length, ungroupedHits.length) + ' · ' + freshness +
             (projected.generatedAt ? ' · ' + formatExplicitUtc(new Date(projected.generatedAt)) : '') +
             (projected.partial ? ' · Partial grouping; search includes ungrouped routes' : '') +
             ' · Last scan only; not live health.';
@@ -2359,11 +2393,11 @@
         const filterEl = document.getElementById('routeFilter');
         let sortMode = (preferences?.sortMode) || (sortEl && sortEl.value) || 'status';
         if (sortMode==='manual') { sortMode='status'; preferences.sortMode='status'; savePrefs(preferences); if (sortEl) sortEl.value='status'; }
-        const filterVal = (preferences?.filter) || (filterEl && filterEl.value) || '';
+        const filterVal = String((preferences?.filter) || (filterEl && filterEl.value) || '');
         
         let filteredRoutes = allRoutes;
-        if (filterVal) {
-          const filterParts = filterVal.split(/[,\s]+/).filter(Boolean);
+        const filterParts = routeFilterTerms(filterVal);
+        if (filterParts.length) {
           filteredRoutes = allRoutes.filter(item => {
             return filterParts.some(part => {
               const lower = part.toLowerCase();
@@ -3115,13 +3149,8 @@
           });
         }
         if (filterEl){
-          if (preferences.filter) filterEl.value=preferences.filter;
           const debounced = debounce(()=>{ savePrefs(preferences); rebuildApps(); setTimeout(() => { applyMasonryLayout(); try { if (typeof window.toggleCalliopeAffordances === 'function') window.toggleCalliopeAffordances(true); } catch(e) {} }, 100); }, 250);
-          filterEl.addEventListener('input',(e)=>{ preferences.filter=e.target.value; debounced(); });
-          const clearFilter = document.getElementById('clearRouteFilter');
-          if (clearFilter) clearFilter.addEventListener('click', () => {
-            filterEl.value = ''; preferences.filter = ''; savePrefs(preferences); rebuildApps(); filterEl.focus();
-          });
+          bindRouteInventoryFilter(filterEl, document.getElementById('clearRouteFilter'), preferences, debounced);
         }
         // Reapply masonry on window resize
         window.addEventListener('resize', debounce(() => { applyMasonryLayout(); }, 300));
