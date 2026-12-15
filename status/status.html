@@ -593,6 +593,16 @@
       .config-reader .config-editor{min-height:min(400px,45vh);font-size:16px}
       .config-reader :focus-visible{outline:2px solid var(--accent,#6aa6ff);outline-offset:3px}
       .config-reader [hidden]{display:none!important}
+      /* Configuration edits: deliberate discard, clear save state and keyboard containment. */
+      .config-reader[role="dialog"]{outline:none;overscroll-behavior:contain}
+      .config-reader .modal-header h2{min-width:0;overflow-wrap:anywhere}
+      .config-reader .config-actions,.config-reader .edit-actions{flex-wrap:wrap}
+      .config-reader .config-editor{font-size:16px;line-height:1.55;tab-size:2}
+      .config-reader .config-reader-close{min-width:44px;min-height:44px}
+      .config-reader .btn:focus-visible,.config-reader .config-display:focus-visible,.config-reader .config-editor:focus-visible{outline:2px solid var(--accent,#6aa6ff);outline-offset:3px}
+      .config-reader .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+      @media(max-width:560px){.config-reader .modal-content{padding:16px}.config-reader .config-actions,.config-reader .edit-actions{gap:8px}.config-reader .config-actions .btn,.config-reader .edit-actions .btn{min-height:44px;flex:1 1 120px}}
+      @media(prefers-reduced-motion:reduce){.config-reader *{scroll-behavior:auto}}
     </style>
     <link rel="stylesheet" href="/status/common.css" />
     <script src="/status/config.js"></script>
@@ -3602,11 +3612,17 @@ Or check if config files have syntax errors.
       }
 
       function openConfigModal(configFile) {
-        // Only one configuration viewer can own these existing editor IDs.
         const existing = document.querySelector('.config-reader');
         if (existing) return;
+        const previousFocus = document.activeElement;
         const modal = document.createElement('div');
         modal.className = 'modal config-reader';
+        modal.dataset.editing = 'false';
+        modal.dataset.saving = 'false';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.setAttribute('aria-labelledby', 'config-reader-title');
+        modal.tabIndex = -1;
         modal.innerHTML = `
           <div class="modal-content large">
             <div class="modal-header">
@@ -3630,17 +3646,93 @@ Or check if config files have syntax errors.
           </div>
         `;
         modal.querySelector('h2').textContent = `Config File: ${configFile}`;
-        modal.querySelector('.config-reader-close').onclick = () => modal.remove();
+
+        function configFocusable(){
+          return Array.from(modal.querySelectorAll('button:not([disabled]),textarea:not(.hidden),pre[tabindex="0"]'))
+            .filter(element => element.getClientRects().length > 0);
+        }
+        function isConfigDraftDirty(){
+          return modal.dataset.editing === 'true' &&
+            modal.querySelector('#config-editor').value !== modal.querySelector('#config-content').textContent;
+        }
+        function closeConfigModal(){
+          document.removeEventListener('keydown', handleConfigKeydown, true);
+          document.removeEventListener('focusin', handleConfigFocus, true);
+          modal.remove();
+          if (previousFocus?.isConnected) previousFocus.focus({preventScroll:true});
+        }
+        async function confirmConfigDiscard(){
+          return window.DTP.showDialog({
+            type: 'confirm',
+            title: 'Discard unsaved configuration changes?',
+            message: 'Your edits have not been saved. Discard them and continue?',
+            okText: 'Discard changes',
+            cancelText: 'Keep editing'
+          });
+        }
+        async function requestConfigClose(){
+          if (!modal.isConnected || modal.dataset.saving === 'true' || modal.dataset.closePending === 'true') return;
+          if (isConfigDraftDirty()) {
+            modal.dataset.closePending = 'true';
+            const confirmed = await confirmConfigDiscard();
+            delete modal.dataset.closePending;
+            if (!modal.isConnected) return;
+            if (!confirmed) {
+              modal.querySelector('#config-editor').focus();
+              return;
+            }
+          }
+          closeConfigModal();
+        }
+        async function cancelConfigEditSafely(){
+          if (!modal.isConnected || modal.dataset.saving === 'true') return;
+          if (isConfigDraftDirty()) {
+            const confirmed = await confirmConfigDiscard();
+            if (!confirmed || !modal.isConnected) {
+              if (modal.isConnected) modal.querySelector('#config-editor').focus();
+              return;
+            }
+          }
+          cancelConfigEdit(modal);
+        }
+        function handleConfigKeydown(event){
+          if (!modal.isConnected || document.querySelector('.dialog-overlay')) return;
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            event.stopPropagation();
+            requestConfigClose();
+            return;
+          }
+          if (event.key !== 'Tab') return;
+          const items = configFocusable();
+          if (!items.length) { event.preventDefault(); modal.focus(); return; }
+          const first = items[0], last = items[items.length - 1], active = document.activeElement;
+          if (!modal.contains(active) || (event.shiftKey && active === first)) {
+            event.preventDefault();
+            (event.shiftKey ? last : first).focus();
+          } else if (!event.shiftKey && active === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+        function handleConfigFocus(event){
+          if (!modal.isConnected || modal.contains(event.target) || document.querySelector('.dialog-overlay')) return;
+          (configFocusable()[0] || modal).focus({preventScroll:true});
+        }
+
+        modal.querySelector('.config-reader-close').onclick = requestConfigClose;
         modal.querySelector('.config-download').onclick = () => {
-          if (modal.dataset.loadState === 'ready') downloadConfig(configFile);
+          if (modal.dataset.loadState === 'ready' && modal.dataset.editing !== 'true') downloadConfig(configFile);
         };
         modal.querySelector('.config-edit').onclick = (event) => enableConfigEdit(event.currentTarget);
         modal.querySelector('.config-retry').onclick = () => loadConfigContent(configFile, modal);
-        modal.querySelector('.config-save').onclick = () => {
-          if (modal.dataset.loadState === 'ready') saveConfig(configFile);
-        };
-        modal.querySelector('.config-cancel').onclick = cancelConfigEdit;
+        modal.querySelector('.config-save').onclick = () => saveConfig(configFile);
+        modal.querySelector('.config-cancel').onclick = cancelConfigEditSafely;
+        modal._closeConfigModal = closeConfigModal;
         document.body.appendChild(modal);
+        document.addEventListener('keydown', handleConfigKeydown, true);
+        document.addEventListener('focusin', handleConfigFocus, true);
+        modal.querySelector('.config-reader-close').focus();
         loadConfigContent(configFile, modal);
       }
 
@@ -3669,6 +3761,7 @@ Or check if config files have syntax errors.
           if (!modal.isConnected) return;
           preview.textContent = content;
           editor.value = content;
+          modal.dataset.editing = 'false';
           modal.dataset.loadState = 'ready';
           status.textContent = content.length ? 'Configuration loaded. Review before editing.' : 'Configuration loaded. This file is empty.';
           edit.disabled = download.disabled = false;
@@ -3684,55 +3777,77 @@ Or check if config files have syntax errors.
 
       function enableConfigEdit(button) {
         const modal = button.closest('.config-reader');
-        if (!modal || modal.dataset.loadState !== 'ready') return;
+        if (!modal || modal.dataset.loadState !== 'ready' || modal.dataset.saving === 'true') return;
         const preview = modal.querySelector('#config-content');
         const editor = modal.querySelector('#config-editor');
         editor.value = preview.textContent;
+        modal.dataset.editing = 'true';
         preview.classList.add('hidden');
         editor.classList.remove('hidden');
         modal.querySelector('.edit-actions').classList.remove('hidden');
+        modal.querySelector('.config-download').disabled = true;
         button.style.display = 'none';
         editor.focus();
       }
 
-      function cancelConfigEdit() {
-        const modal = document.querySelector('.config-reader');
-        if (!modal) return;
+      function cancelConfigEdit(modal = document.querySelector('.config-reader')) {
+        if (!modal || modal.dataset.saving === 'true') return;
         const preview = modal.querySelector('#config-content');
         const editor = modal.querySelector('#config-editor');
         editor.value = preview.textContent;
+        modal.dataset.editing = 'false';
         preview.classList.remove('hidden');
         editor.classList.add('hidden');
         modal.querySelector('.edit-actions').classList.add('hidden');
+        modal.querySelector('.config-download').disabled = false;
         const edit = modal.querySelector('.config-edit');
         edit.style.display = '';
         edit.focus();
       }
 
       async function saveConfig(configFile) {
-        const content = document.getElementById('config-editor').value;
-        
+        const modal = document.querySelector('.config-reader');
+        if (!modal || modal.dataset.loadState !== 'ready' || modal.dataset.saving === 'true') return;
+        const editor = modal.querySelector('#config-editor');
+        const saveButton = modal.querySelector('.config-save');
+        const cancelButton = modal.querySelector('.config-cancel');
+        const closeButton = modal.querySelector('.config-reader-close');
+        const content = editor.value;
+        modal.dataset.saving = 'true';
+        saveButton.disabled = cancelButton.disabled = closeButton.disabled = true;
+        saveButton.textContent = 'Saving…';
+        let failure = null;
         try {
           const response = await fetch(`/devproxy/api/config/${configFile}`, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain' },
             body: content
           });
-          
           if (response.ok) {
-            window.DTP.showDialog({ 
-              title: 'Success', 
-              message: 'Config saved successfully. Restart the proxy for changes to take effect.' 
-            }).then(() => {
-              document.querySelector('.modal').remove();
-              location.reload();
+            modal.dataset.editing = 'false';
+            modal.querySelector('#config-content').textContent = content;
+            await window.DTP.showDialog({
+              title: 'Success',
+              message: 'Config saved successfully. Restart the proxy for changes to take effect.'
             });
-          } else {
-            const error = await response.text();
-            window.DTP.showDialog({ title: 'Error', message: 'Failed to save config: ' + error });
+            modal._closeConfigModal?.();
+            location.reload();
+            return;
           }
+          const error = await response.text();
+          failure = 'Failed to save config: ' + error;
         } catch (error) {
-          window.DTP.showDialog({ title: 'Error', message: 'Error saving config: ' + error.message });
+          failure = 'Error saving config: ' + error.message;
+        } finally {
+          if (modal.isConnected) {
+            modal.dataset.saving = 'false';
+            saveButton.disabled = cancelButton.disabled = closeButton.disabled = false;
+            saveButton.textContent = 'Save Changes';
+          }
+        }
+        if (failure && modal.isConnected) {
+          await window.DTP.showDialog({ title: 'Error', message: failure });
+          if (modal.isConnected) editor.focus();
         }
       }
 
