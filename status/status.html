@@ -576,6 +576,17 @@
       @media (prefers-reduced-motion: reduce){
         *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
       }
+      /* Exact route identity and context-aware actions. */
+      .app.route-identity-card .route-title{flex:1 1 180px;min-width:0}
+      .app.route-identity-card .route-name{display:flex;align-items:flex-start;gap:6px;min-width:0;max-width:100%}
+      .app.route-identity-card .route-name svg,.app.route-identity-card .route-name i{flex-shrink:0;margin-top:3px}
+      .app.route-identity-card .route-path{font:600 14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;user-select:text;cursor:text;color:var(--heading);min-width:0}
+      .app.route-identity-card .action-buttons-container{flex-wrap:wrap;justify-content:flex-start;gap:4px}
+      .app.route-identity-card .circular-action-btn{width:44px;height:44px;flex:0 0 44px;box-sizing:border-box}
+      .app.route-identity-card .route-copy-btn{background:var(--btnBg);border-color:var(--btnBorder);color:var(--btnText)}
+      .app.route-identity-card .circular-action-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+      .app.route-identity-card .route-copy-feedback{color:var(--text);font-size:12px;line-height:1.5;overflow-wrap:anywhere;flex:1 0 100%;margin:0}
+      .app.route-identity-card .route-copy-feedback:empty{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
     </style>
     <link rel="stylesheet" href="/status/common.css" />
     <script src="/status/config.js"></script>
@@ -2282,7 +2293,7 @@
 
       function createRouteCard(item, targetsArr, routes, meta, promotions = {}) {
         const app = document.createElement('div');
-        app.className = 'app';
+        app.className = 'app route-identity-card';
         const route = item.route;
         const source = item.source;
 
@@ -2292,18 +2303,18 @@
         
         const titleSection = document.createElement('div');
         titleSection.className = 'route-title';
-        // Remove leading and trailing slashes for readability
-        const displayRoute = route.replace(/^\/+|\/+$/g, '');
         const routeName = document.createElement('span');
         routeName.className = 'route-name';
         const routeIcon = createIcon('route', 14);
-        routeIcon.style.marginRight = '6px';
+        routeIcon.setAttribute('aria-hidden', 'true');
         routeIcon.style.opacity = '0.7';
-        routeName.appendChild(routeIcon);
-        routeName.appendChild(document.createTextNode(displayRoute));
+        const routePath = document.createElement('span');
+        routePath.className = 'route-path';
+        routePath.textContent = route;
+        routeName.append(routeIcon, routePath);
         titleSection.appendChild(routeName);
         header.appendChild(titleSection);
-        
+
         // Create action buttons container
         const actionContainer = document.createElement('div');
         actionContainer.className = 'action-buttons-container';
@@ -2313,7 +2324,7 @@
           btn.className = 'circular-action-btn';
           btn.type = 'button';
           btn.title = options.title || '';
-          btn.setAttribute('aria-label', options.ariaLabel || options.title || '');
+          btn.setAttribute('aria-label', options.ariaLabel || `${options.title || 'Action'} for ${route}`);
           if (options.innerHTML) btn.innerHTML = options.innerHTML;
           else btn.textContent = options.text || '';
           if (options.dataset) {
@@ -2323,6 +2334,24 @@
           }
           return btn;
         }
+
+        // Copy the exact configured path, without modifying or opening the route.
+        const copyPathBtn = createActionButton('copy-path', { title: 'Copy route path' });
+        copyPathBtn.classList.add('route-copy-btn');
+        copyPathBtn.appendChild(createIcon('copy', 16));
+        const copyFeedback = document.createElement('p');
+        copyFeedback.className = 'route-copy-feedback';
+        copyFeedback.setAttribute('role', 'status');
+        copyPathBtn.addEventListener('click', async (event) => {
+          event.preventDefault(); event.stopPropagation();
+          try {
+            await navigator.clipboard.writeText(route);
+            copyFeedback.textContent = 'Route path copied.';
+          } catch (_) {
+            copyFeedback.textContent = 'Clipboard unavailable. Select the route path to copy it manually.';
+          }
+        });
+        actionContainer.appendChild(copyPathBtn);
 
         // Notifications button (left of existing actions)
         const notifyBtn = createActionButton('notifications', {
@@ -2396,7 +2425,7 @@
         };
         actionContainer.appendChild(calliopeBtn);
         
-        header.appendChild(actionContainer);
+        header.append(actionContainer, copyFeedback);
         
         // Create chips section
         const chipsSection = document.createElement('div');
