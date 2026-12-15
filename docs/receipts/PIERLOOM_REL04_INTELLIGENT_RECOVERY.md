@@ -2,6 +2,7 @@
 
 **Lifecycle:** RETURNED / STOPPED
 **Implementation branch:** `engineer/pierloom-rel04-intelligent-recovery-20261215`
+**Implementation commit:** `9dd37230d9e5492b04ba4466de14673b0c1bb4b1`
 **Parent product:** `6e388e2760886bff6e0be607dfe99c4b798673fc`
 **Running proxy:** `b13e9689fb4184ba07b8e65af196167c32c9cdc5a9e7fb416cd3de7df2862d2f` (`dev-proxy`, still running REL-03)
 **Protected main:** `590bcf2a980b434f533ddacac43a24a777a933e7` (unchanged)
