@@ -162,6 +162,7 @@
       "tests/security/v162-secure-dashboard-truthful-actions.test.cjs",
       "tests/security/pierloom-route-review.test.cjs",
       "tests/security/pierloom-connection-visibility.test.cjs",
+      "tests/security/pierloom-connection-experience.test.cjs",
       "tests/security/v179-production-auth-prefix-parity.test.cjs",
       "tests/security/v190-private-api-regex-auth-precedence.test.cjs",
       "tests/security/v191-calliope-agent-envelope.test.cjs",
