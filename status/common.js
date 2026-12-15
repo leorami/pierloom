@@ -104,7 +104,9 @@
   function attachCalliope(){
     if (document.getElementById('aiDrawer')) return; // avoid duplicating drawer
     const drawer = document.createElement('div');
-    drawer.id='aiDrawer'; drawer.className='ai-drawer collapsed';
+    drawer.id='aiDrawer'; drawer.className='ai-drawer ai-drawer--shared collapsed';
+    drawer.setAttribute('role', 'complementary');
+    drawer.setAttribute('aria-label', 'Calliope assistant');
     drawer.innerHTML = (
       '<div class="ai-header">'+
       '  <h2><span class="icon-steth-header" aria-hidden="true"><img src="/status/assets/calliope_heart_stethoscope.svg" alt="Calliope" style="width:20px;height:20px;vertical-align:middle;margin-right:8px;"></span>Calliope</h2>'+
@@ -112,13 +114,14 @@
       '    <span class="ai-healing-history" id="aiHealingHistory"><span class="ai-healing-history-label">Recent activity</span></span>'+
       '    <span class="ai-healing-status" id="aiHealingStatus"><span class="pulse"></span><span class="ai-healing-status-label" id="aiHealingStatusLabel">Local-only</span><span class="ai-healing-count" style="display:none" id="aiHealingCount"></span></span>'+
       '  </div>'+
+      '  <button type="button" class="ai-close" aria-label="Close Calliope" title="Close Calliope">&times;</button>'+
       '</div>'+
       '<div class="ai-content">'+
       '  <div id="aiChat" class="ai-chat"></div>'+
       '  <div class="ai-hint" id="aiHint"></div>'+
       '  <div class="ai-input">'+
       '    <div class="ai-composer">'+
-      '      <textarea id="aiQuery" rows="3" placeholder="Ask about proxy/network issues"></textarea>'+
+      '      <textarea id="aiQuery" rows="3" aria-label="Ask Calliope" placeholder="Ask about proxy/network issues"></textarea>'+
       '      <button type="button" class="ai-send-btn" id="aiSendBtn" title="Send" aria-label="Send">'+
       '        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"></path><path d="M22 2L15 22L11 13L2 9L22 2Z"></path></svg>'+
       '      </button>'+
@@ -135,6 +138,13 @@
       '</div>'
     );
     document.body.appendChild(drawer);
+    document.body.setAttribute('data-calliope-layout', 'shared');
+    drawer.querySelector('.ai-close').addEventListener('click', () => {
+      if (!drawer.classList.contains('collapsed')) {
+        openCalliopeWithContext();
+        document.getElementById('calliopeOpen')?.focus();
+      }
+    });
     // legacy tab is suppressed; rely on header button
     // Chat persistence helpers
     const LS_KEY = 'dtpCalliopeChat';
