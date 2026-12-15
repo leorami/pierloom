@@ -3685,9 +3685,11 @@ Or check if config files have syntax errors.
           closeConfigModal();
         }
         async function cancelConfigEditSafely(){
-          if (!modal.isConnected || modal.dataset.saving === 'true') return;
+          if (!modal.isConnected || modal.dataset.saving === 'true' || modal.dataset.closePending === 'true') return;
           if (isConfigDraftDirty()) {
+            modal.dataset.closePending = 'true';
             const confirmed = await confirmConfigDiscard();
+            delete modal.dataset.closePending;
             if (!confirmed || !modal.isConnected) {
               if (modal.isConnected) modal.querySelector('#config-editor').focus();
               return;
