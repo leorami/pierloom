@@ -774,3 +774,37 @@ select:focus-visible {
     transition: none !important;
   }
 }
+
+/* Shared text prompt: preserve the existing dialog design and improve editing. */
+.dialog-modal.dtp-prompt {
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+.dtp-prompt .prompt-label { color: #374151; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.dtp-prompt .prompt-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  margin: 0 0 20px;
+  border: 1px solid #9ca3af;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #111827;
+  font: 16px/1.4 system-ui, sans-serif;
+}
+.dtp-prompt .prompt-input:focus, .dtp-prompt .dialog-footer button:focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 2px;
+}
+.dtp-prompt .dialog-footer { flex-wrap: wrap; }
+.dtp-prompt .dialog-footer button { min-height: 44px; max-width: 100%; white-space: normal; transition: background .2s, border-color .2s; }
+@media (max-width: 420px) {
+  .dialog-modal.dtp-prompt { padding: 20px; }
+  .dtp-prompt .dialog-footer button { flex: 1 1 120px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dtp-prompt .dialog-footer button { transition: none; }
+}
