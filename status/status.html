@@ -576,6 +576,17 @@
       @media (prefers-reduced-motion: reduce){
         *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
       }
+      /* Route discovery: scoped to the existing inventory toolbar. */
+      .toolbar .route-filter-field{display:flex;flex-direction:column;align-items:stretch;flex:1 1 240px;min-width:0;max-width:440px;margin-right:0;gap:5px}
+      .route-filter-field .label{color:var(--text);font-weight:600}
+      .route-filter-controls{display:flex;gap:6px;align-items:center;min-width:0}
+      .toolbar .route-filter-controls input{flex:1;min-width:0;width:100%;min-height:44px;font-size:16px;box-sizing:border-box}
+      .route-filter-controls .route-filter-clear{flex:0 0 auto;min-height:44px;padding:8px 12px;border:1px solid var(--btnBorder);border-radius:8px;background:var(--btnBg);color:var(--btnText);font-weight:600;cursor:pointer}
+      .route-filter-clear:disabled{opacity:.55;cursor:default}
+      .route-filter-help,.route-filter-summary{font-size:13px;line-height:1.5;color:var(--text)}
+      .route-filter-summary{margin:12px 0 8px}
+      .route-filter-controls :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+      @media(max-width:620px){.toolbar .route-filter-field{max-width:none;width:100%}}
     </style>
     <link rel="stylesheet" href="/status/common.css" />
     <script src="/status/config.js"></script>
@@ -723,12 +734,17 @@
                   <option value="depth">By depth</option>
                 </select>
               </div>
-              <div class="field">
-                <label class="label">Filter</label>
-                <input id="routeFilter" type="text" placeholder="/api, ok, warn, err, 200, ngrok:200" />
+              <div class="field route-filter-field">
+                <label class="label" for="routeFilter">Filter routes</label>
+                <div class="route-filter-controls">
+                  <input id="routeFilter" type="text" placeholder="Path, status or upstream" aria-describedby="routeFilterHelp" />
+                  <button type="button" id="clearRouteFilter" class="btn route-filter-clear" disabled>Clear</button>
+                </div>
+                <span id="routeFilterHelp" class="route-filter-help">Try /api, err, 502 or ngrok:200. Separate alternatives with spaces or commas.</span>
               </div>
             </div>
           </div>
+          <p id="routeFilterSummary" class="route-filter-summary" role="status" aria-atomic="true">Loading route inventory…</p>
           <div class="apps" id="apps">Loading…</div>
         </div>
 
@@ -2525,7 +2541,7 @@
         const filterEl = document.getElementById('routeFilter');
         let sortMode = (preferences?.sortMode) || (sortEl && sortEl.value) || 'status';
         if (sortMode==='manual') { sortMode='status'; preferences.sortMode='status'; savePrefs(preferences); if (sortEl) sortEl.value='status'; }
-        const filterVal = (preferences?.filter) || (filterEl && filterEl.value) || '';
+        const filterVal = String((preferences?.filter) || (filterEl && filterEl.value) || '').trim();
         
         let filteredRoutes = allRoutes;
         if (filterVal) {
@@ -2559,6 +2575,16 @@
               return false;
             });
           });
+        }
+
+        const routeFilterSummary = document.getElementById('routeFilterSummary');
+        if (routeFilterSummary) {
+          const total = allRoutes.length;
+          const matching = filteredRoutes.length;
+          const message = filterVal
+            ? (matching ? `Showing ${matching} of ${total} routes` : `No routes match out of ${total}. Clear the filter or try another term.`)
+            : `Showing ${total} ${total === 1 ? 'route' : 'routes'}`;
+          if (routeFilterSummary.textContent !== message) routeFilterSummary.textContent = message;
         }
 
         // Check grouping preference
@@ -3062,8 +3088,16 @@
         }
         if (filterEl){
           if (preferences.filter) filterEl.value=preferences.filter;
+          const clearFilter = document.getElementById('clearRouteFilter');
+          const syncClear = () => { if (clearFilter) clearFilter.disabled = filterEl.value.length === 0; };
           const debounced = debounce(()=>{ savePrefs(preferences); rebuildApps(); setTimeout(() => { applyMasonryLayout(); try { if (typeof window.toggleCalliopeAffordances === 'function') window.toggleCalliopeAffordances(true); } catch(e) {} }, 100); }, 250);
-          filterEl.addEventListener('input',(e)=>{ preferences.filter=e.target.value; debounced(); });
+          filterEl.addEventListener('input',(e)=>{ preferences.filter=e.target.value; syncClear(); debounced(); });
+          if (clearFilter) clearFilter.addEventListener('click',()=>{
+            filterEl.value='';
+            filterEl.focus();
+            filterEl.dispatchEvent(new Event('input',{bubbles:true}));
+          });
+          syncClear();
         }
         if (openRouteCreator){
           openRouteCreator.addEventListener('click', ()=> openDashboardRouteCreator());
