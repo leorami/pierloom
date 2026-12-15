@@ -2,7 +2,7 @@
 
 **Lifecycle:** RETURNED / STOPPED
 **Implementation branch:** `engineer/pierloom-rel04-intelligent-recovery-20261215`
-**Implementation commit:** `e343515cc1a9f91f9d8105ab504d74c992caaef4`
+**Implementation commit:** `72957fff92e2d064ed7610f52cda9796214f5547`
 **Prior receipt tip:** `236a5dd0525212ce27ae7cdcd04dca2dc0f69c22`
 **Parent product:** `6e388e2760886bff6e0be607dfe99c4b798673fc`
 **Running proxy:** `b13e9689fb4184ba07b8e65af196167c32c9cdc5a9e7fb416cd3de7df2862d2f` (`dev-proxy`, still running REL-03)
@@ -17,7 +17,7 @@ Designer-I behaviors were ported onto the REL-03 files. Those pull requests stay
 
 - #450: Health distinguishes healthy, partial, unknown, conflict, and reported error. A missing, empty, invalid, or future timestamp stays `Unknown`. A zero conflict count is not painted healthy unless that timestamp is usable. A legacy warning links to the conflict card without inventing a count. Retrieval completeness stays separate from that system-health judgment.
 - #470: One route-check renderer keeps the qualified `localhost` label and `Reported checks` group. Invalid, transport, explicit no-response, missing, and absent-target results stay distinct. A canonical numeric string remains an observation. Forced-colors and a last-scan caption were added. That pull request was not merged.
-- #453 and #454: The versioned shared shell (`common.v230-2f4f1a9331c0.js`, `common.v230-6796b1202962.css`) and the dashboard dialogs focus Cancel, trap Tab, dismiss confirmations on Escape, and keep errors until dismissed. Unversioned `status/common.js` and `status/common.css` stay the frozen V214 bytes.
+- #453 and #454: The versioned shared shell (`common.v230-b3b9857c1891.js`, `common.v230-6796b1202962.css`) and the dashboard dialogs focus Cancel, trap Tab, dismiss confirmations on Escape, and keep errors until dismissed. Unversioned `status/common.js` and `status/common.css` stay the frozen V214 bytes.
 - #465 and #466: The conflict review is a button with a real count or a warnings-only label. It focuses the conflict heading and returns focus on dismiss. Per-target chips separate an observed response, including 308 as a redirect, from no response, not reported, and an absent target list. A route with no measured status is no longer classified as a server error.
 
 The Check Route card now has one recovery review:
@@ -58,7 +58,7 @@ A full local pure-node lane reported 1761 pass and 8 fail. The failures were in 
 | `compact-forced-route-evidence.png` | 320×640 | `23bad9e42e43f35e7b28f3ff2519ed29442e27b84c21baf47e36da44935481f6` |
 | `mobile-light-review.png` | 316×528 | `de8c7825c41a4306014b950ceeaffe5b8bab4f2b4487ca7832647b2874c7b879` |
 | `compact-dark-review.png` | 246×661 | `a7160086575a8e6f60d12709a035f92efd939c34a5d8d8bfcdf7ce0a466cfc1a` |
-| `short-light-review.png` | 246×661 | `7dec3acce7a20d6ba9c0014cb57b664859dcf3482a49f023fd1261eb2f652085` |
+| `short-light-review.png` | 246×661 | `034c43a3eeaaeffb130d1ef5699836769d6e52c0ba76adf9f417a73337c5a66f` |
 | `enlarged-light-review.png` | 316×1231 | `325d322e30b59c2d17e6e003b6fb984070868e00c83c221f31d40b0d252fae68` |
 | `forced-light-review.png` | 325×529 | `55ad68594b15b8ed235753a530be9da7413f422f1d809e838cd5a5577c7da6ff` |
 
