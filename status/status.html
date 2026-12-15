@@ -576,6 +576,20 @@
       @media (prefers-reduced-motion: reduce){
         *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
       }
+      /* Reported route checks: visible text, not color or hover alone. */
+      .route-checks{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+      .route-check{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 8px;max-width:100%;min-width:0;padding:6px 9px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:12px;line-height:1.4;box-sizing:border-box;overflow-wrap:anywhere}
+      .route-check-target{font-weight:600;min-width:0}
+      .route-check-result{font-weight:600;font-variant-numeric:tabular-nums;min-width:0}
+      .route-check--ok .route-check-result{color:#6ee7b7}
+      .route-check--warn .route-check-result{color:#fcd34d}
+      .route-check--err .route-check-result{color:#fca5a5}
+      .route-check--unknown{border-style:dashed}
+      .route-check--unknown .route-check-result{color:var(--text);font-weight:400}
+      :root[data-theme="light"] .route-check--ok .route-check-result{color:#166534}
+      :root[data-theme="light"] .route-check--warn .route-check-result{color:#92400e}
+      :root[data-theme="light"] .route-check--err .route-check-result{color:#b91c1c}
+      body[data-view="compact"] .route-check{font-size:11px;padding:4px 7px}
     </style>
     <link rel="stylesheet" href="/status/common.css" />
     <script src="/status/config.js"></script>
@@ -2189,25 +2203,39 @@
         }
       }
       function addStatusChips(container, route, targets, routes){
-        for (const t of targets) {
-          const info = (routes.summary?.[t] || {})[route];
-          if (!info) continue;
-          
-          const status = info.status || 0;
-          let cls = 'err', reason = '';
-          // Treat 2xx as ok; 308 Permanent Redirect is also OK for prefixed routes
-          if (status >= 200 && status < 300) { cls = 'ok'; reason = 'Working correctly'; }
-          else if (status === 308) { cls = 'ok'; reason = 'Permanent redirect'; }
-          else if (status >= 300 && status < 400) { cls = 'warn'; reason = 'Redirect'; }
-          else if (status === 404) { cls = 'warn'; reason = 'Not found - check route configuration'; }
-          else if (status === 0) { cls = 'warn'; reason = 'No response from this target'; }
-          else if (status >= 400 && status < 500) { cls = 'warn'; reason = 'Client error - check route configuration'; }
-          else if (status >= 500) { cls = 'err'; reason = 'Server error - upstream service issue'; }
-          
-          const labelName = (t === 'local-proxy') ? 'localhost' : t;
-          const label = `${labelName}: ${status}`;
-          const statusChip = chip(label, cls, reason);
-          container.appendChild(statusChip);
+        container.classList.add('route-checks');
+        container.setAttribute('role', 'group');
+        container.setAttribute('aria-label', `Reported checks for ${route}`);
+        const append = (target, code, description, tone) => {
+          const badge = document.createElement('span');
+          badge.className = `route-check route-check--${tone}`;
+          const name = document.createElement('span');
+          name.className = 'route-check-target';
+          name.textContent = target;
+          const result = document.createElement('span');
+          result.className = 'route-check-result';
+          result.textContent = code === null ? description : `${code} ${description}`;
+          badge.append(name, result);
+          container.appendChild(badge);
+        };
+        if (!targets.length) {
+          append('Checks', null, 'No targets reported', 'unknown');
+          return;
+        }
+        for (const target of targets) {
+          const raw = routes.summary?.[target]?.[route]?.status;
+          const status = typeof raw === 'number' ? raw :
+            (typeof raw === 'string' && /^(0|[1-5]\d{2})$/.test(raw) ? Number(raw) : null);
+          const name = target === 'local-proxy' ? 'localhost' : target;
+          if (status === 0) append(name, null, 'No response', 'warn');
+          else if (!Number.isInteger(status) || status < 100 || status > 599) append(name, null, 'Not reported', 'unknown');
+          else if (status < 200) append(name, status, 'Informational', 'unknown');
+          else if (status < 300) append(name, status, 'Success', 'ok');
+          else if (status === 308) append(name, status, 'Permanent redirect', 'ok');
+          else if (status < 400) append(name, status, 'Redirect', 'warn');
+          else if (status === 404) append(name, status, 'Not found', 'warn');
+          else if (status < 500) append(name, status, 'Client error', 'warn');
+          else append(name, status, 'Server error', 'err');
         }
       }
       function severityOf(route, targets, routes){
