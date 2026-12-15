@@ -566,18 +566,64 @@
     if (!container) {
       container = document.createElement('div');
       container.className = 'toast-container';
+      container.setAttribute('role', 'region');
+      container.setAttribute('aria-label', 'Notifications');
       document.body.appendChild(container);
     }
-    
+    const tone = ['success', 'error', 'warning', 'info'].includes(type) ? type : 'info';
+    const labels = { success: 'Success', error: 'Error', warning: 'Warning', info: 'Notice' };
     const toast = document.createElement('div');
-    toast.className = `toast ${type}`;
-    toast.textContent = message;
+    toast.className = `toast ${tone}`;
+    const copy = document.createElement('div');
+    copy.className = 'toast-copy';
+    copy.setAttribute('role', tone === 'error' ? 'alert' : 'status');
+    copy.setAttribute('aria-atomic', 'true');
+    const heading = document.createElement('strong');
+    heading.className = 'toast-heading';
+    const detail = document.createElement('span');
+    detail.className = 'toast-message';
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'toast-dismiss';
+    close.setAttribute('aria-label', 'Dismiss notification');
+    close.textContent = '\u00d7';
+    copy.append(heading, detail);
+    toast.append(copy, close);
     container.appendChild(toast);
-    
+    // Populate the mounted live region, rather than announcing a detached node.
     setTimeout(() => {
-      toast.classList.add('fade-out');
-      setTimeout(() => toast.remove(), 300);
-    }, 4000);
+      if (!toast.isConnected) return;
+      heading.textContent = labels[tone];
+      detail.textContent = message == null ? '' : String(message);
+    }, 50);
+
+    let timer;
+    let hovered = false;
+    let previousFocus;
+    const pause = () => clearTimeout(timer);
+    const dismiss = () => {
+      pause();
+      const restore = toast.contains(document.activeElement);
+      toast.remove();
+      if (restore && previousFocus && previousFocus.isConnected) previousFocus.focus();
+    };
+    const resume = () => {
+      pause();
+      if (toast.isConnected && tone !== 'error' && !hovered && !toast.contains(document.activeElement)) {
+        timer = setTimeout(dismiss, 6000);
+      }
+    };
+    toast.addEventListener('pointerenter', () => { hovered = true; pause(); });
+    toast.addEventListener('pointerleave', () => { hovered = false; resume(); });
+    toast.addEventListener('focusin', event => {
+      if (!toast.contains(event.relatedTarget)) previousFocus = event.relatedTarget;
+      pause();
+    });
+    toast.addEventListener('focusout', event => {
+      if (!toast.contains(event.relatedTarget)) setTimeout(resume, 0);
+    });
+    close.addEventListener('click', dismiss);
+    resume();
   }
 
   function showDialog(options = {}) {
