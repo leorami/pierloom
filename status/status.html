@@ -576,6 +576,12 @@
       @media (prefers-reduced-motion: reduce){
         *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
       }
+      /* Conflict review is an action, not a passive status chip. */
+      #summaryChips .conflict-review{min-height:44px;max-width:100%;box-sizing:border-box;padding:8px 14px;font:inherit;font-weight:700;white-space:normal;text-align:left;cursor:pointer;color:#fecaca;background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.55)}
+      :root[data-theme="light"] #summaryChips .conflict-review{color:#991b1b;background:#fef2f2;border-color:#b91c1c}
+      #summaryChips .conflict-review:hover{text-decoration:underline;text-underline-offset:3px}
+      #summaryChips .conflict-review:focus-visible,#conflictCardTitle:focus-visible{outline:2px solid var(--accent,#6aa6ff);outline-offset:3px}
+      #conflictCardTitle{scroll-margin-top:calc(var(--headerH,64px) + 16px);margin:0;width:fit-content;max-width:100%}
     </style>
     <link rel="stylesheet" href="/status/common.css" />
     <script src="/status/config.js"></script>
@@ -691,7 +697,7 @@
               <div class="header-main">
                 <span class="icon-badge settings"><i data-lucide="alert-triangle" stroke-width="2.5" style="width:18px;height:18px;"></i></span>
                 <div>
-                  <p class="card-title">Route Conflicts</p>
+                  <h2 class="card-title" id="conflictCardTitle" tabindex="-1">Route Conflicts</h2>
                   <p class="card-subtitle">Multiple configurations are competing for the same URL paths</p>
                 </div>
               </div>
@@ -2912,18 +2918,26 @@
         appendLabeledSummaryChip('Proxy URL', ngrokTxt);
         appendLabeledSummaryChip('Targets', targets.join(', ') || '—');
 
-        // Add conflict alert chip if any
+        // Route conflict navigation: preserve counts and support keyboard users.
         const conf = routes.nginxConflicts || routes.conflictSummary || {};
-        if (conf.totalConflicts > 0) {
-          const c = chipEl('Conflict Detected', 'err');
-          c.style.fontWeight = '700';
-          c.style.cursor = 'pointer';
-          c.onclick = () => { 
+        const conflictCount = Number(conf.totalConflicts);
+        const hasCount = Number.isSafeInteger(conflictCount) && conflictCount > 0;
+        const hasWarnings = Array.isArray(routes.nginxWarnings) && routes.nginxWarnings.length > 0;
+        if (hasCount || hasWarnings) {
+          const c = document.createElement('button');
+          c.type = 'button';
+          c.id = 'reviewRouteConflicts';
+          c.className = 'chip err conflict-review';
+          c.textContent = hasCount ? `Review ${conflictCount} route ${conflictCount === 1 ? 'conflict' : 'conflicts'}` : 'Review route warnings';
+          c.setAttribute('aria-controls', 'conflictCard');
+          c.onclick = () => {
             const el = document.getElementById('conflictCard');
-            if (el) {
-              el.classList.remove('hidden');
-              el.scrollIntoView({ behavior: 'smooth' });
-            }
+            const heading = document.getElementById('conflictCardTitle');
+            if (!el || !heading) return;
+            el.classList.remove('hidden');
+            heading.focus({preventScroll:true});
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            heading.scrollIntoView({behavior: reducedMotion ? 'auto' : 'smooth', block:'start'});
           };
           summaryWrap.appendChild(c);
         }
@@ -3289,7 +3303,8 @@ Or check if config files have syntax errors.
           ackBtn.onclick = () => { 
             try{ localStorage.setItem('conflictsAck', JSON.stringify({ ts: Date.now() })); }catch{} 
             conflictCard.classList.add('hidden'); 
-            window.DTP.showToast('info', 'Conflicts dismissed');
+            document.getElementById('reviewRouteConflicts')?.focus();
+            window.DTP.showToast('Conflicts dismissed', 'info');
           };
         }
         
