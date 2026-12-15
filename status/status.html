@@ -81,7 +81,13 @@
       .route-check-caption{flex:1 0 100%;font-size:11px;line-height:1.4;color:var(--text)}
       .route-status .route-check{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;border-radius:8px;line-height:1.4}
       .route-status .route-check--unknown{border-style:dashed;color:var(--text)}
-      @media(forced-colors:active){.route-status .route-check{color:CanvasText;border-color:CanvasText}}
+      .route-status .route-check--ok{color:#6ee7b7}
+      .route-status .route-check--warn{color:#fcd34d}
+      .route-status .route-check--err{color:#fca5a5}
+      :root[data-theme="light"] .route-status .route-check--ok{color:#166534}
+      :root[data-theme="light"] .route-status .route-check--warn{color:#92400e}
+      :root[data-theme="light"] .route-status .route-check--err{color:#b91c1c}
+      @media(forced-colors:active){.route-status .route-check{color:CanvasText!important;border-color:CanvasText}}
 
       .groupHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
       .groupHead .chips{gap:6px}
