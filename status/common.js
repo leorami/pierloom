@@ -1,54 +1,52 @@
 (function(){
+  function readPreference(key, fallback){
+    try { return localStorage.getItem(key) || fallback; } catch { return fallback; }
+  }
+  function writePreference(key, value){
+    try { localStorage.setItem(key, value); } catch { /* Keep the current session usable. */ }
+  }
+  function renderPreference(button, pressed, label, title, icon){
+    if (!button) return;
+    button.setAttribute('aria-label', label);
+    button.setAttribute('aria-pressed', String(pressed));
+    button.title = title;
+    button.innerHTML = icon;
+    const text = document.createElement('span');
+    text.textContent = label.split(' ')[0];
+    button.appendChild(text);
+  }
+  const lightIcon = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg>';
+  const compactIcon = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
+  function applyTheme(theme){
+    const light = theme === 'light';
+    document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
+    const button = document.getElementById('themeToggle') || document.getElementById('themeToggleFallback');
+    renderPreference(button, light, 'Light theme', light ? 'Switch to dark theme' : 'Switch to light theme', lightIcon);
+  }
   function initTheme(){
-    try{
-      const stored = localStorage.getItem('dtpTheme');
-      const theme = stored || 'dark';
-      document.documentElement.setAttribute('data-theme', theme==='light'?'light':'dark');
-      const t = document.getElementById('themeToggle');
-      if (t){
-        t.innerHTML = theme === 'light' ? '<i data-lucide="moon" stroke-width="2.5" style="width:18px;height:18px"></i>' : '<i data-lucide="sun" stroke-width="2.5" style="width:18px;height:18px"></i>';
-        if (window.lucide) lucide.createIcons();
-      }
-    }catch{}
+    applyTheme(readPreference('dtpTheme', document.documentElement.getAttribute('data-theme') || 'dark'));
   }
   function toggleTheme(){
-    const cur = document.documentElement.getAttribute('data-theme')==='light'?'light':'dark';
-    const next = cur==='light'?'dark':'light';
-    document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('dtpTheme', next);
-    const t = document.getElementById('themeToggle') || document.getElementById('themeToggleFallback');
-    if (t){
-      t.innerHTML = next === 'light' ? '<i data-lucide="moon" stroke-width="2.5" style="width:18px;height:18px"></i>' : '<i data-lucide="sun" stroke-width="2.5" style="width:18px;height:18px"></i>';
-      if (window.lucide) lucide.createIcons();
-    }
+    const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    applyTheme(next);
+    writePreference('dtpTheme', next);
+  }
+  function applyView(view){
+    const compact = view === 'compact';
+    document.body.setAttribute('data-view', compact ? 'compact' : 'comfortable');
+    renderPreference(document.getElementById('viewToggle'), compact, 'Compact view', compact ? 'Switch to comfortable view' : 'Switch to compact view', compactIcon);
   }
   function initView(){
-    try{
-      const stored = localStorage.getItem('dtpView');
-      const view = stored || 'comfortable';
-      document.body.setAttribute('data-view', view);
-      const v = document.getElementById('viewToggle');
-      if (v){
-        v.innerHTML = view === 'compact' ? '<i data-lucide="layout-grid" stroke-width="2.5" style="width:18px;height:18px"></i>' : '<i data-lucide="layout-list" stroke-width="2.5" style="width:18px;height:18px"></i>';
-        v.title = view==='compact' ? 'Switch to Comfortable View' : 'Switch to Compact View';
-        if (window.lucide) lucide.createIcons();
-      }
-    }catch{}
+    applyView(readPreference('dtpView', document.body.getAttribute('data-view') || 'comfortable'));
   }
   function toggleView(){
-    const cur = document.body.getAttribute('data-view')==='compact'?'compact':'comfortable';
-    const next = cur==='compact'?'comfortable':'compact';
-    document.body.setAttribute('data-view', next);
-    localStorage.setItem('dtpView', next);
-    const v = document.getElementById('viewToggle');
-    if (v){
-      v.innerHTML = next === 'compact' ? '<i data-lucide="layout-grid" stroke-width="2.5" style="width:18px;height:18px"></i>' : '<i data-lucide="layout-list" stroke-width="2.5" style="width:18px;height:18px"></i>';
-      v.title = next==='compact' ? 'Switch to Comfortable View' : 'Switch to Compact View';
-      if (window.lucide) lucide.createIcons();
-    }
+    const next = document.body.getAttribute('data-view') === 'compact' ? 'comfortable' : 'compact';
+    applyView(next);
+    writePreference('dtpView', next);
   }
   function buildHeader(active){
     const header = document.createElement('header');
+    header.className = 'shared-status-header';
     header.innerHTML = (
       '<div class="header-row">'+
       '  <h1>'+
@@ -66,8 +64,8 @@
       '    <span class="divider" aria-hidden="true"></span>'+
       '    <div class="header-tools">'+
       '      <button class="action btn" id="reloadConfigs" title="Reload configurations"><i data-lucide="refresh-cw" stroke-width="2.5" style="width:18px;height:18px"></i></button>'+
-      '      <button class="action btn" id="viewToggle" title="Toggle view density" aria-label="Toggle view density"><i data-lucide="layout-list" stroke-width="2.5" style="width:18px;height:18px"></i></button>'+
-      '      <button class="action btn" id="themeToggle" title="Toggle theme" aria-label="Toggle theme"><i data-lucide="moon" stroke-width="2.5" style="width:18px;height:18px"></i></button>'+
+      '      <button class="action btn header-preference" id="viewToggle" type="button" title="Toggle view density" aria-label="Compact view"><i data-lucide="layout-list" stroke-width="2.5" style="width:18px;height:18px"></i></button>'+
+      '      <button class="action btn header-preference" id="themeToggle" type="button" title="Toggle theme" aria-label="Light theme"><i data-lucide="moon" stroke-width="2.5" style="width:18px;height:18px"></i></button>'+
       '      <button class="action btn" id="calliopeOpen" title="Toggle Calliope" aria-label="Toggle Calliope" aria-pressed="false"><img src="/status/assets/calliope_heart_stethoscope.svg" alt="Calliope" style="width:16px;height:16px;vertical-align:middle;"></button>'+
       '      <span id="aiTab" class="tag" style="display:none;cursor:pointer" title="Open Calliope">Calliope</span>'+
       '    </div>'+
