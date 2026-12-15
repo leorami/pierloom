@@ -442,11 +442,24 @@ class ConnectContrastBrowser(unittest.TestCase):
             const dialog = el.getBoundingClientRect();
             const footer = el.querySelector('.modal-footer').getBoundingClientRect();
             const body = el.querySelector('.modal-body').getBoundingClientRect();
+            const header = el.querySelector('.modal-header');
+            const headerBox = header.getBoundingClientRect();
             return {fits: footer.top >= dialog.top && footer.bottom <= dialog.bottom && footer.bottom <= innerHeight,
-                    body: body.height};
+                    body: body.height,
+                    headerFits: headerBox.top >= dialog.top && headerBox.bottom <= body.top + 1,
+                    headerOverflow: getComputedStyle(header).overflowY,
+                    headerScrolls: header.scrollHeight > header.clientHeight + 1,
+                    constrained: matchMedia('(max-height: 720px), (max-width: 360px)').matches};
         }""")
         self.assertTrue(bounds["fits"], f"{label}: reviewed footer outside dialog or viewport: {bounds}")
         self.assertGreater(bounds["body"], 32, f"{label}: reviewed footer consumes the body")
+        self.assertTrue(bounds["headerFits"], f"{label}: header overlaps body: {bounds}")
+        if bounds["constrained"]:
+            self.assertEqual(bounds["headerOverflow"], "auto", bounds)
+        else:
+            self.assertEqual(bounds["headerOverflow"], "visible", bounds)
+            self.assertFalse(bounds["headerScrolls"], bounds)
+        self.assertTrue(page.locator("#closeRouteModal").is_visible())
         jump = page.locator("#routeAuthorizationJump")
         self.assertTrue(jump.is_visible())
         before_jump = len(script.posts)
