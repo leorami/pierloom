@@ -159,12 +159,19 @@ function routeOf(checked) {
 }
 
 function compared(result, text) {
-  return Object.freeze({ result, message: text + ' Pierloom did not change anything.' });
+  // Scoped to the check: a route can be installed from the same page between checks.
+  return Object.freeze({ result, message: text + ' This check did not change anything.' });
 }
 
 // Both arguments are reviews of read-only checks. Pass null when the route has not
 // been checked before. The caller keeps one previous review per route.
 function compareChecks(previousReview, currentReview) {
+  if (currentReview && currentReview.state === 'unauthorized') {
+    return Object.freeze({
+      result: 'cannot_compare',
+      message: 'Cannot compare: this check reported a repair, which a read-only check must never do.'
+    });
+  }
   const now = reachabilityOf(currentReview);
   if (now === null) {
     return compared('cannot_compare', 'Cannot compare: this check did not report whether the route was reachable.');
@@ -184,8 +191,8 @@ function compareChecks(previousReview, currentReview) {
   if (now && !before) return compared('now_reachable', 'The route is reachable now. It was not reachable at the last check.');
   if (!now && before) return compared('now_unreachable', 'The route is not reachable now. It was reachable at the last check.');
   return now
-    ? compared('still_reachable', 'Same result as the last check: the route is still reachable.')
-    : compared('still_unreachable', 'Same result as the last check: the route is still not reachable.');
+    ? compared('still_reachable', 'The route is still reachable, as at the last check.')
+    : compared('still_unreachable', 'The route is still not reachable, as at the last check.');
 }
 
 function recoveryOutcome({ action, followUp } = {}) {

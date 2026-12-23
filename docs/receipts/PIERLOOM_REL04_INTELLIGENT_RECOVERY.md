@@ -70,12 +70,14 @@ The six review and outcome files were regenerated and replace their rows in the 
 
 | File | Pixels | SHA-256 |
 | --- | --- | --- |
-| `compact-dark-review.png` | 246×680 | `5209fe8feeb76882b357c06c91fb8cdcfe68e902e422d57a3a965b852bcf10fd` |
-| `desktop-light-outcome.png` | 325×526 | `0135e33ebc1b618697299ae0d9a0306f2dedd36327ba8af71472fa44546603f0` |
-| `enlarged-light-review.png` | 316×1245 | `84d306ed1fddbece462f6a2859e26fa60edade36e7230a8eff849889a252ed37` |
-| `forced-light-review.png` | 325×547 | `2188370f919ab8c021e846b8734e052d762f0141a153c20f416d9b7942ab05a6` |
-| `mobile-light-review.png` | 316×546 | `ec2562f480a646c22717da8654fa1e2a5efed055b415243ca8e27a1d77769ec4` |
-| `short-light-review.png` | 246×680 | `86692aba0ae9d7f3b03bd202088975b18f3d4f1752dfbf0a78dc09d34a73f2bd` |
+| `compact-dark-review.png` | 246×680 | `2ccaf868f18bb1a01adb5c5fd4ae555cedc3b410b27aca98cc2d876a975812b6` |
+| `desktop-light-outcome.png` | 325×526 | `e3b9f7cbec9e4943b5498d0147d98b88778f04893bf87c23595d19e7b5ac3de9` |
+| `enlarged-light-review.png` | 316×1245 | `8b8e7f04ae847b04345da443428ea6a752766f96f9473bcfffd216b1cac1a07a` |
+| `forced-light-review.png` | 325×547 | `f18c97ec787f8e4a943eff76a86aa689cc66048bdf34ad953a49a33860692aba` |
+| `mobile-light-review.png` | 316×546 | `9032fca9e53486f19c99dfdc4c8d9d19aaa949cebc63c9bc77ea2df5808d7b16` |
+| `short-light-review.png` | 246×680 | `3df40a54f4cc6df1aca76cae2a88960a6cee9f972a193baa19724000aa387369` |
+
+A further correction scoped the comparison wording to the check itself, because a route can be installed from the same page. An install attempt now clears the comparison history.
 
 ## Stop
 

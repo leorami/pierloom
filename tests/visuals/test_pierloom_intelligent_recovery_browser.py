@@ -12,13 +12,14 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 from tests.visuals.status_browser_harness import StatusBrowser
+from tests.visuals.test_pierloom_route_review_browser import Script
 
 ROOT = Path(__file__).resolve().parents[2]
 PIXELS = ROOT / "docs" / "receipts" / "evidence" / "pierloom-rel04"
 
 
 ROUTES = ("/alpha-web/", "/beta-api/")
-NO_CHANGE = "Pierloom did not change anything."
+NO_CHANGE = "This check did not change anything."
 NOT_ASKED = "No model was asked about this check, so no cause is suggested."
 NOT_USABLE = "A model answer was attempted but was refused or unavailable. No cause is shown."
 
@@ -155,7 +156,7 @@ class IntelligentRecoveryBrowser(unittest.TestCase):
         self.assert_no_authorization(page)
 
         self.check(page, 200)
-        self.assertIn("the route is still reachable", self.comparison(page))
+        self.assertIn("The route is still reachable, as at the last check.", self.comparison(page))
         self.assert_no_authorization(page)
         self.shot(page, "desktop-light-outcome.png")
         self.assert_only_audits_sent(3)
@@ -176,7 +177,7 @@ class IntelligentRecoveryBrowser(unittest.TestCase):
         self.check(page, 502)
         self.assertIn("The route is not reachable now. It was reachable at the last check.", self.comparison(page))
         self.check(page, 404)
-        self.assertIn("the route is still not reachable", self.comparison(page))
+        self.assertIn("The route is still not reachable, as at the last check.", self.comparison(page))
 
         self.check(page, None)
         self.assertEqual(page.locator("#routeCheckEvidence").get_attribute("data-observation"), "unavailable")
@@ -206,12 +207,44 @@ class IntelligentRecoveryBrowser(unittest.TestCase):
 
         # The held answer still counts as the last check of the route it was for.
         self.check(page, 502)
-        self.assertIn("the route is still not reachable", self.comparison(page))
+        self.assertIn("The route is still not reachable, as at the last check.", self.comparison(page))
 
         # A reload starts a new page visit.
         page.reload(wait_until="domcontentloaded")
         self.check(page, 200)
         self.assertIn("first check of this route", self.comparison(page))
+
+    def test_an_install_from_the_same_page_resets_the_comparison(self):
+        page = self.open_dashboard(1365, 900, "light")
+        script = Script()
+        self.session.create_route_responder = script
+        self.check(page, 502)
+        page.locator("#openRouteModal").click()
+        page.locator("#routeName").fill("sample-app")
+        page.locator("#routeBase").fill("/sample/")
+        page.locator("#routeUpstream").fill("http://sample.invalid:3000")
+        page.locator("#btnPreviewRoute").click()
+        page.wait_for_function("() => !document.getElementById('routeInstall').disabled", timeout=8000)
+        page.locator("#routeInstall").check()
+        page.locator("#btnCreateRoute").click()
+        page.wait_for_function(
+            "() => document.getElementById('routeReviewMessage').textContent.includes('reported the configuration installed')",
+            timeout=8000,
+        )
+        self.assertEqual(script.install_count(), 1)
+        page.locator("#closeRouteModal").click()
+        self.assertFalse(page.locator("#routeRecovery").is_visible())
+        self.check(page, 200)
+        self.assertIn("first check of this route", self.comparison(page))
+
+    def test_dashboard_confirmation_focuses_cancel_and_escape_sends_nothing(self):
+        page = self.open_dashboard(1365, 900, "light")
+        page.locator("#btnClearThoughts").click()
+        page.wait_for_selector(".dialog-overlay")
+        page.wait_for_function("() => document.activeElement && document.activeElement.textContent.trim() === 'Cancel'")
+        page.keyboard.press("Escape")
+        page.wait_for_selector(".dialog-overlay", state="detached")
+        self.assertEqual(self.session.non_get(), [])
 
     def test_recovery_viewports_and_status_navigation(self):
         cases = [

@@ -165,7 +165,6 @@ test('two read-only checks of one route are compared without crediting Pierloom'
     [null, failed, 'cannot_compare', /this check did not report/],
     [up, failed, 'cannot_compare', /this check did not report/],
     [up, probeFailed, 'cannot_compare', /this check did not report/],
-    [up, unexpected, 'cannot_compare', /this check did not report/],
     [failed, up, 'cannot_compare', /the last check did not report/],
     [probeFailed, down, 'cannot_compare', /the last check did not report/],
     [await checked('/other/', 502), up, 'cannot_compare', /different route/]
@@ -174,10 +173,15 @@ test('two read-only checks of one route are compared without crediting Pierloom'
     const comparison = recovery.compareChecks(previous, current);
     assert.equal(comparison.result, result);
     assert.match(comparison.message, text);
-    assert.match(comparison.message, / Pierloom did not change anything\.$/);
-    assert.doesNotMatch(comparison.message.replace('Pierloom did not change anything.', ''), /Pierloom|repair|recover|fix|authori|succe|verif/i);
+    assert.match(comparison.message, / This check did not change anything\.$/);
+    assert.doesNotMatch(comparison.message, /Pierloom|repair|recover|fix|authori|succe|verif/i);
     assert.equal(Object.isFrozen(comparison), true);
   }
+  // A check that reports a repair must not also claim that nothing changed.
+  const flagged = recovery.compareChecks(up, unexpected);
+  assert.equal(flagged.result, 'cannot_compare');
+  assert.match(flagged.message, /this check reported a repair/);
+  assert.doesNotMatch(flagged.message, /did not change/);
 });
 
 test('a model that was never asked stays distinct from one that was refused', async () => {
