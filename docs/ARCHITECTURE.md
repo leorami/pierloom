@@ -1,5 +1,18 @@
 # Dev Tunnel Proxy Architecture
 
+## Current secure-mode guidance
+
+<!-- calliope:current:start -->
+
+The secure Config API runs as a nonroot, read-only service with explicit persisted state mounts and authenticated management endpoints. The reverse proxy forwards requests to existing configured application routes. The authenticated Status route report is historical scan evidence, not a fresh browser or health attestation.
+
+Calliope uses the same application and route evidence as Status. One HTTP response is one observation. A transport or HTTP error does not establish a root cause or label the application down. Required integration failures stay visible. Diagnose can add a separate bounded HEAD observation.
+
+<!-- calliope:current:end -->
+
+> **Historical reference:** The original guide below is retained for design and implementation history. Its examples, commands and autonomous-repair descriptions are not current secure-mode authority. Consult the current guidance and actual runtime evidence before operating the proxy.
+
+
 **Last Updated**: December 2025  
 **Version**: 1.1
 
@@ -181,7 +194,7 @@ This approach ensures:
 wget -qO- http://127.0.0.1/health.json
 ```
 
-### 2. dev-proxy-config-api (node:18-alpine)
+### 2. dev-proxy-config-api (node:24-alpine)
 
 **Purpose**: REST API for configuration management and AI assistant
 
@@ -211,7 +224,7 @@ wget -qO- http://127.0.0.1/health.json
 
 **Port**: 3001
 
-### 3. dev-auto-scan (node:18-alpine)
+### 3. dev-auto-scan (node:24-alpine)
 
 **Purpose**: Continuous health monitoring and route scanning
 

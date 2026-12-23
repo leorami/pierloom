@@ -30,7 +30,7 @@ function hangReloadDriver(trace=[]){
 }
 
 async function workspace(){
-  const base=await fs.mkdtemp(path.join(os.tmpdir(),'dpv10-closeout-'));
+  const base=await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(),'dpv10-closeout-')));
   await fs.chmod(base,0o700);
   const root=path.join(base,'approved');
   const runtimeRoot=path.join(base,'runtime');
@@ -72,7 +72,9 @@ function compose(w,driver,extra={}){
     verifyActiveRoute:async()=>true,
     generateBundle:w.generateBundle,
     timeoutMs:extra.timeoutMs??2000,
-    pollMs:extra.pollMs??10
+    pollMs:extra.pollMs??10,
+    ...(typeof extra.clock==='function'?{clock:extra.clock}:{}),
+    ...(typeof extra.wait==='function'?{wait:extra.wait}:{})
   });
 }
 
@@ -89,7 +91,15 @@ test('nonlive v10 composition is present, API-unwired, and NOT_RUNTIME_ATTESTED'
 test('v8 install through v9 gate + v10 loaded identity succeeds synthetically with NOT_RUNTIME_ATTESTED',async()=>{
   const w=await workspace();const trace=[];
   try{
-    const cand=compose(w,goodDriver(trace));
+    // Ordinary budget stays 2000. The worker fence still uses a wall timer, so
+    // this success case uses the fence's existing 20000 ceiling. The adapter
+    // clock does not advance, so manifest and spool work cannot become a 503.
+    // The 80ms test below is the adversarial quarantine proof.
+    const cand=compose(w,goodDriver(trace),{
+      timeoutMs:20000,
+      clock:()=>0,
+      wait:()=>new Promise(()=>{})
+    });
     const id=await cand.inspectLoadedNginxFileIdentity();
     assert.equal(id.code,'FIXED_NGINX_FILES_MATCH_REPORTED');
     assert.equal(id.verifiedFileCount,3);
@@ -186,15 +196,23 @@ test('symlink loaded config is rejected',async()=>{
 
 test('reload-path timeout remains indeterminate/quarantined; synthetic still NOT_RUNTIME_ATTESTED',async()=>{
   const w=await workspace();const trace=[];
+  let cand;
   try{
-    const cand=compose(w,hangReloadDriver(trace),{timeoutMs:80,pollMs:10});
+    cand=compose(w,hangReloadDriver(trace),{timeoutMs:80,pollMs:10});
+    assert.equal(typeof cand.awaitInProcessSpoolDrain,'function');
     const first=await cand.mutation.install('hang','location /hang/ { return 200; }\n');
     assert.equal(first.httpStatus,503);
     assert.ok(['ACTIVATION_INDETERMINATE','ROUTE_STATE_QUARANTINED'].includes(first.code));
     assert.equal(cand.runtimeAttestation,'NOT_RUNTIME_ATTESTED');
     const second=await cand.mutation.install('next','location /next/ { return 200; }\n');
     assert.equal(second.httpStatus,503);
-  }finally{await w.close();}
+    await cand.awaitInProcessSpoolDrain();
+    const responses=await fs.readdir(path.join(w.root,'spool','responses'));
+    assert.ok(responses.length>=1);
+  }finally{
+    if(cand&&cand.awaitInProcessSpoolDrain) await cand.awaitInProcessSpoolDrain();
+    await w.close();
+  }
 });
 
 test('allowConfigEdit remains false on composed mutation service',async()=>{

@@ -198,8 +198,9 @@ if (require.main === module) {
     // Clean up test configs
     try {
       const { execSync } = require('child_process');
-      execSync('rm -f /Users/leorami/Development/dev-tunnel-proxy/apps/test-*.conf', { stdio: 'ignore' });
-      execSync('cd /Users/leorami/Development/dev-tunnel-proxy && node utils/generateAppsBundle.js', { stdio: 'ignore' });
+      const root = path.resolve(__dirname, '../..');
+      execSync('rm -f apps/test-*.conf', { cwd: root, stdio: 'ignore' });
+      execSync('node utils/generateAppsBundle.js', { cwd: root, stdio: 'ignore' });
       execSync('docker exec dev-proxy nginx -s reload', { stdio: 'ignore' });
     } catch (e) {
       // Ignore cleanup errors

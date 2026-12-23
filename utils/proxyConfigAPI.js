@@ -19,12 +19,16 @@ const http = require('http');
 const url = require('url');
 const fs = require('fs');
 const { listReportsCatalog } = require('./reports-list-catalog.cjs');
+const { readReport } = require('./reports-read.cjs');
 
 const path = require('path');
 const { spawnSync } = require('child_process');
 const crypto = require('crypto');
 const calliopeHealing = require('./calliopeHealing');
 const { classifyManagementRequest } = require('./managementAuthPolicy.cjs');
+const {createPrivateSignalCiphertextAdmission}=require('./calliope-private-signal-admission.cjs');
+const {isPrivateSignalMailbox}=require('./calliope-private-signal-mailbox.cjs');
+const {loadLivePrivateSignalService}=require('./devproxy-v199-live-signal-service.cjs');
 const {classifySecureManagementOperation}=require('./rc2-management-safety-policy.cjs');
 const {readExistingBundleDiagnostics}=require('./rc2-readonly-bundle-diagnostics.cjs');
 const {createConstrainedLocalHttpAudit,readBoundedAuditBody}=require('./rc2-secure-http-audit.cjs');
@@ -33,6 +37,8 @@ const {scanExistingAppHttpRoutes}=require('./rc2-readonly-app-http-scan.cjs');
 const {runSecureSelfCheck,readSecureSelfCheckRequestBody}=require('./rc2-secure-self-check.cjs');
 const {answerFromLocalProjectDocs,readBoundedLocalQuestionBody}=require('./rc2-local-calliope-evidence.cjs');
 const {explainLocalCalliopeCapability}=require('./rc2-local-calliope-observe-explain.cjs');
+const {createCalliopeAskRuntime}=require('./calliope-owner-session-runtime.cjs');
+const {readRouteReport,groundRouteQuestion}=require('./calliope-route-report-grounding.cjs');
 const {createMinimalPublicCalliopeHealth,publicCalliopeHealthCacheHeaders}=require('./rc2-public-calliope-health-privacy.cjs');
 const {safeAdminPasswordMatches,extractAdminSessionToken,adminSessionCookie,writeSecureSessionFile,readSecureSessionFile,adminRequestOriginAllowed,normalizeTrustedOrigins} = require('./admin-session-security.cjs');
 const TRUSTED_ORIGINS = normalizeTrustedOrigins(process.env.DEVPROXY_TRUSTED_ORIGINS || '');
@@ -40,6 +46,13 @@ const TRUSTED_ORIGINS = normalizeTrustedOrigins(process.env.DEVPROXY_TRUSTED_ORI
 const rc2SafeLocalAudit=createConstrainedLocalHttpAudit({trustedOrigins:TRUSTED_ORIGINS});
 
 const ROOT = path.resolve(__dirname, '..');
+let calliopeAskRuntimeSingleton=null;
+let calliopeAskRuntimeTestOverride=null;
+function calliopeAskRuntime(){
+  if(process.env.NODE_ENV==='test'&&calliopeAskRuntimeTestOverride)return calliopeAskRuntimeTestOverride;
+  if(!calliopeAskRuntimeSingleton)calliopeAskRuntimeSingleton=createCalliopeAskRuntime({root:ROOT});
+  return calliopeAskRuntimeSingleton;
+}
 const APPS_DIR = path.join(ROOT, 'apps');
 const ARTIFACTS_DIR = path.join(ROOT, '.artifacts');
 const RES_FILE = path.join(ARTIFACTS_DIR, 'route-resolutions.json');
@@ -499,6 +512,151 @@ function parseBody(req){
   });
 }
 
+const PRIVATE_SIGNAL_ROOT = () => apiPath('signal/private');
+const PRIVATE_SIGNAL_MAX_BODY = 49152;
+let privateSignalTestService = null;
+function isPrivateSignalNamespace(pathname){
+  const root=PRIVATE_SIGNAL_ROOT();
+  return pathname===root||(typeof pathname==='string'&&pathname.startsWith(root+'/'));
+}
+function privateSignalRoute(pathname){
+  const root=PRIVATE_SIGNAL_ROOT();
+  if(pathname===root+'/deliver')return 'deliver';
+  if(pathname===root+'/inbox')return 'inbox';
+  if(pathname===root+'/ack')return 'ack';
+  if(isPrivateSignalNamespace(pathname))return 'unknown';
+  return null;
+}
+function privateSignalNotEnrolled(res){
+  return send(res,503,{
+    ok:false,error:'SIGNAL_PRIVATE_SERVICE_NOT_ENROLLED',
+    ownerApprovalGranted:false,exportAuthorized:false,executionAuthorized:false,
+    healingPerformed:false,liveAttested:false,productionChangeAuthorized:false
+  });
+}
+function privateSignalDenied(res,status){
+  const code=status==='PRIVATE_MAILBOX_FULL'?503:
+    (status==='PRIVATE_MAILBOX_DUPLICATE'||status==='PRIVATE_MAILBOX_DUPLICATE_MISMATCH'?409:
+    (status==='PRIVATE_MAILBOX_MISSING'?404:403));
+  return send(res,code,{
+    ok:false,error:status||'PRIVATE_MAILBOX_DENIED',
+    ownerApprovalGranted:false,exportAuthorized:false,executionAuthorized:false,
+    healingPerformed:false,liveAttested:false,productionChangeAuthorized:false
+  });
+}
+function readBoundedPrivateSignalJson(req,maxBytes){
+  return new Promise((resolve)=>{
+    let settled=false;
+    const done=(value)=>{if(!settled){settled=true;resolve(value);}};
+    const declared=Number(req.headers['content-length']);
+    if(Number.isFinite(declared)&&declared>maxBytes){
+      req.resume();
+      return done({ok:false,code:'BODY_TOO_LARGE'});
+    }
+    const chunks=[];
+    let size=0;
+    req.on('data',(c)=>{
+      size+=c.length;
+      if(size>maxBytes){
+        req.destroy();
+        return done({ok:false,code:'BODY_TOO_LARGE'});
+      }
+      chunks.push(c);
+    });
+    req.on('end',()=>{
+      if(settled)return;
+      try{
+        const raw=Buffer.concat(chunks);
+        if(raw.length>maxBytes)return done({ok:false,code:'BODY_TOO_LARGE'});
+        const parsed=JSON.parse(raw.toString('utf8'));
+        if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))
+          return done({ok:false,code:'INVALID_JSON'});
+        done({ok:true,value:parsed,raw});
+      }catch{done({ok:false,code:'INVALID_JSON'});}
+    });
+    req.on('error',()=>done({ok:false,code:'INVALID_JSON'}));
+  });
+}
+function activePrivateSignalService(){
+  if(process.env.NODE_ENV==='test'&&privateSignalTestService)return privateSignalTestService;
+  try{return loadLivePrivateSignalService();}catch{return null;}
+}
+async function handlePrivateSignalMailbox(req,res){
+  const route=privateSignalRoute((url.parse(req.url,true).pathname||''));
+  if(route==='unknown'||route==null)return send(res,404,{ok:false,error:'Not found'});
+  if(!['GET','POST'].includes(req.method))return send(res,405,{ok:false,error:'Method not allowed'});
+  if((route==='inbox'&&req.method!=='GET')||(route!=='inbox'&&req.method!=='POST'))
+    return send(res,405,{ok:false,error:'Method not allowed'});
+  const svc=activePrivateSignalService();
+  const live=!!(svc&&typeof svc.authenticateRequest==='function');
+  if(!svc||!isPrivateSignalMailbox(svc.mailbox)||
+     typeof svc.resolveAuthenticatedSender!=='function'||
+     typeof svc.isRecipientEnrolled!=='function'||
+     typeof svc.authenticatedRecipient!=='function'||
+     (!live&&typeof svc.peerFromRequest!=='function'))
+    return privateSignalNotEnrolled(res);
+  let prefetched=null;
+  let proof;
+  try{
+    if(live){
+      if(req.headers['x-devproxy-signal-peer']!==undefined)return privateSignalNotEnrolled(res);
+      if(req.method==='POST'){
+        prefetched=await readBoundedPrivateSignalJson(req,route==='deliver'?PRIVATE_SIGNAL_MAX_BODY:4096);
+        if(!prefetched.ok)return send(res,prefetched.code==='BODY_TOO_LARGE'?413:400,{
+          ok:false,error:prefetched.code,ownerApprovalGranted:false,exportAuthorized:false,
+          executionAuthorized:false,healingPerformed:false,liveAttested:false,
+          productionChangeAuthorized:false});
+      }
+      proof=svc.authenticateRequest(req,prefetched?prefetched.raw:Buffer.alloc(0));
+    }else{
+      proof=svc.peerFromRequest(req);
+    }
+  }catch{return privateSignalNotEnrolled(res);}
+  if(!proof)return privateSignalNotEnrolled(res);
+  let gate;
+  try{
+    gate=createPrivateSignalCiphertextAdmission({
+      now:typeof svc.now==='function'?svc.now:Date.now,
+      resolveAuthenticatedSender:svc.resolveAuthenticatedSender,
+      isRecipientEnrolled:svc.isRecipientEnrolled
+    });
+  }catch{return privateSignalNotEnrolled(res);}
+  if(route==='deliver'){
+    const body=prefetched||await readBoundedPrivateSignalJson(req,PRIVATE_SIGNAL_MAX_BODY);
+    if(!body.ok)return send(res,body.code==='BODY_TOO_LARGE'?413:400,{
+      ok:false,error:body.code,ownerApprovalGranted:false,exportAuthorized:false,
+      executionAuthorized:false,healingPerformed:false,liveAttested:false,
+      productionChangeAuthorized:false});
+    const admitted=gate.admit(body.value,proof);
+    if(!admitted.ok)return privateSignalDenied(res,admitted.status);
+    const queued=svc.mailbox.enqueue(admitted);
+    if(!queued.ok)return privateSignalDenied(res,queued.status);
+    return send(res,200,queued);
+  }
+  let recipient;
+  try{recipient=svc.authenticatedRecipient(proof);}catch{return privateSignalDenied(res);}
+  if(typeof recipient!=='string')return privateSignalDenied(res);
+  let stillEnrolled;
+  try{stillEnrolled=svc.isRecipientEnrolled(Object.freeze({recipient}));}
+  catch{return privateSignalDenied(res);}
+  if(stillEnrolled!==true)return privateSignalDenied(res);
+  if(route==='inbox'){
+    const listed=svc.mailbox.list(recipient);
+    if(!listed.ok)return privateSignalDenied(res,listed.status);
+    return send(res,200,listed);
+  }
+  const body=prefetched||await readBoundedPrivateSignalJson(req,4096);
+  if(!body.ok)return send(res,body.code==='BODY_TOO_LARGE'?413:400,{
+    ok:false,error:body.code,ownerApprovalGranted:false,exportAuthorized:false,
+    executionAuthorized:false,healingPerformed:false,liveAttested:false,
+    productionChangeAuthorized:false});
+  const keys=body.value&&typeof body.value==='object'?Reflect.ownKeys(body.value):[];
+  if(keys.length!==1||keys[0]!=='messageId')return privateSignalDenied(res);
+  const acked=svc.mailbox.ack({recipient,messageId:body.value.messageId});
+  if(!acked.ok)return privateSignalDenied(res,acked.status);
+  return send(res,200,acked);
+}
+
 function safeConfigPath(file){
   if(typeof file!=='string'||file.includes('..'))return null;
   const m=/^(?:(apps|overrides|config)\/)?([a-zA-Z0-9_-]{1,80}\.conf|default\.production\.conf)$/.exec(file);
@@ -616,8 +774,14 @@ async function handle(req, res){
 
   console.log(`[API] ${req.method} ${u.pathname}`);
 
-  // CORS for convenience (not strictly needed when proxied)
-  if (req.method === 'OPTIONS'){
+  // Private Signal mailbox must never inherit the anonymous OPTIONS CORS
+  // wildcard. Preflight is not enrollment, pairing, or a data-plane grant.
+  if (isPrivateSignalNamespace(u.pathname)){
+    if (req.method === 'OPTIONS'){
+      return send(res, 401, { ok:false, error:'Unauthorized', message:'Authentication required' });
+    }
+  } else if (req.method === 'OPTIONS'){
+    // CORS for convenience (not strictly needed when proxied)
     res.writeHead(204, {
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
@@ -686,6 +850,7 @@ async function handle(req, res){
       if (originDenied(req, res)) return;
       const token = extractSessionToken(req);
       if (token) {
+        try{calliopeAskRuntime().invalidate(calliopeAskRuntime().sessionKey(token));}catch{}
         activeSessions.delete(token);
         saveSessions();
       }
@@ -735,21 +900,71 @@ async function handle(req, res){
     if (authBoundary.requiresAuth) {
       if (!requireAuth(req, res, u)) return;
     }
+    // Default-disabled private ciphertext mailbox. Admin session is not a
+    // Signal device identity; missing enrollment fails closed with 503.
+    if (isPrivateSignalNamespace(u.pathname)){
+      return handlePrivateSignalMailbox(req, res);
+    }
     // RC2_V95_LOCAL_CHAT: existing Calliope Ask UI stays useful in secure
     // nonroot mode without silently re-enabling Docker/self-heal/external AI.
     // The session and trusted Origin gate above must run BEFORE this handler.
     if(req.method==='POST'&&u.pathname===apiPath('ai/ask')&&inlineHostDockerUnavailable()){
       const request=await readBoundedLocalQuestionBody(req);
+      // The same authentication must still hold when the asynchronous body completes.
+      if(!requireAuth(req,res,u))return;
       if(!request.ok)return send(res,400,{ok:false,
         answer:'I could not read that request. Please ask one shorter question.',
         sources:[],mode:'local_documentation',error:request.code,
         usedAI:false,healingPerformed:false,liveAttested:false,
-        executionAuthorized:false,productionChangeAuthorized:false,networkTransferAuthorized:false});
+        executionAuthorized:false,productionChangeAuthorized:false,networkTransferAuthorized:false,
+        localModel:{requested:false,outcome:'not_enabled'}});
+      // Default off. Consent plus the server flag may try the local read-only
+      // model first. Any miss falls through to the existing explain, then docs.
+      // localModel names the outcome only. It is not a host, model, or reachability proof.
+      const requested=request.readOnlyModelConsent === true;
+      const modelEnabled=process.env.DEVPROXY_CALLIOPE_LOCAL_MODEL === '1';
+      let modelOutcome=requested&&modelEnabled?'unavailable':'not_enabled';
+      // One immutable-per-turn projection of the same scan the Status page reads.
+      const scan=readRouteReport({root:ROOT});
+      const routeFacts=groundRouteQuestion({query:request.query,report:scan.ok?scan.report:null});
+      if(requested&&modelEnabled){
+        const ownerSessionId=calliopeAskRuntime().sessionKey(extractSessionToken(req));
+        if(ownerSessionId){
+          let local=null;
+          // Recheck again after local inference, before any reply or fallback.
+          try{local=await calliopeAskRuntime().ask({ownerSessionId,query:request.query,routeEvidence:routeFacts?.ok?routeFacts.evidence:[]});}catch{local=null;}
+          if(!requireAuth(req,res,u)){calliopeAskRuntime().invalidate(ownerSessionId);return;}
+          if(local&&local.ok===true&&local.usedAI===true&&local.mode==='local_model_readonly'){
+            return send(res,200,{
+              ok:true,
+              answer:routeFacts?.ok?routeFacts.answer+'\n\nLocal AI interpretation (not independently verified):\n'+calliopeAskRuntime().present(local):calliopeAskRuntime().present(local),
+              sources:local.evidenceIds,
+              evidenceIds:local.evidenceIds,
+              hypotheses:local.hypotheses,
+              nextStep:local.nextStep,
+              mode:'local_model_readonly',
+              usedAI:true,
+              healingPerformed:false,
+              liveAttested:false,
+              executionAuthorized:false,
+              productionChangeAuthorized:false,
+              networkTransferAuthorized:false,
+              localModel:{requested:true,outcome:'used'}
+            });
+          }
+        }
+        modelOutcome='unavailable';
+      }
+      const localModel={requested,outcome:modelOutcome};
+      if(routeFacts?.ok){
+        const {evidence,facts,...reply}=routeFacts;
+        return send(res,200,{...reply,localModel});
+      }
       const explained=explainLocalCalliopeCapability(request.query);
-      if(explained.ok)return send(res,200,explained);
+      if(explained.ok)return send(res,200,{...explained,localModel});
       const answer=answerFromLocalProjectDocs({root:ROOT,query:request.query,maxDocs:request.maxDocs});
       const code=answer.ok?200:(answer.code==='LOCAL_DOCUMENTATION_UNAVAILABLE'?503:400);
-      return send(res,code,answer);
+      return send(res,code,{...answer,localModel});
     }
     // RC2_V95_LOCAL_CHAT health: secure mode must not hide behind OpenAI-only
     // enabled flags, and must remain reachable before legacy mutation gates.
@@ -762,8 +977,16 @@ async function handle(req, res){
     if (req.method==='POST' && u.pathname===apiPath('ai/audit') && inlineHostDockerUnavailable()){
       const rc2SafeAuditInput=await readBoundedAuditBody(req);
       if(!rc2SafeAuditInput)return send(res,400,{ok:false,error:'INVALID_AUDIT_BODY'});
+      if(!requireAuth(req,res,u))return;
       const auditObservation=await rc2SafeLocalAudit.audit(rc2SafeAuditInput);
       const {httpStatus,...auditResult}=auditObservation;
+      if(!requireAuth(req,res,u))return;
+      try{
+        calliopeAskRuntime().rememberAudit(
+          calliopeAskRuntime().sessionKey(extractSessionToken(req)),
+          auditResult
+        );
+      }catch{}
       return send(res,httpStatus,auditResult);
     }
     // RC2_SECURE_APPS_INVENTORY: default remains authenticated, no-network
@@ -853,6 +1076,30 @@ async function handle(req, res){
       }catch(e){
         // V138 corrective: fixed nonsecret public error; never echo raw fs paths.
         return send(res, 500, { ok:false, error: 'reports_list_failed', code: 'REPORTS_LIST_EXCEPTION' });
+      }
+    }
+
+    // GET /api/reports/read?name= one bounded authenticated report, no path in the response
+    if (req.method === 'GET' && u.pathname === apiPath('reports/read')){
+      try{
+        const requested = u.query && typeof u.query.name === 'string' ? u.query.name : '';
+        const result = readReport({ reportsDir: REPORTS_DIR, name: requested, maxBytes: 262144 });
+        if (!result.ok) {
+          const status = result.error === 'report_not_found' ? 404 : 400;
+          return send(res, status, { ok: false, error: result.error || 'report_read_failed' });
+        }
+        return send(res, 200, {
+          ok: true,
+          name: result.name,
+          kind: result.kind,
+          text: result.text,
+          truncated: false,
+          mtimeMs: result.mtimeMs,
+          fileModifiedMs: result.fileModifiedMs,
+          observedAt: result.observedAt,
+        });
+      }catch(e){
+        return send(res, 500, { ok:false, error: 'report_read_failed', code: 'REPORTS_READ_EXCEPTION' });
       }
     }
 
@@ -2543,13 +2790,13 @@ async function runSelfCheck(opts){
     result.steps.push({ name: 'scan_apps', status: 'running' });
     const scan = spawnSync('docker', ['exec', 'dev-auto-scan', 'true'], { encoding: 'utf8' });
     if (scan.status !== 0){
-      const oneOff = spawnSync('docker', ['run', '--rm', '--network', 'devproxy', '-v', `${ROOT}:/app`, '-w', '/app', 'node:18-alpine', 'node', 'test/scanApps.js'], { encoding: 'utf8' });
+      const oneOff = spawnSync('docker', ['run', '--rm', '--network', 'devproxy', '-v', `${ROOT}:/app`, '-w', '/app', 'node:24-alpine', 'node', 'test/scanApps.js'], { encoding: 'utf8' });
       result.steps.push({ name: 'scan_apps_one_off', ok: oneOff.status === 0, stdout: safeSlice(oneOff.stdout||'', 4000), stderr: safeSlice(oneOff.stderr||'', 4000) });
     } else {
       result.steps.push({ name: 'scan_apps', ok: true });
     }
     // 2) Run health report (one-off)
-    const healthRun = spawnSync('docker', ['run', '--rm', '--network', 'devproxy', '-v', `${ROOT}:/app`, '-w', '/app', 'node:18-alpine', 'node', 'test/run.js'], { encoding: 'utf8' });
+    const healthRun = spawnSync('docker', ['run', '--rm', '--network', 'devproxy', '-v', `${ROOT}:/app`, '-w', '/app', 'node:24-alpine', 'node', 'test/run.js'], { encoding: 'utf8' });
     result.steps.push({ name: 'health_run', ok: healthRun.status === 0, stdout: safeSlice(healthRun.stdout||'', 2000), stderr: safeSlice(healthRun.stderr||'', 1000) });
     // 3) Probe live local endpoints
     const baseLocal = process.env.LOCAL_PROXY_BASE || 'http://dev-proxy';
@@ -2922,5 +3169,11 @@ module.exports = {
 if (process.env.NODE_ENV === 'test') {
   module.exports.__setRouteMutationServiceForTests = function(manager){
     routeManager = manager;
+  };
+  module.exports.__setPrivateSignalServiceForTests = function(service){
+    privateSignalTestService = service;
+  };
+  module.exports.__setCalliopeAskRuntimeForTests = function(runtime){
+    calliopeAskRuntimeTestOverride = runtime;
   };
 }

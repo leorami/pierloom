@@ -2,14 +2,16 @@
 <html>
   <head>
     <meta charset="utf-8" />
-    <title>Dev Proxy Health</title>
+    <title>Pierloom | Health</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/status/assets/favicon.svg" />
     <link rel="icon" type="image/png" href="/status/assets/favicon.png" />
     <link rel="shortcut icon" href="/status/assets/favicon.svg" />
     <link rel="stylesheet" href="/status/global.css" />
-    <link rel="stylesheet" href="/status/common.css" />
-    <script src="/status/common.js"></script>
+    <link rel="stylesheet" href="/status/common.v230-6796b1202962.css" data-dtp-shared-style="v230" />
+    <script src="/status/vendor/lucide.min.js"></script>
+    <script src="/status/config.js"></script>
+    <script src="/status/common.v230-b3b9857c1891.js"></script>
     <style>
       :root{
         --bg:#0b1220;--bg2:#0e1627;--panel:#111a2b;--panelGlass:rgba(17,26,43,.92);--muted:#5b6b8a;--text:#d9e2f1;--heading:#cfe0ff;--accent:#6aa6ff;--ok:#16c784;--warn:#f59e0b;--err:#ef4444;--chip:#1b2640;
@@ -28,8 +30,11 @@
       header h1 span{display:inline-block;padding:6px 10px;border-radius:999px;background:var(--chip);color:#cbd5e8;font-weight:600}
       .container{max-width:1160px;margin:24px auto;padding:0 16px}
       .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:16px}
-      .card{background:var(--panelGlass);border:1px solid var(--border);border-radius:12px;padding:16px;box-shadow:0 6px 24px rgba(0,0,0,.25);backdrop-filter:saturate(160%) blur(6px);transition:transform .12s ease, box-shadow .12s ease}
-      .card:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.30)}
+      .card{background:var(--panelGlass);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+      .json-panel{padding:0}
+      .json-panel summary{padding:12px 14px;cursor:pointer;font-weight:700;color:var(--heading)}
+      .json-panel pre{margin:0 14px 14px}
+      #scan-caveat{margin:8px 0 0;color:var(--muted);font-size:12px}
       .card h2{margin:0 0 10px 0;font-size:14px;color:var(--heading);letter-spacing:.2px}
       .row{display:flex;justify-content:space-between;align-items:center;margin:6px 0}
       .label{color:var(--muted)}
@@ -56,22 +61,84 @@
       .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
       .quick-actions-card{grid-column:1 / -1}
       .quick-actions{display:flex;gap:8px;flex-wrap:wrap}
-      footer{margin:24px 0;color:#7f90b3;text-align:center}
+      footer{margin:24px 0;color:var(--muted);text-align:center}
+
+      /* Owner-approved evidence workspace: separate clocks and sources. */
+      :root:not([data-theme="light"]){--muted:#a5b5cd}
+      body[data-page="health"] .container{max-width:1380px}
+      .health-intro{padding:6px 0 16px;min-width:0}
+      .health-read-summary{margin:0 0 16px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;color:var(--text);background:var(--panel);overflow-wrap:anywhere}
+      .health-read-summary[data-state="partial"],.health-read-summary[data-state="unavailable"]{border-inline-start:3px solid var(--accent)}
+      body[data-page="health"] .row .value{font-variant-numeric:tabular-nums}
+      .health-eyebrow{margin:0 0 7px;color:var(--muted);letter-spacing:.11em;font-size:11px;font-weight:700}
+      .health-intro h1{font-size:clamp(28px,3vw,38px);line-height:1.15;letter-spacing:-.035em;margin:0 0 8px;color:var(--heading)}
+      .health-intro p:last-child{margin:0;color:var(--muted);max-width:64ch;font-size:14px}
+      body[data-page="health"] .health-evidence-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:14px;align-items:start}
+      body[data-page="health"] .card{border-radius:16px;padding:clamp(14px,2vw,22px);min-width:0;background:var(--panel);box-shadow:none;overflow-wrap:anywhere}
+      body[data-page="health"] .card h2{font-size:18px;letter-spacing:-.025em;line-height:1.3;margin-bottom:14px}
+      body[data-page="health"] .row{gap:12px;padding:9px 0;margin:0;border-bottom:1px solid var(--border);align-items:start}
+      body[data-page="health"] .row .value{text-align:right;min-width:0;overflow-wrap:anywhere}
+      body[data-page="health"] .row .label{flex:0 1 auto}
+      body[data-page="health"] #observed-health{font-size:clamp(22px,3vw,32px);letter-spacing:-.025em;line-height:1.2;margin:6px 0 16px}
+      body[data-page="health"] .health-note,body[data-page="health"] #liveness-note{font-size:13px;color:var(--muted);line-height:1.5;margin:14px 0 0}
+      body[data-page="health"] #scan-caveat{font-size:13px;line-height:1.5}
+      body[data-page="health"] .quick-actions-card{grid-column:auto}
+      body[data-page="health"] .quick-actions .btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+      body[data-page="health"] .json-panel summary{min-height:44px;padding:0;display:list-item}
+      body[data-page="health"] .json-panel pre{margin:8px 0 0;max-width:100%}
+      body[data-page="health"] :is(button,a,summary):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+      @media(max-width:700px){body[data-page="health"] .health-evidence-grid{grid-template-columns:minmax(0,1fr)}}
+      @media(max-width:480px){
+        body[data-page="health"] .container{padding-inline:12px;margin-block:16px}
+        body[data-page="health"] .row{flex-wrap:wrap;gap:4px}
+        body[data-page="health"] .row .value{text-align:left}
+        body[data-page="health"] .quick-actions .btn{flex:1 1 125px}
+      }
       @media (max-width:1280px){.split{grid-template-columns:1fr}}
+      @media (max-width:899px){
+        .container,.split,.grid,.card,pre{min-width:0;max-width:100%}
+        pre{overflow:auto}
+      }
       @media (max-width:1024px){
         .header-row{flex-wrap:wrap;gap:8px}
         .header-actions{gap:6px}
         .quick-actions{gap:6px}
       }
+/* Evidence roles are not health verdicts. Existing data-evidence-state owns badge visibility. */
+body[data-page="health"] .evidence-heading{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px;min-width:0}
+body[data-page="health"] .evidence-heading-copy{min-width:0;flex:1}
+body[data-page="health"] .evidence-heading h2{margin:0 0 5px;font-size:18px;line-height:1.3}
+body[data-page="health"] .evidence-role-icon{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;border-radius:13px;border:1px solid currentColor;background:var(--chip);color:var(--accent)}
+body[data-page="health"] .evidence-role-icon svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+body[data-page="health"] #routes-report-card .evidence-role-icon{color:#7ec8c3}
+body[data-page="health"] #status-snapshot-card .evidence-role-icon{color:#b5a5ff}
+:root[data-theme="light"] body[data-page="health"] #routes-report-card .evidence-role-icon{color:#14766d}
+:root[data-theme="light"] body[data-page="health"] #status-snapshot-card .evidence-role-icon{color:#6949b3}
+body[data-page="health"] .evidence-state-label{display:none;max-width:100%;font-size:12px;font-weight:650;line-height:1.4;color:var(--text);border:1px solid var(--border);border-radius:6px;padding:3px 7px;background:var(--chip);overflow-wrap:anywhere}
+body[data-page="health"] [data-evidence-state="pending"] [data-evidence-label="pending"],body[data-page="health"] [data-evidence-state="available"] [data-evidence-label="available"],body[data-page="health"] [data-evidence-state="partial"] [data-evidence-label="partial"],body[data-page="health"] [data-evidence-state="unavailable"] [data-evidence-label="unavailable"]{display:inline-block}
+body[data-page="health"] [data-evidence-label="partial"]{border-inline-start:3px solid var(--warn)}
+body[data-page="health"] [data-evidence-label="unavailable"]{border-style:dashed}
+@media(max-width:480px){body[data-page="health"] .evidence-heading{gap:9px}body[data-page="health"] .evidence-role-icon{width:40px;height:40px;flex-basis:40px;border-radius:10px}body[data-page="health"] .evidence-role-icon svg{width:25px;height:25px}}
+@media(forced-colors:active){body[data-page="health"] .evidence-role-icon{display:none}body[data-page="health"] .evidence-state-label{border-color:CanvasText}body[data-page="health"] [data-evidence-label="partial"]{border-inline-start:3px solid CanvasText}}
+    </style>
+  
+    <style data-workspace-grammar>
+      body > header nav[aria-label="Workspace"] a {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-size: 14px;
+        border-radius: 8px;
+        box-shadow: none;
+      }
+      body > header { box-shadow: none; }
     </style>
   </head>
   <body data-page="health">
-    <script>window.addEventListener('DOMContentLoaded', function(){ try{ window.DTP && DTP.attachHeader && DTP.attachHeader('health'); }catch{} try{ window.DTP && DTP.attachCalliope && DTP.attachCalliope(); }catch{} try{ window.DTP && DTP.initTheme && DTP.initTheme(); }catch{} });</script>
+    <script>window.addEventListener('DOMContentLoaded', function(){ try{ window.DTP && DTP.attachHeader && DTP.attachHeader('health'); }catch{} try{ window.DTP && DTP.attachCalliope && DTP.attachCalliope(); }catch{} try{ window.DTP && DTP.initTheme && DTP.initTheme(); }catch{} try{ window.DTP && DTP.registerHeaderRefresh && DTP.registerHeaderRefresh({ label: 'Re-read health and the last scan report', run: function(status){ return refreshHealth(status); } }); }catch{} });</script>
     <header style="display:none">
       <div class="header-row">
         <h1>
-          <img src="/status/assets/logo.svg" alt="Dev Tunnel Proxy logo" style="height:40px;vertical-align:middle;margin-right:10px"/>
-          <span class="brand">Dev Tunnel Proxy</span>
+          <img src="/status/assets/logo.svg" alt="Pierloom logo" style="height:40px;vertical-align:middle;margin-right:10px"/>
+          <span class="brand">pierloom</span>
         </h1>
         <div class="header-actions">
           <a class="btn tab" href="/status" title="Open status dashboard">Status</a>
@@ -79,51 +146,71 @@
           <a class="btn tab" href="/reports" title="Browse generated reports">Reports</a>
           <a class="btn tab" href="/dashboard/" target="_blank" rel="noopener">Dashboard</a>
           <span class="divider" aria-hidden="true"></span>
-          <button class="btn action" id="reloadConfigs" title="Reload all configurations and rescan apps">Reload</button>
+          <button class="btn action" id="reloadConfigs" title="Re-read health and the last scan report">Re-read</button>
           <button class="btn action" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">Theme</button>
           <button class="btn action" id="calliopeOpen" title="Toggle Calliope" aria-label="Toggle Calliope" aria-pressed="false"><img src="/status/assets/calliope_heart_stethoscope.svg" alt="Calliope" style="width:16px;height:16px;vertical-align:middle;"></button>
         </div>
       </div>
     </header>
-    <div class="container">
-      <div class="grid">
-        <div class="card">
-          <h2>Overall</h2>
-          <div class="row"><div class="label">Status</div><div class="value ok" id="overall-status">—</div></div>
-          <div class="row"><div class="label">Proxy</div><div class="value" id="ngrok-url">—</div></div>
-          <div class="row"><div class="label">Route conflicts</div><div class="value" id="api-owner">—</div></div>
-        </div>
-        <div class="card">
-          <h2>Checks</h2>
-          <div class="row"><div class="label">Last run</div><div class="value" id="last-run">—</div></div>
-          <div class="row"><div class="label">Targets</div><div class="value" id="targets">—</div></div>
-        </div>
-        <div class="card quick-actions-card">
-          <h2>Quick Actions</h2>
+    <main class="container" data-health-state="pending">
+      <div class="health-intro">
+        <p class="health-eyebrow">WORKSPACE EVIDENCE</p>
+        <h1>Health</h1>
+        <p>Understand what the proxy returned, what was measured in the last scan, and where evidence is missing.</p>
+      </div>
+      <p id="health-read-summary" role="status" aria-live="polite" class="health-read-summary">Reading evidence. No scan or configuration change.</p>
+      <p id="system-health" data-system-health="pending" class="health-read-summary">Checking system health. Missing reports stay unknown.</p>
+      <div class="grid health-evidence-grid">
+        <section class="card health-observation" id="health-observation-card" data-evidence-state="pending" aria-labelledby="health-observation-title">
+          <div class="evidence-heading"><span class="evidence-role-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></svg></span><div class="evidence-heading-copy"><h2 id="health-observation-title">Latest proxy check</h2><span class="evidence-state-label" data-evidence-label="pending">Reading evidence</span><span class="evidence-state-label" data-evidence-label="available">Evidence available</span><span class="evidence-state-label" data-evidence-label="partial">Evidence incomplete</span><span class="evidence-state-label" data-evidence-label="unavailable">Evidence unavailable</span></div></div>
+          <div class="label">Proxy liveness</div>
+          <p class="value" id="observed-health" role="status">—</p>
+          <div class="row"><div class="label">Browser check ended</div><time class="value" id="observed-at">—</time></div>
+          <p id="liveness-note">This describes the recognized response from /health.json. It is not upstream or application health.</p>
+        </section>
+        <section class="card" id="routes-report-card" data-evidence-state="pending" aria-labelledby="routes-report-title">
+          <div class="evidence-heading"><span class="evidence-role-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 11h6M9 15h6"/><path d="M3 10v7m18-7v7M3 13h2m14 0h2"/></svg></span><div class="evidence-heading-copy"><h2 id="routes-report-title">Last scan report</h2><span class="evidence-state-label" data-evidence-label="pending">Reading evidence</span><span class="evidence-state-label" data-evidence-label="available">Evidence available</span><span class="evidence-state-label" data-evidence-label="partial">Evidence incomplete</span><span class="evidence-state-label" data-evidence-label="unavailable">Evidence unavailable</span></div></div>
+          <div class="row"><div class="label">Historical report</div><div class="value" id="report-available">—</div></div>
+          <div class="row"><div class="label">Report time</div><div class="value" id="scan-time">—</div></div>
+          <div class="row"><div class="label">Freshness</div><div class="value" id="scan-freshness">—</div></div>
+          <div class="row"><div class="label">Conflicts on that scan</div><div class="value" id="scan-conflicts">—</div></div>
+          <div class="row"><div class="label">Historical targets</div><div class="value" id="targets">—</div></div>
+          <p id="scan-caveat">Last scan only; not live health</p>
+        </section>
+        <section class="card health-snapshot" id="status-snapshot-card" data-evidence-state="pending" aria-labelledby="status-snapshot-title">
+          <div class="evidence-heading"><span class="evidence-role-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8m-9 5h4"/></svg></span><div class="evidence-heading-copy"><h2 id="status-snapshot-title">Separate status snapshot</h2><span class="evidence-state-label" data-evidence-label="pending">Reading evidence</span><span class="evidence-state-label" data-evidence-label="available">Evidence available</span><span class="evidence-state-label" data-evidence-label="partial">Evidence incomplete</span><span class="evidence-state-label" data-evidence-label="unavailable">Evidence unavailable</span></div></div>
+          <div class="row"><div class="label">Historical proxy</div><div class="value" id="ngrok-url">—</div></div>
+          <div class="row"><div class="label">Snapshot source</div><div class="value" id="status-source">—</div></div>
+          <div class="row"><div class="label">Snapshot time</div><div class="value" id="status-report-time">—</div></div>
+          <p class="health-note">This is a separate status document. Its timestamp and proxy URL do not establish the time or state of the routes report.</p>
+        </section>
+        <section class="card quick-actions-card">
+          <h2>Evidence sources</h2>
           <div class="quick-actions">
             <a class="btn" href="/health.json">Health JSON</a>
             <a class="btn" href="/status.json">Status JSON</a>
             <a class="btn" href="/routes.json">Routes JSON</a>
             <a class="btn" href="/reports/">Reports Directory</a>
+            <a class="btn" href="/status">View applications</a>
           </div>
-        </div>
+        </section>
       </div>
 
       <div class="split">
-        <div class="card">
-          <h2>Latest Status JSON</h2>
+        <details class="card json-panel">
+          <summary>Latest Status JSON</summary>
           <pre id="status-json">Loading…</pre>
-        </div>
-        <div class="card">
-          <h2>Latest Routes JSON</h2>
+        </details>
+        <details class="card json-panel">
+          <summary>Latest Routes JSON</summary>
           <pre id="routes-json">Loading…</pre>
-        </div>
+        </details>
       </div>
 
       <footer>
         Built for fast, reliable, <strong>sharable</strong> local development.
       </footer>
-    </div>
+    </main>
     <script>
       async function getJson(url){
         const res=await fetch(url,{headers:{'ngrok-skip-browser-warning':'true'},cache:'no-cache'});
@@ -139,147 +226,187 @@
         }
         throw new Error('All sources failed');
       }
-      function initTheme(){
-        const stored = localStorage.getItem('dtpTheme');
-        const theme = stored || 'dark';
-        document.documentElement.setAttribute('data-theme', theme==='light'?'light':'dark');
-        document.getElementById('themeToggle').textContent = 'Theme';
-        document.getElementById('themeToggle').setAttribute('title', theme==='light'?'Switch to dark':'Switch to light');
+      let healthGeneration = 0;
+      function safeCount(value){
+        return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
       }
-      function toggleTheme(){
-        const cur = document.documentElement.getAttribute('data-theme')==='light'?'light':'dark';
-        const next = cur==='light'?'dark':'light';
-        document.documentElement.setAttribute('data-theme', next);
-        localStorage.setItem('dtpTheme', next);
-        document.getElementById('themeToggle').textContent = 'Theme';
-        document.getElementById('themeToggle').setAttribute('title', next==='light'?'Switch to dark':'Switch to light');
+      // Match the Status projection's strict UTC and non-future evidence rule.
+      function reportedTime(value, now = Date.now()){
+        if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/.test(value)) return 'Unknown';
+        const ms = Date.parse(value);
+        if (!Number.isFinite(ms) || ms > now || new Date(ms).toISOString().slice(0,19) !== value.slice(0,19)) return 'Unknown';
+        return value;
       }
-      async function refresh(){
-        try{
-          const health = await getJson('/health.json').catch(()=>({status:'unknown'}));
-          const status = await getJsonWithFallbacks(['/status.json','/.artifacts/reports/health-latest.json']).catch(()=>null);
-          const routes = await getJson('/routes.json').catch(()=>null);
-          
-          // Calculate conflict information first
-          const conflicts = (routes && routes.nginxConflicts) || {};
-          const conflictCount = (conflicts && typeof conflicts.totalConflicts === 'number') ? conflicts.totalConflicts : 
-                               ((routes && routes.conflictWarnings?.length>0) ? 1 : 0);
-          const routeCount = Object.keys((routes && routes.metadata) || {}).length;
-          
-          // Calculate overall status based on proxy health and routes
-          const proxyHealthy = health.status === 'ok';
-          const hasConflicts = conflictCount > 0;
-          
-          let overallStatus = 'ok';
-          if (!proxyHealthy) overallStatus = 'err';
-          else if (hasConflicts) overallStatus = 'warn';
-          
-          document.getElementById('overall-status').textContent = proxyHealthy ? 
-            (hasConflicts ? `OK (${conflictCount} conflicts)` : `OK (${routeCount} routes)`) : 'ERROR';
-          document.getElementById('overall-status').className='value '+(overallStatus==='ok'?'ok':overallStatus==='warn'?'warn':'err');
-          document.getElementById('ngrok-url').textContent=(status && status.ngrok)||'not discovered';
-          
-          const conflictEl = document.getElementById('api-owner');
-          if (conflictCount > 0) {
-            conflictEl.innerHTML = `<a href="/status#conflictCard" style="color: inherit; text-decoration: underline;">${conflictCount} route conflicts</a>`;
-            conflictEl.className = 'value err';
-          } else {
-            conflictEl.textContent = 'No conflicts';
-            conflictEl.className = 'value ok';
+      function timeMissing(value){ return value === 'Unknown'; }
+      // The scan report writer emits nginxWarnings. conflictWarnings is still accepted.
+      function scanWarnings(doc){
+        if (doc && Array.isArray(doc.nginxWarnings) && doc.nginxWarnings.length) return doc.nginxWarnings;
+        return doc && Array.isArray(doc.conflictWarnings) ? doc.conflictWarnings : [];
+      }
+      function systemHealth(outcomes, healthDoc, routesDoc){
+        const proxyKnown = healthRecord(healthDoc) && ['ok','unavailable'].includes(healthDoc.status);
+        const proxyHealthy = !!(healthDoc && healthDoc.status === 'ok');
+        const count = routesDoc && routesDoc.nginxConflicts ? routesDoc.nginxConflicts.totalConflicts : null;
+        const warnings = scanWarnings(routesDoc).length > 0;
+        const partial = outcomes.some(item => item.kind !== 'available');
+        if (!proxyKnown) return ['unknown', 'Proxy health could not be confirmed.'];
+        if (!proxyHealthy) return ['error', 'The proxy reported a non-OK health status.'];
+        if ((safeCount(count) && count > 0) || (!safeCount(count) && warnings)) return ['conflict', 'Proxy is responding; route conflicts need attention.'];
+        if (partial) return ['partial', 'Proxy is responding, but some report data is unavailable.'];
+        return ['healthy', 'Proxy is responding and no route conflicts were reported.'];
+      }
+      function paintConflicts(el, doc, knownTime){
+        const count = doc && doc.nginxConflicts ? doc.nginxConflicts.totalConflicts : null;
+        const warnings = scanWarnings(doc);
+        const numeric = safeCount(count);
+        let label = 'Unknown';
+        let tone = '';
+        if (numeric && count > 0) { label = count + ' reported on that scan'; tone = ' err'; }
+        else if (!numeric && warnings.length) { label = 'Route conflicts detected'; tone = ' err'; }
+        else if (numeric && count === 0) { label = '0 reported on that scan'; tone = knownTime ? ' ok' : ''; }
+        el.className = 'value' + tone;
+        el.textContent = '';
+        if ((numeric && count > 0) || (!numeric && warnings.length)) {
+          if (typeof document.createElement === 'function') {
+            const link = document.createElement('a');
+            link.href = '/status#conflictCard';
+            link.textContent = label;
+            if (typeof el.appendChild === 'function') { el.appendChild(link); return; }
           }
-          document.getElementById('last-run').textContent=(routes&&routes.generatedAt)||(status&&status.generatedAt)||new Date().toISOString();
-          const t = (status&&status.results)? Object.keys(status.results).join(', '): '—';
-          document.getElementById('targets').textContent=t;
-          // panels
-          document.getElementById('status-json').textContent=status?JSON.stringify(status,null,2):'Unavailable (404)';
-          document.getElementById('routes-json').textContent=routes?JSON.stringify(routes,null,2):'Unavailable (404)';
-        }catch(e){
-          document.getElementById('status-json').textContent='Error: '+e.message;
         }
+        el.textContent = label;
       }
+      function healthRecord(value){
+        return value !== null && typeof value === 'object' && !Array.isArray(value);
+      }
+      function conflictText(routes){
+        const count = routes && routes.nginxConflicts && routes.nginxConflicts.totalConflicts;
+        if (!safeCount(count)) return 'Unknown';
+        return count + ' reported on that scan';
+      }
+      async function readJson(url){
+        const res = await fetch(url, {headers:{'ngrok-skip-browser-warning':'true'}, cache:'no-store'});
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      }
+      // Every paint belongs to the current read generation. The three sources
+      // are independent observations; successful retrieval is not a health verdict.
+      async function refreshHealth(status){
+        const generation = ++healthGeneration;
+        const field = id => document.getElementById(id);
+        const current = () => generation === healthGeneration;
+        const text = (id, value) => { field(id).textContent = value; };
+        const lane = (id, value) => { field(id).dataset.evidenceState = value; };
+        const main = document.querySelector('main');
+        const summary = field('health-read-summary');
+        const state = (name, message) => {
+          main.dataset.healthState = name;
+          summary.dataset.state = name;
+          summary.textContent = message;
+        };
+        state('pending', 'Reading evidence. No scan or configuration change.');
+        for (const id of ['health-observation-card','routes-report-card','status-snapshot-card']) lane(id,'pending');
+        for (const id of ['observed-health','observed-at','report-available','scan-time','scan-freshness','scan-conflicts','targets','ngrok-url','status-report-time','status-source']) text(id,'Reading…');
+        field('observed-at').removeAttribute('datetime');
+        field('observed-health').className = 'value';
+        field('scan-conflicts').className = 'value';
+        text('status-json','Reading…'); text('routes-json','Reading…');
+        const read = async url => {
+          try { return { ok:true, value:await readJson(url), source:url }; }
+          catch (e) { return { ok:false, value:null, source:null }; }
+        };
 
-      async function reloadConfigs() {
-        const reloadBtn = document.getElementById('reloadConfigs');
-        const originalText = reloadBtn.textContent;
-        
-        try {
-          // Show loading state
-          reloadBtn.textContent = 'Reloading...';
-          reloadBtn.disabled = true;
-          
-          // Force refresh of routes.json with cache busting (no API endpoint exists for scan-apps)
-          let scanSuccess = false;
-          const timestamp = Date.now();
-          const freshRoutes = await fetch(`/routes.json?_t=${timestamp}`, {
-            headers: { 'ngrok-skip-browser-warning': 'true' },
-            cache: 'no-cache'
-          });
-          if (freshRoutes.ok) {
-            scanSuccess = true;
-            console.log('Routes data refreshed');
-          }
-          
-          if (scanSuccess) {
-            // Success feedback
-            reloadBtn.textContent = 'Reloaded';
-            reloadBtn.style.background = '#16402b';
-            reloadBtn.style.borderColor = '#2a7f54';
-            reloadBtn.style.color = '#a6f3cc';
-            window.DTP.showToast('Configurations reloaded', 'success');
-            
-            // Refresh the health data after successful reload
-            setTimeout(async () => {
-              await refresh();
-            }, 500);
-          } else {
-            throw new Error('Unable to reload configs');
-          }
-          
-        } catch (error) {
-          console.error('Config reload failed:', error);
-          
-          // Error feedback
-          reloadBtn.textContent = 'Failed';
-          reloadBtn.style.background = 'rgba(239,68,68,.15)';
-          reloadBtn.style.borderColor = '#ef4444';
-          reloadBtn.style.color = '#ef4444';
-          
-          // Show manual instructions
-          const instructions = `
-To reload manually, run:
-node test/scanApps.js
-./scripts/smart-build.sh
+        const endpoint = async () => {
+          const result = await read('/health.json');
+          if (!current()) return null;
+          const at = new Date().toISOString();
+          field('observed-at').dateTime = at;
+          text('observed-at', at);
+          const known = result.ok && healthRecord(result.value) &&
+            ['ok','unavailable'].includes(result.value.status);
+          text('observed-health', !known ? 'Unavailable' : result.value.status === 'ok' ? 'Proxy responding' : 'Proxy not ok');
+          field('observed-health').className = 'value' + (!known ? '' : result.value.status === 'ok' ? ' ok' : ' err');
+          lane('health-observation-card', known ? 'available' : 'unavailable');
+          return { kind: known ? 'available' : 'unavailable', reasons: known ? [] : ['Observed proxy liveness is unavailable.'], read:result.ok, doc:result.value };
+        };
 
-Or check if config files have syntax errors.
-          `.trim();
-          
-          setTimeout(async () => {
-            const confirmed = await window.DTP.showDialog({
-              type: 'confirm',
-              title: 'Reload Failed',
-              message: `Automatic reload failed.\n\n${instructions}\n\nWould you like to refresh the page data anyway?`
-            });
-            if (confirmed) {
-              refresh();
-            }
-          }, 1500);
+        const snapshot = async () => {
+          let result = await read('/status.json');
+          if (!current()) return null;
+          if (!result.ok) result = await read('/.artifacts/reports/health-latest.json');
+          if (!current()) return null;
+          const doc = healthRecord(result.value) ? result.value : null;
+          const proxy = doc && typeof doc.ngrok === 'string' && doc.ngrok.trim() ? doc.ngrok : 'Unknown';
+          const when = reportedTime(doc ? doc.generatedAt : null);
+          text('ngrok-url', proxy);
+          text('status-report-time', when);
+          text('status-source', result.source || 'Unavailable');
+          text('status-json', result.ok ? JSON.stringify(result.value,null,2) : 'Unavailable');
+          const reasons = [];
+          if (!result.ok) reasons.push('Historical status report is unavailable.');
+          else {
+            if (!doc) reasons.push('Snapshot response is not a status document.');
+            if (proxy === 'Unknown') reasons.push('Snapshot proxy is unknown.');
+            if (timeMissing(when)) reasons.push('Snapshot time is unknown.');
+          }
+          const kind = !result.ok ? 'unavailable' : reasons.length ? 'partial' : 'available';
+          lane('status-snapshot-card',kind);
+          return {kind,reasons,read:result.ok,doc:result.value};
+        };
+
+        const scan = async () => {
+          const result = await read('/routes.json');
+          if (!current()) return null;
+          const doc = healthRecord(result.value) ? result.value : null;
+          const now = Date.now();
+          const when = reportedTime(doc ? doc.generatedAt : null,now);
+          const knownTime = !timeMissing(when);
+          const names = doc && healthRecord(doc.summary) ? Object.keys(doc.summary).filter(key => healthRecord(doc.summary[key])) : [];
+          const count = doc && doc.nginxConflicts ? doc.nginxConflicts.totalConflicts : null;
+          const warnings = scanWarnings(doc);
+          const conflictKnown = safeCount(count) || warnings.length > 0;
+          const reasons = [];
+          if (!result.ok) reasons.push('Routes report is unavailable.');
+          else {
+            if (!doc) reasons.push('Routes response is not a scan document.');
+            if (!knownTime) reasons.push('Scan time on that report is missing or invalid.');
+            if (!conflictKnown) reasons.push('Conflict count on that scan is not a usable number.');
+            if (!names.length) reasons.push('Historical target names are unknown.');
+          }
+          const kind = !result.ok || !doc ? 'unavailable' : reasons.length ? 'partial' : 'available';
+          lane('routes-report-card',kind);
+          text('report-available', kind === 'available' ? 'Available' : kind === 'partial' ? 'Incomplete' : 'Unavailable');
+          text('scan-time',when);
+          text('scan-freshness', !knownTime ? 'Unknown' : now - Date.parse(when) > 15 * 60 * 1000 ? 'Older scan' : 'Recent scan');
+          paintConflicts(field('scan-conflicts'), doc, knownTime);
+          text('targets', names.length ? names.join(', ') : 'Unknown');
+          text('routes-json',result.ok && doc ? JSON.stringify(result.value,null,2) : 'Unavailable');
+          return {kind,reasons,read:result.ok,doc:result.value};
+        };
+        const outcomes = await Promise.all([endpoint(),snapshot(),scan()]);
+        if (!current()) return {stale:true};
+        const allUnavailable = outcomes.every(item => item.kind === 'unavailable');
+        const complete = outcomes.every(item => item.kind === 'available');
+        const reasons = outcomes.flatMap(item => item.reasons);
+        const detail = complete ? 'Health re-read. Retrieval is not a health verdict.' :
+          allUnavailable ? 'Could not re-read. Nothing was changed.' :
+          'Evidence incomplete. ' + reasons.join(' ');
+        const system = field('system-health');
+        if (system) {
+          const judged = systemHealth(outcomes, outcomes[0] && outcomes[0].doc, outcomes[2] && outcomes[2].doc);
+          system.dataset.systemHealth = judged[0];
+          system.textContent = judged[1];
         }
-        
-        // Reset button after delay
-        setTimeout(() => {
-          reloadBtn.textContent = originalText;
-          reloadBtn.disabled = false;
-          reloadBtn.style.background = '';
-          reloadBtn.style.borderColor = '';
-          reloadBtn.style.color = '';
-        }, 3000);
+        state(complete ? 'complete' : allUnavailable ? 'unavailable' : 'partial', detail);
+        if (status) {
+          status.textContent = detail;
+          status.classList.toggle('is-error',!complete);
+        }
+        return { stale:false, unreadable:outcomes.every(item => !item.read), observedUnavailable:outcomes[0].kind === 'unavailable' };
       }
-      try{ document.getElementById('reloadConfigs').addEventListener('click',reloadConfigs); }catch{}
-      try{ document.getElementById('themeToggle').addEventListener('click', toggleTheme); }catch{}
-      // Use shared theme and Calliope drawer if available
       try{ if (window.DTP && DTP.attachCalliope) DTP.attachCalliope(); }catch{}
-      try{ if (window.DTP && DTP.initTheme) DTP.initTheme(); else initTheme(); }catch{}
-      refresh();
+      try{ if (window.DTP && DTP.initTheme) DTP.initTheme(); }catch{}
+      refreshHealth();
     </script>
   </body>
   </html>

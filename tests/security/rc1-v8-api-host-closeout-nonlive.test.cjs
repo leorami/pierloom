@@ -30,7 +30,7 @@ function hangReloadDriver(){
  };
 }
 async function workspace(){
- const root=await fs.mkdtemp(path.join(os.tmpdir(),'dpv8-closeout-'));
+ const root=await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(),'dpv8-closeout-')));
  await fs.chmod(root,0o700);
  for(const d of ['apps','overrides','config','build','build/sites-enabled','.artifacts',
   '.artifacts/route-mutation-locks','spool','fence']){
@@ -117,8 +117,9 @@ test('nginx validation denial rolls back and clears route journal; fence not lef
 
 test('host timeout after fence/reload path quarantines v5 journal and blocks the next mutation',async()=>{
  const w=await workspace();
+ let cand;
  try{
-  const cand=createNonliveV8ApiHostCloseoutCandidate({
+  cand=createNonliveV8ApiHostCloseoutCandidate({
    root:w.root,
    spoolDirectory:path.join(w.root,'spool'),
    fenceDirectory:path.join(w.root,'fence'),
@@ -139,7 +140,10 @@ test('host timeout after fence/reload path quarantines v5 journal and blocks the
             second.code==='ROUTE_STATE_QUARANTINED'||second.httpStatus===503);
   assert.equal((await fs.readdir(path.join(w.root,'apps'))).filter(n=>n.startsWith('synth')).length,17);
   void marker;
- }finally{await w.close();}
+ }finally{
+  if(cand&&cand.awaitInProcessSpoolDrain) await cand.awaitInProcessSpoolDrain();
+  await w.close();
+ }
 });
 
 test('config edit remains blocked with allowConfigEdit false on the composed mutation service',async()=>{

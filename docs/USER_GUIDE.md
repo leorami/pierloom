@@ -1,4 +1,19 @@
-# Dev Tunnel Proxy User Guide
+# Pierloom User Guide
+
+## Current secure-mode guidance
+
+Pierloom is the product name. The guide below this current section keeps its historical wording.
+
+<!-- calliope:current:start -->
+
+Open authenticated Status to see application cards and the last scan date. Filter by application or exact route. Technical details and Infrastructure show more endpoints. A mixed observation or integration warning does not mean the whole application is down. Open uses the existing application route.
+
+Ask on Status, Health, or Reports can cover known applications, a named route's recorded result, and what that result does not prove. Diagnose or Self-Check is a separate read-only observation. Chat cannot authorize a repair. A Next.js redirect-loop change needs a separate reviewed workflow; Ask does not apply it.
+
+<!-- calliope:current:end -->
+
+> **Historical reference:** The original guide below is retained for design and implementation history. Its examples, commands and autonomous-repair descriptions are not current secure-mode authority. Consult the current guidance and actual runtime evidence before operating the proxy.
+
 
 **Last Updated**: January 2026  
 **Version**: 1.1

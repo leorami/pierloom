@@ -2,317 +2,732 @@
 <html>
   <head>
     <meta charset="utf-8" />
-    <title>Dev Proxy Reports</title>
+    <title>Pierloom | Reports</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/status/assets/favicon.svg" />
     <link rel="stylesheet" href="/status/global.css" />
-    <link rel="stylesheet" href="/status/common.css" />
+    <link rel="stylesheet" href="/status/common.v230-6796b1202962.css" data-dtp-shared-style="v230" />
+    <script src="/status/vendor/lucide.min.js"></script>
     <script src="/status/config.js"></script>
-    <script src="/status/common.js"></script>
+    <script src="/status/common.v230-b3b9857c1891.js"></script>
     <style>
-      .container{max-width:1160px;margin:24px auto;padding:0 16px}
-      .card{background:var(--panelGlass);border:1px solid var(--border);border-radius:12px;padding:16px;box-shadow:0 6px 24px rgba(0,0,0,.25);backdrop-filter:saturate(160%) blur(6px);margin-bottom:16px}
-      .card h2{margin:0 0 16px 0;font-size:15px;color:var(--heading);font-weight:700}
-      .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
-      button{padding:10px 16px;border:1px solid var(--btnBorder);border-radius:8px;background:var(--btnBg);color:var(--btnText);cursor:pointer;font-weight:600;font-size:13px;transition:all .2s}
-      button:hover{background:var(--btnBgHover);transform:translateY(-1px)}
+      .container{max-width:1120px;margin:24px auto;padding:0 16px}
+      .card{background:var(--panelGlass);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:none;margin-bottom:16px}
+      .card h2{margin:0 0 8px 0;font-size:15px;color:var(--heading);font-weight:700}
+      .scope-note{margin:0;color:var(--muted);font-size:13px}
+      .reports-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.8fr);gap:16px}
+      @media (max-width:800px){.reports-layout{grid-template-columns:minmax(0,1fr)}}
+      button{padding:10px 16px;border:1px solid var(--btnBorder);border-radius:8px;background:var(--btnBg);color:var(--btnText);cursor:pointer;font-weight:600;font-size:13px}
       button.danger{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;border-color:transparent}
       button.warning{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border-color:transparent}
       table{width:100%;border-collapse:collapse}
-      thead{background:var(--btnBg);border-radius:8px}
       th{padding:12px;text-align:left;font-weight:700;color:var(--heading);font-size:13px;border-bottom:2px solid var(--border)}
       td{padding:12px;border-bottom:1px solid var(--border);font-size:13px}
-      tr:hover{background:var(--btnBg)}
-      .tag{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--chip);color:var(--chipText);font-weight:600;font-size:11px;border:1px solid var(--chipBorder)}
-      .tag.health-json{background:rgba(59,130,246,.15);color:#3b82f6;border-color:rgba(59,130,246,.3)}
-      .tag.health-md{background:rgba(16,185,129,.15);color:#10b981;border-color:rgba(16,185,129,.3)}
-      .tag.scan-apps{background:rgba(245,158,11,.15);color:#f59e0b;border-color:rgba(245,158,11,.3)}
-      .pagination{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:16px}
-      .pagination button{padding:8px 12px}
-      .pagination button.active{background:var(--lnk);color:#fff;border-color:var(--lnk)}
+      .report-name{font-family:ui-monospace,monospace;font-size:12px;background:transparent;color:inherit;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-weight:650;min-height:44px;min-width:44px;width:100%;text-align:left}
+      .report-name[aria-pressed="true"]{background:var(--panel);border-color:var(--accent);outline:2px solid var(--accent);outline-offset:2px}
+      .report-name:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+      .report-selection{margin:0 0 16px;padding:12px;border:1px solid var(--border);border-radius:8px;min-width:0}
+      .report-selection h3{font-size:14px;margin:0 0 6px;color:var(--heading)}
+      .report-selection ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+      .report-selection ul:empty{margin:0}
+      .report-selection li{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+      .report-selection li span{font-family:ui-monospace,monospace;font-size:12px;overflow-wrap:anywhere;min-width:0}
+      .report-selection li button{min-height:44px;min-width:44px;flex-shrink:0}
+      .report-selection button:focus-visible,.report-selection h3:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+      #rereadSelectedReports{min-height:44px;margin-bottom:6px}
+      #rereadSelectedReports[aria-disabled="true"]{cursor:default;opacity:.65}
+      #rereadSelectedReports:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+      .report-utc{display:block;color:var(--muted);font-size:11px}
+      .report-cleanup summary{cursor:pointer;font-weight:700;color:var(--heading)}
+      .cleanup-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+      .report-text{white-space:pre-wrap;overflow:auto;max-height:320px;font-size:12px;background:var(--codeBg,transparent);border:1px solid var(--border);border-radius:8px;padding:10px}
+      .pagination{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:16px;flex-wrap:wrap}
       .pagination-info{color:var(--muted);font-size:13px;margin-bottom:12px}
-      .empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
-      .empty-state svg{width:64px;height:64px;margin-bottom:16px;opacity:0.5}
+      .empty-state{text-align:center;padding:32px 12px;color:var(--muted)}
+      @media (max-width:560px){
+        table,tbody,tr,td{display:block;width:100%}
+        thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+        td{padding:6px 0;border-bottom:none}
+        tr{padding:8px 0;border-bottom:1px solid var(--border)}
+      }
+    </style>
+  
+    <style data-report-comparison-presentation>
+/* Scoped to Reports content, not shared immutable assets. */
+body[data-page="reports"] .container {
+  --muted: #a8bad5;
+}
+:root[data-theme="light"] body[data-page="reports"] .container {
+  --muted: #465875;
+}
+body[data-page="reports"] #reportComparison { min-width: 0; }
+body[data-page="reports"] .comparison-note { color: var(--muted); margin: 0 0 12px; font-size: .875rem; overflow-wrap: anywhere; }
+body[data-page="reports"] .comparison-evidence { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; }
+body[data-page="reports"] .comparison-observation { min-width: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-wrap: anywhere; }
+body[data-page="reports"] .comparison-kicker { font-size: .75rem; color: var(--muted); margin: 0 0 6px; }
+body[data-page="reports"] .comparison-name { font: 600 .8125rem/1.5 ui-monospace, monospace; margin: 0 0 12px; overflow-wrap: anywhere; }
+body[data-page="reports"] .comparison-fields { margin: 0; }
+body[data-page="reports"] .comparison-fields dt { font-size: .75rem; color: var(--muted); margin-top: 10px; }
+body[data-page="reports"] .comparison-fields dd { margin: 2px 0 0; font-size: .875rem; }
+body[data-page="reports"] .comparison-status { font-weight: 700; }
+@media (forced-colors: active) {
+  body[data-page="reports"] .comparison-observation { border-color: CanvasText; }
+}
+/* Comparison context is descriptive, never a trend or live health verdict. */
+body[data-page="reports"] .comparison-context{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,146px),1fr));gap:8px;margin:0 0 12px}
+body[data-page="reports"] .comparison-context-item{display:flex;align-items:center;gap:9px;min-width:0;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--panel);overflow-wrap:anywhere}
+body[data-page="reports"] .comparison-context-icon{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border:1px solid currentColor;border-radius:9px;color:#7ec8c3}
+body[data-page="reports"] .comparison-context-item[data-role="time"] .comparison-context-icon{color:#b5a5ff}
+:root[data-theme="light"] body[data-page="reports"] .comparison-context-item .comparison-context-icon{color:#14766d}
+:root[data-theme="light"] body[data-page="reports"] .comparison-context-item[data-role="time"] .comparison-context-icon{color:#6949b3}
+body[data-page="reports"] .comparison-context-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+body[data-page="reports"] .comparison-context-copy{min-width:0}
+body[data-page="reports"] .comparison-context-label{display:block;font-size:12px;color:var(--muted)}
+body[data-page="reports"] .comparison-context-value{display:block;font-size:14px;font-weight:700;color:var(--text)}
+body[data-page="reports"] .comparison-kicker{display:flex;gap:7px;align-items:center}
+body[data-page="reports"] .comparison-kicker .comparison-context-icon{flex-basis:24px;width:24px;height:24px;border:0;color:var(--accent)}
+body[data-page="reports"] .comparison-kicker .comparison-context-icon svg{width:17px;height:17px}
+body[data-page="reports"] .comparison-status[data-reported-status="ok"]{color:#7ec8a7}
+body[data-page="reports"] .comparison-status[data-reported-status="warn"]{color:#f7c36f}
+body[data-page="reports"] .comparison-status[data-reported-status="error"]{color:#ff9999}
+:root[data-theme="light"] body[data-page="reports"] .comparison-status[data-reported-status="ok"]{color:#146a48}
+:root[data-theme="light"] body[data-page="reports"] .comparison-status[data-reported-status="warn"]{color:#80500c}
+:root[data-theme="light"] body[data-page="reports"] .comparison-status[data-reported-status="error"]{color:#a52d2d}
+@media(forced-colors:active){body[data-page="reports"] .comparison-context-icon{display:none}body[data-page="reports"] .comparison-context-item{border-color:CanvasText}body[data-page="reports"] .comparison-status[data-reported-status]{color:CanvasText}}
+/* Avoid stretching a short catalog to the height of its evidence inspector. */
+body[data-page="reports"] .reports-layout > #reportCatalog { align-self: start; }
+@media (min-width: 360px) {
+  body[data-page="reports"] .comparison-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 8px 10px; align-items: baseline; }
+  body[data-page="reports"] .comparison-fields dt,
+  body[data-page="reports"] .comparison-fields dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+}
+
+    </style>
+    <style data-workspace-grammar>
+      body > header nav[aria-label="Workspace"] a {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-size: 14px;
+        border-radius: 8px;
+        box-shadow: none;
+      }
+      body > header { box-shadow: none; }
     </style>
   </head>
   <body data-page="reports">
-    <script>window.addEventListener('DOMContentLoaded', function(){ try{ window.DTP && DTP.attachHeader && DTP.attachHeader('reports'); }catch{} try{ window.DTP && DTP.attachCalliope && DTP.attachCalliope(); }catch{} try{ window.DTP && DTP.initTheme && DTP.initTheme(); }catch{} });</script>
+    <script>window.addEventListener('DOMContentLoaded', function(){ try{ window.DTP && DTP.attachHeader && DTP.attachHeader('reports'); }catch{} try{ window.DTP && DTP.attachCalliope && DTP.attachCalliope(); }catch{} try{ window.DTP && DTP.initTheme && DTP.initTheme(); }catch{} try{ window.DTP && DTP.registerHeaderRefresh && DTP.registerHeaderRefresh({ label: 'Re-read the report list', run: function(status){ return refreshReportList(status); } }); }catch{} });</script>
     <header style="display:none"></header>
-    
+
     <div class="container">
-      <div class="card">
-        <h2>Reports Management</h2>
-        <div class="toolbar">
-          <button id="refresh">Refresh</button>
-          <button id="prune7" class="warning">Prune > 7 days</button>
-          <button id="prune30" class="warning">Prune > 30 days</button>
-          <button id="pruneAllButLatest" class="danger">Keep Latest Only</button>
+      <section class="card" data-report-scope>
+        <h2>Reports</h2>
+        <p class="scope-note">Historical catalog, not live health. A selected report is one saved observation. It is not the current Health page.</p>
+      </section>
+      <div class="reports-layout">
+        <section class="card" id="reportCatalog">
+          <h2>Catalog</h2>
+          <section class="report-selection" aria-labelledby="reportSelectionSummary">
+            <h3 id="reportSelectionSummary" tabindex="-1" aria-live="polite">0 of 2 reports selected</h3>
+            <p class="scope-note">Choose up to two saved reports. Selecting a third replaces the oldest selection.</p>
+            <ul id="reportSelectionList" aria-label="Selected reports"></ul>
+          </section>
+          <p data-report-note></p>
+          <div id="pagination-info" class="pagination-info" data-report-total></div>
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Size</th>
+                <th>File modified</th>
+              </tr>
+            </thead>
+            <tbody id="rows" data-report-catalog="loading">
+              <tr><td colspan="4" style="text-align:center;padding:40px;color:var(--muted)">Loading reports...</td></tr>
+            </tbody>
+          </table>
+          <div class="pagination" id="pagination-controls"></div>
+        </section>
+        <div>
+          <section class="card" id="reportSelected" data-report-selected="" data-report-phase="empty">
+            <h2>Selected report</h2>
+            <button type="button" id="rereadSelectedReports" aria-disabled="true">Re-read selected reports</button>
+            <p class="scope-note">Reads saved evidence only, not live health.</p>
+            <p data-report-inspection>No report selected. Choose a name in the catalog to inspect that saved observation.</p>
+            <pre class="report-text" data-report-text hidden></pre>
+          </section>
+          <section class="card" id="reportComparison" data-report-comparison="unavailable">
+            <h2>Comparison</h2>
+            <div data-report-comparison-text aria-live="polite"><p class="comparison-note">Comparison is unavailable until two like-for-like reports are selected.</p></div>
+          </section>
         </div>
-        <div id="pagination-info" class="pagination-info"></div>
-        <table>
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Type</th>
-              <th>Size</th>
-              <th>Last Modified</th>
-            </tr>
-          </thead>
-          <tbody id="rows">
-            <tr><td colspan="4" style="text-align:center;padding:40px;color:var(--muted)">Loading reports...</td></tr>
-          </tbody>
-        </table>
-        <div class="pagination" id="pagination-controls"></div>
       </div>
+      <section class="card" data-report-retention>
+        <h2>Retention</h2>
+        <p class="scope-note">Cleanup is a separate confirmed action. It is not part of reading the catalog.</p>
+        <details id="reportCleanup" class="report-cleanup">
+          <summary>Clean up old reports</summary>
+          <div class="cleanup-actions">
+            <button id="prune7" class="warning" type="button">Prune &gt; 7 days</button>
+            <button id="prune30" class="warning" type="button">Prune &gt; 30 days</button>
+            <button id="pruneAllButLatest" class="danger" type="button">Keep Latest Only</button>
+          </div>
+        </details>
+        <p id="reportCleanupStatus" class="scope-note" role="status" aria-live="polite" style="margin-top:10px">Review the retention rule before deleting saved reports.</p>
+      </section>
     </div>
 
     <script>
       let currentPage = 1;
       const itemsPerPage = 10;
-      
+      let reportRead = 0;
+      let selectedNames = [];
+      let selectedEpoch = 0;
+
+      function safeTotal(value){
+        return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+      }
+
+      function classifyCatalog(data, page){
+        if (!data || data.ok !== true || !Array.isArray(data.items) || !data.pagination) return { kind: 'malformed' };
+        const total = data.pagination.total;
+        if (!safeTotal(total) || data.items.length > total || data.items.length > itemsPerPage) return { kind: 'malformed' };
+        if (!data.items.every((item) => item && typeof item === 'object' && !Array.isArray(item) && typeof item.name === 'string' && item.name.length > 0)) return { kind: 'malformed' };
+        if (new Set(data.items.map(item => item.name)).size !== data.items.length) return { kind: 'malformed' };
+        if (!Number.isSafeInteger(page) || page < 1) return { kind: 'malformed' };
+        const start = (page - 1) * itemsPerPage;
+        if (page > 1 && start >= total) return { kind: 'out-of-range', total: total };
+        if (start + data.items.length > total) return { kind: 'malformed' };
+        if (data.incomplete === true) return { kind: 'partial', total: total, items: data.items };
+        if (total === 0 && page === 1 && data.items.length === 0) return { kind: 'empty', total: total };
+        if (data.items.length !== Math.min(itemsPerPage, total - start)) return { kind: 'malformed' };
+        return { kind: 'populated', total: total, items: data.items };
+      }
+
+      function catalogAttribute(kind){
+        if (kind === 'failed') return 'unavailable';
+        if (kind === 'malformed') return 'error';
+        return kind;
+      }
+
+      function setCatalog(kind){
+        const tbody = document.getElementById('rows');
+        tbody.dataset.catalog = kind;
+        tbody.setAttribute('data-report-catalog', catalogAttribute(kind));
+      }
+
+      function clearCatalogChrome(){
+        document.getElementById('pagination-info').textContent = '';
+        document.getElementById('pagination-controls').textContent = '';
+      }
+
+      function paintCatalogMessage(kind, title, detail){
+        const tbody = document.getElementById('rows');
+        tbody.textContent = '';
+        setCatalog(kind);
+        document.querySelector('[data-report-note]').textContent = '';
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 4;
+        const box = document.createElement('div');
+        box.className = 'empty-state';
+        const heading = document.createElement('div');
+        heading.style.fontWeight = '600';
+        heading.style.marginBottom = '8px';
+        heading.textContent = title;
+        const note = document.createElement('div');
+        note.textContent = detail;
+        box.appendChild(heading);
+        box.appendChild(note);
+        td.appendChild(box);
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        clearCatalogChrome();
+      }
+
       async function api(path, opts){
-        const r = await fetch(path, { 
+        const r = await fetch(path, {
           credentials: 'include',
-          headers:{'ngrok-skip-browser-warning':'true','content-type':'application/json'}, 
-          ...opts 
+          headers:{'ngrok-skip-browser-warning':'true','content-type':'application/json'},
+          ...opts
         });
-        if(!r.ok) throw new Error(await r.text());
+        if(!r.ok) throw new Error('report_request_failed');
         return r.json();
       }
-      
-      function fmtSize(n){ 
-        if(!n && n!==0) return '—'; 
-        const kb = n/1024; 
-        return kb<1024?`${kb.toFixed(1)} KB`:`${(kb/1024).toFixed(2)} MB`; 
+
+      function fmtSize(n){
+        if(!n && n!==0) return '—';
+        const kb = n/1024;
+        return kb<1024?`${kb.toFixed(1)} KB`:`${(kb/1024).toFixed(2)} MB`;
       }
-      
+
       function kindOf(name){
-        if (/health-.*\.json$/.test(name)) return 'health-json';
-        if (/health-.*\.md$/.test(name)) return 'health-md';
-        if (/scan-apps-.*\.json$/.test(name)) return 'scan-apps';
-        if (/latest\./.test(name)) return 'alias';
-        return name.split('.').pop();
+        if (/^health-.+\.json$/.test(name)) return 'health-json';
+        if (/^health-.+\.md$/.test(name)) return 'health-md';
+        if (/^scan-apps-.+\.json$/.test(name)) return 'scan-apps';
+        if (['health-latest.json','health-latest.md','scan-apps-latest.json'].includes(name)) return 'alias';
+        return 'other';
+      }
+
+      function formatUtc(value){
+        const date = value instanceof Date ? value : new Date(value);
+        if (!Number.isFinite(date.getTime())) return 'Time unavailable (UTC)';
+        const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+        const pad = (item) => String(item).padStart(2, '0');
+        return months[date.getUTCMonth()] + ' ' + date.getUTCDate() + ', ' + date.getUTCFullYear() + ', ' + pad(date.getUTCHours()) + ':' + pad(date.getUTCMinutes()) + ':' + pad(date.getUTCSeconds()) + ' UTC';
+      }
+
+      function exactUtc(value){
+        const date = value instanceof Date ? value : new Date(value);
+        if (!Number.isFinite(date.getTime())) return 'exact UTC unavailable';
+        return date.toISOString() + ' UTC';
+      }
+
+      function validObserved(value){
+        if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(value)) return false;
+        const ms = Date.parse(value);
+        return Number.isFinite(ms) && new Date(ms).toISOString().slice(0,19) === value.slice(0,19);
+      }
+
+      function coherentObserved(item){
+        if (!validObserved(item?.observedAt)) return null;
+        try {
+          const data = JSON.parse(item.text);
+          if (!data || typeof data !== 'object' || Array.isArray(data) || !validObserved(data.generatedAt)) return null;
+          const reported = new Date(data.generatedAt).toISOString();
+          return reported === new Date(item.observedAt).toISOString() ? reported : null;
+        } catch { return null; }
+      }
+
+      function compareClient(left, right){
+        function parsed(item){
+          try {
+            const data = JSON.parse(item.text);
+            if (!data || typeof data !== 'object' || Array.isArray(data)) {
+              return { available: false, reason: 'comparison unavailable: the report has no observation object' };
+            }
+            return { available: true, kind: kindOf(item.name), data };
+          } catch {
+            return { available: false, reason: 'comparison unavailable: the report is not readable JSON' };
+          }
+        }
+        const a = parsed(left);
+        const b = parsed(right);
+        if (!a.available) return a;
+        if (!b.available) return b;
+        if (!['health-json','scan-apps'].includes(a.kind) || a.kind !== b.kind) {
+          return { available: false, reason: 'comparison unavailable: reports are not like-for-like' };
+        }
+        const timeA = coherentObserved(left);
+        const timeB = coherentObserved(right);
+        const targetA = typeof a.data.target === 'string' && a.data.target.trim() && a.data.target.length <= 300 ? a.data.target : null;
+        const targetB = typeof b.data.target === 'string' && b.data.target.trim() && b.data.target.length <= 300 ? b.data.target : null;
+        if (!timeA || !timeB) return { available: false, reason: 'comparison unavailable: observation time was not reported' };
+        if (!targetA || !targetB) return { available: false, reason: 'comparison unavailable: target was not reported' };
+        const statusOk = (value) => value === 'ok' || value === 'error' || value === 'warn';
+        if (a.kind === 'health-json' && (!statusOk(a.data.status) || !statusOk(b.data.status))) {
+          return { available: false, reason: 'comparison unavailable: status was not reported' };
+        }
+        return {
+          available: true,
+          kind: a.kind,
+          distinctTargets: targetA !== targetB,
+          distinctTimes: timeA !== timeB,
+          pairs: [
+            { label: 'Target', left: targetA, right: targetB },
+            { label: 'Observed at', left: timeA, right: timeB },
+          ],
+          status: a.kind === 'health-json' ? { left: a.data.status, right: b.data.status } : null,
+        };
+      }
+
+      /* Render named, validated historical evidence without interpreting a live change. */
+      function paintComparison(result, names = []) {
+        const panel = document.getElementById('reportComparison');
+        const root = panel.querySelector('[data-report-comparison-text]');
+        root.replaceChildren();
+        const append = (parent, tag, text, cls) => {
+          const el = document.createElement(tag);
+          if (cls) el.className = cls;
+          el.textContent = text;
+          parent.appendChild(el);
+          return el;
+        };
+        if (!result || result.available !== true || names.length !== 2 || names.some(n => typeof n !== 'string' || !n)) {
+          panel.setAttribute('data-report-comparison', 'unavailable');
+          append(root, 'p', (result && result.reason) || 'Comparison is unavailable until two readable like-for-like reports are selected.', 'comparison-note');
+          return;
+        }
+        panel.setAttribute('data-report-comparison', 'available');
+        const distinct = result.distinctTargets || result.distinctTimes;
+        append(root, 'p', distinct ? 'Different targets or observation times. These saved reports do not establish a live health change.' : 'Like-for-like saved observations. These reports do not establish current health.', 'comparison-note');
+        // Fixed decorative SVG paths; report values remain text only.
+        const icon = (parent, kind) => {
+          const paths = {
+            target: ['M12 3v3m0 12v3M3 12h3m12 0h3','M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12z','M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z'],
+            time: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z','M12 7v5l3 2'],
+            document: ['M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6']
+          };
+          const holder = append(parent, 'span', '', 'comparison-context-icon');
+          holder.setAttribute('aria-hidden', 'true');
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.setAttribute('viewBox', '0 0 24 24');
+          svg.setAttribute('focusable', 'false');
+          for (const d of paths[kind]) {
+            const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            p.setAttribute('d', d);
+            svg.appendChild(p);
+          }
+          holder.appendChild(svg);
+        };
+        const context = append(root, 'div', '', 'comparison-context');
+        for (const [role, label, different] of [['target', 'Target', result.distinctTargets], ['time', 'Observation time', result.distinctTimes]]) {
+          const tile = append(context, 'div', '', 'comparison-context-item');
+          tile.setAttribute('data-role', role);
+          icon(tile, role);
+          const copy = append(tile, 'div', '', 'comparison-context-copy');
+          append(copy, 'span', label, 'comparison-context-label');
+          append(copy, 'span', different === true ? 'Different' : different === false ? 'Same' : 'Unknown', 'comparison-context-value');
+        }
+        const grid = append(root, 'div', '', 'comparison-evidence');
+        for (const [index, side] of ['left', 'right'].entries()) {
+          const card = append(grid, 'section', '', 'comparison-observation');
+          const heading = append(card, 'h3', '', 'comparison-kicker');
+          icon(heading, 'document');
+          append(heading, 'span', 'Report ' + (index + 1));
+          append(card, 'p', names[index], 'comparison-name');
+          const list = append(card, 'dl', '', 'comparison-fields');
+          for (const pair of result.pairs || []) {
+            append(list, 'dt', pair.label === 'Observed at' ? 'Observed at (UTC)' : pair.label);
+            append(list, 'dd', String(pair[side]));
+          }
+          if (result.status) {
+            append(list, 'dt', 'Reported status');
+            const reported = String(result.status[side]);
+            const value = append(list, 'dd', reported, 'comparison-status');
+            if (['ok', 'warn', 'error'].includes(reported)) value.setAttribute('data-reported-status', reported);
+          }
+        }
       }
       
-      async function load(page = 1){
+
+      function readableReportName(name){
+        return typeof name === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,180}$/.test(name) &&
+          !['health-latest.json','health-latest.md','scan-apps-latest.json'].includes(name);
+      }
+
+      function validReadReceipt(name, data){
+        if (!readableReportName(name) || !data || data.ok !== true || data.name !== name ||
+            data.kind !== kindOf(name) || typeof data.text !== 'string' || data.truncated !== false) return false;
+        const ms = data.fileModifiedMs ?? data.mtimeMs;
+        return typeof ms === 'number' && Number.isFinite(ms) && ms >= 0 &&
+          Number.isFinite(new Date(ms).getTime()) &&
+          (data.fileModifiedMs == null || data.mtimeMs == null || data.fileModifiedMs === data.mtimeMs);
+      }
+
+      function renderReportSelection(){
+        const summary = document.getElementById('reportSelectionSummary');
+        const list = document.getElementById('reportSelectionList');
+        const label = selectedNames.length + ' of 2 reports selected';
+        if (summary.textContent !== label) summary.textContent = label;
+        list.replaceChildren();
+        selectedNames.forEach((name) => {
+          const row = document.createElement('li');
+          const filename = document.createElement('span');
+          filename.textContent = name;
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.textContent = 'Remove';
+          remove.setAttribute('aria-label', 'Remove ' + name + ' from selection');
+          remove.addEventListener('click', () => {
+            toggleSelected(name);
+            summary.focus();
+          });
+          row.appendChild(filename);
+          row.appendChild(remove);
+          list.appendChild(row);
+        });
+      }
+
+      function rereadSelectedReports(){
+        const panel = document.getElementById('reportSelected');
+        if (!selectedNames.length || panel.getAttribute('data-report-phase') === 'pending') return;
+        return refreshSelection();
+      }
+
+      // Bound beside the function. The retention fixture evaluates only the cleanup
+      // region, which must not reference this handler.
+      document.getElementById('rereadSelectedReports').onclick = rereadSelectedReports;
+
+      async function refreshSelection(){
+        renderReportSelection();
+        const reread = document.getElementById('rereadSelectedReports');
+        reread.setAttribute('aria-disabled', 'true');
+        const epoch = ++selectedEpoch;
+        const panel = document.getElementById('reportSelected');
+        const inspection = panel.querySelector('[data-report-inspection]');
+        const pre = panel.querySelector('[data-report-text]');
+        if (selectedNames.length === 0) {
+          panel.setAttribute('data-report-selected', '');
+          panel.setAttribute('data-report-phase', 'empty');
+          inspection.textContent = 'No report selected. Choose a name in the catalog to inspect that saved observation.';
+          pre.textContent = '';
+          pre.hidden = true;
+          paintComparison(null);
+          return;
+        }
+        const names = selectedNames.slice();
+        panel.setAttribute('data-report-selected', names[names.length - 1]);
+        panel.setAttribute('data-report-phase', 'pending');
+        inspection.textContent = 'Reading ' + names[names.length - 1] + '…';
+        pre.textContent = '';
+        pre.hidden = true;
+        paintComparison({available:false, reason:'Reading selected saved reports. Comparison pending.'});
+        document.getElementById('reportComparison').setAttribute('data-report-comparison', 'pending');
+        const reads = [];
+        for (const name of names) {
+          try {
+            if (!readableReportName(name)) { reads.push({name,error:'report_name_rejected'}); continue; }
+            const data = await api(`${window.DTP.config.apiPath('reports/read')}?name=${encodeURIComponent(name)}`);
+            if (epoch !== selectedEpoch) return;
+            if (!validReadReceipt(name, data)) {
+              reads.push({ name, error: 'report_unreadable' });
+            } else {
+              reads.push(data);
+            }
+          } catch (err) {
+            if (epoch !== selectedEpoch) return;
+            reads.push({ name, error: 'report_unreadable' });
+          }
+        }
+        if (epoch !== selectedEpoch) return;
+        reread.setAttribute('aria-disabled', 'false');
+        panel.setAttribute('data-report-selected', selectedNames[selectedNames.length - 1]);
+        const shown = reads[reads.length - 1];
+        if (shown.error) {
+          panel.setAttribute('data-report-phase', 'unavailable');
+          inspection.textContent = shown.name + ' could not be read (' + shown.error + '). Nothing was changed.';
+          pre.textContent = '';
+          pre.hidden = true;
+        } else {
+          panel.setAttribute('data-report-phase', 'ready');
+          const observedValue = coherentObserved(shown);
+          const observed = observedValue ? 'Observation ' + formatUtc(observedValue) + ' · exact ' + exactUtc(observedValue) : 'Observation time unavailable';
+          inspection.textContent = shown.name + ' · ' + (shown.kind || kindOf(shown.name)) + ' · File modified ' + formatUtc(Number(shown.fileModifiedMs != null ? shown.fileModifiedMs : shown.mtimeMs)) + ' · ' + observed;
+          pre.hidden = false;
+          pre.textContent = String(shown.text || '');
+        }
+        if (reads.length < 2 || reads.some((item) => item.error)) {
+          paintComparison({ available: false, reason: 'Comparison is unavailable until two readable like-for-like reports are selected.' });
+          return;
+        }
+        paintComparison(compareClient(reads[0], reads[1]), names);
+      }
+
+      function toggleSelected(name){
+        if (!readableReportName(name)) return;
+        if (selectedNames.includes(name)) selectedNames = selectedNames.filter((item) => item !== name);
+        else selectedNames = selectedNames.concat(name).slice(-2);
+        document.querySelectorAll('[data-report-name]').forEach((button) => {
+          button.setAttribute('aria-pressed', selectedNames.includes(button.getAttribute('data-report-name')) ? 'true' : 'false');
+        });
+        refreshSelection();
+      }
+
+      async function load(page = 1, recovery = 0){
+        const read = ++reportRead;
         try {
           currentPage = page;
           const data = await api(`${window.DTP.config.apiPath('reports/list')}?page=${page}&limit=${itemsPerPage}`);
+          if (read !== reportRead) return 'stale';
           const tbody = document.getElementById('rows');
-          tbody.textContent = '';
-
-          // V138: honor API contract {ok,items,pagination.total,mtimeMs}.
-          const items = (data && Array.isArray(data.items)) ? data.items : null;
-          const total = (data && data.pagination && Number.isFinite(Number(data.pagination.total)))
-            ? Number(data.pagination.total)
-            : (items ? items.length : 0);
           if (data && data.ok === false) {
-            const tr = document.createElement('tr');
-            const td = document.createElement('td');
-            td.colSpan = 4;
-            const box = document.createElement('div');
-            box.className = 'empty-state';
-            const title = document.createElement('div');
-            title.style.fontSize = '16px';
-            title.style.fontWeight = '600';
-            title.style.marginBottom = '8px';
-            title.textContent = 'Could not load reports';
-            const detail = document.createElement('div');
-            detail.textContent = String((data && data.error) || 'reports_error');
-            box.appendChild(title);
-            box.appendChild(detail);
-            td.appendChild(box);
-            tr.appendChild(td);
-            tbody.appendChild(tr);
-            document.getElementById('pagination-info').textContent = '';
-            document.getElementById('pagination-controls').textContent = '';
-            return;
+            paintCatalogMessage('failed', 'Could not load reports', String((data && data.error) || 'reports_error'));
+            return 'failed';
           }
-          if (!items || items.length === 0) {
-            const tr = document.createElement('tr');
-            const td = document.createElement('td');
-            td.colSpan = 4;
-            const box = document.createElement('div');
-            box.className = 'empty-state';
-            const glyph = document.createElement('div');
-            glyph.style.fontSize = '48px';
-            glyph.style.opacity = '0.3';
-            glyph.textContent = '(No Reports)';
-            const title = document.createElement('div');
-            title.style.fontSize = '16px';
-            title.style.fontWeight = '600';
-            title.style.marginBottom = '8px';
-            title.textContent = 'No reports found';
-            const detail = document.createElement('div');
-            detail.textContent = 'Reports will appear here as they are generated';
-            box.appendChild(glyph);
-            box.appendChild(title);
-            box.appendChild(detail);
-            td.appendChild(box);
-            tr.appendChild(td);
-            tbody.appendChild(tr);
-            document.getElementById('pagination-info').textContent = '';
-            document.getElementById('pagination-controls').textContent = '';
-            return;
+          const state = classifyCatalog(data, page);
+          if (state.kind === 'out-of-range' && recovery < 1) {
+            document.querySelector('[data-report-note]').textContent = 'That page is outside the catalog. Nothing was changed.';
+            return load(1, recovery + 1);
           }
-
-          items.forEach(r => {
+          if (read !== reportRead) return 'stale';
+          if (state.kind === 'malformed') {
+            paintCatalogMessage('malformed', 'Report list could not be read', 'The response was not a valid report catalog.');
+            return 'malformed';
+          }
+          if (state.kind === 'out-of-range') {
+            paintCatalogMessage('out-of-range', 'That page is outside the catalog', 'Nothing was changed.');
+            return 'out-of-range';
+          }
+          if (state.kind === 'empty') {
+            paintCatalogMessage('empty', 'No reports found', 'Saved reports will appear here after they are generated. This is not live health.');
+            return 'empty';
+          }
+          const items = state.items;
+          const total = state.total;
+          tbody.textContent = '';
+          setCatalog(state.kind);
+          const note = document.querySelector('[data-report-note]');
+          note.textContent = recovery > 0 ? 'That page is outside the catalog. Returned to page one. Nothing was changed.' : '';
+          if (state.kind === 'partial') {
+            note.textContent += (note.textContent ? ' ' : '') + 'Partial catalog. Some report names could not be read. Nothing was invented for them.';
+          }
+          items.forEach((item) => {
+            const name = String(item && item.name != null ? item.name : '');
             const row = document.createElement('tr');
             const nameTd = document.createElement('td');
-            nameTd.style.fontFamily = 'monospace';
-            nameTd.style.fontSize = '12px';
-            nameTd.textContent = String(r && r.name != null ? r.name : '');
+            nameTd.textContent = name;
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'report-name';
+            button.setAttribute('data-report-name', nameTd.textContent);
+            button.setAttribute('aria-pressed', selectedNames.includes(name) ? 'true' : 'false');
+            button.textContent = nameTd.textContent;
+            nameTd.replaceChildren(button);
+            if (readableReportName(name)) {
+              button.addEventListener('click', () => toggleSelected(name));
+            } else {
+              button.disabled = true;
+              button.textContent += ' (metadata only)';
+              button.removeAttribute('aria-pressed');
+            }
+            nameTd.appendChild(button);
             const kindTd = document.createElement('td');
-            const kind = kindOf(r && r.name);
-            const tag = document.createElement('span');
-            tag.className = 'tag ' + kind;
-            tag.textContent = kind;
-            kindTd.appendChild(tag);
+            kindTd.textContent = kindOf(name);
             const sizeTd = document.createElement('td');
-            sizeTd.textContent = fmtSize(r && r.size);
-            const mtimeTd = document.createElement('td');
-            mtimeTd.style.color = 'var(--muted)';
-            const ms = r && Number(r.mtimeMs);
-            mtimeTd.textContent = Number.isFinite(ms) ? new Date(ms).toLocaleString() : '';
+            sizeTd.textContent = fmtSize(item && item.size);
+            const timeTd = document.createElement('td');
+            timeTd.setAttribute('data-report-time', '');
+            const ms = item && Number(item.mtimeMs);
+            timeTd.textContent = formatUtc(ms);
+            const exact = document.createElement('span');
+            exact.className = 'report-utc';
+            exact.textContent = exactUtc(ms);
+            timeTd.appendChild(exact);
             row.appendChild(nameTd);
             row.appendChild(kindTd);
             row.appendChild(sizeTd);
-            row.appendChild(mtimeTd);
+            row.appendChild(timeTd);
             tbody.appendChild(row);
           });
-
           const start = (page - 1) * itemsPerPage + 1;
-          const end = Math.min(page * itemsPerPage, total);
-          document.getElementById('pagination-info').textContent =
-            `Showing ${start}-${end} of ${total} reports`;
-
+          const end = start + items.length - 1;
+          document.getElementById('pagination-info').textContent = state.kind === 'partial'
+            ? `${items.length} returned ${items.length === 1 ? 'entry' : 'entries'} on this page · ${total} reported total`
+            : `Showing ${start}-${end} of ${total} reports`;
           const totalPages = Math.ceil(total / itemsPerPage) || 0;
           const controls = document.getElementById('pagination-controls');
           controls.textContent = '';
-
           if (totalPages > 1) {
             const prev = document.createElement('button');
             prev.textContent = '← Previous';
             prev.disabled = page === 1;
             prev.onclick = () => load(page - 1);
             controls.appendChild(prev);
-
-            const maxButtons = 5;
-            let startPage = Math.max(1, page - Math.floor(maxButtons / 2));
-            let endPage = Math.min(totalPages, startPage + maxButtons - 1);
-            if (endPage - startPage < maxButtons - 1) {
-              startPage = Math.max(1, endPage - maxButtons + 1);
-            }
-            if (startPage > 1) {
-              const first = document.createElement('button');
-              first.textContent = '1';
-              first.onclick = () => load(1);
-              controls.appendChild(first);
-              if (startPage > 2) {
-                const dots = document.createElement('span');
-                dots.textContent = '…';
-                dots.style.padding = '0 6px';
-                controls.appendChild(dots);
-              }
-            }
-            for (let i = startPage; i <= endPage; i++) {
-              const btn = document.createElement('button');
-              btn.textContent = String(i);
-              if (i === page) btn.disabled = true;
-              btn.onclick = () => load(i);
-              controls.appendChild(btn);
-            }
-            if (endPage < totalPages) {
-              if (endPage < totalPages - 1) {
-                const dots = document.createElement('span');
-                dots.textContent = '…';
-                dots.style.padding = '0 6px';
-                controls.appendChild(dots);
-              }
-              const last = document.createElement('button');
-              last.textContent = String(totalPages);
-              last.onclick = () => load(totalPages);
-              controls.appendChild(last);
-            }
-
             const next = document.createElement('button');
             next.textContent = 'Next →';
             next.disabled = page === totalPages;
             next.onclick = () => load(page + 1);
             controls.appendChild(next);
           }
+          return state.kind === 'partial' ? 'partial' : 'populated';
         } catch (err) {
-          document.getElementById('rows').textContent = '';
-          const tr = document.createElement('tr');
-          const td = document.createElement('td');
-          td.colSpan = 4;
-          const box = document.createElement('div');
-          box.className = 'empty-state';
-          const title = document.createElement('div');
-          title.style.fontSize = '16px';
-          title.style.fontWeight = '600';
-          title.style.marginBottom = '8px';
-          title.textContent = 'Error loading reports';
-          const detail = document.createElement('div');
-          detail.textContent = String((err && err.message) || err || 'error');
-          box.appendChild(title);
-          box.appendChild(detail);
-          td.appendChild(box);
-          tr.appendChild(td);
-          document.getElementById('rows').appendChild(tr);
+          if (read !== reportRead) return 'stale';
+          paintCatalogMessage('failed', 'Could not load reports', 'The report catalog is unavailable. Nothing was changed.');
+          return 'failed';
         }
       }
 
-      document.getElementById('refresh').onclick = () => load(currentPage);
-      
-      document.getElementById('prune7').onclick = async () => {
-        const confirmed = await window.DTP.showDialog({
-          type: 'confirm',
-          title: 'Prune Reports',
-          message: 'Delete all reports older than 7 days?'
-        });
-        if (!confirmed) return;
-        try {
-          await api(window.DTP.config.apiPath('reports/prune'), { method:'POST', body: JSON.stringify({ olderThanDays: 7 }) });
-          window.DTP.showToast('Reports older than 7 days pruned', 'success');
-          load(1);
-        } catch(e) {
-          window.DTP.showDialog({ title: 'Prune Failed', message: e.message });
+      async function refreshReportList(status){
+        const outcome = await load(currentPage);
+        if (!status || outcome === 'stale') return;
+        if (outcome === 'failed' || outcome === 'malformed' || outcome === 'out-of-range') {
+          status.textContent = 'Could not re-read the report list.';
+          status.classList.add('is-error');
+          return;
         }
-      };
-      
-      document.getElementById('prune30').onclick = async () => {
-        const confirmed = await window.DTP.showDialog({
-          type: 'confirm',
-          title: 'Prune Reports',
-          message: 'Delete all reports older than 30 days?'
-        });
-        if (!confirmed) return;
+        status.textContent = 'Report list re-read';
+        status.classList.remove('is-error');
+      }
+
+      // This is an interaction guard, not an authorization or server transaction receipt.
+      let prunePhase = 'idle';
+      const pruneButtons = ['prune7', 'prune30', 'pruneAllButLatest'];
+      function setPrunePhase(phase, message){
+        prunePhase = phase;
+        pruneButtons.forEach(id => { document.getElementById(id).disabled = phase !== 'idle'; });
+        document.getElementById('reportCleanupStatus').textContent = message;
+      }
+      function invalidateCleanupSelection(){
+        selectedNames = [];
+        document.querySelectorAll('[data-report-name]').forEach(button => button.setAttribute('aria-pressed','false'));
+        refreshSelection(); // Empty selection clears raw text/comparison and advances the read epoch.
+      }
+
+      async function prune(body, confirmMessage, trigger){
+        if (prunePhase !== 'idle') return;
+        const finish = (phase, message) => {
+          setPrunePhase(phase, message);
+          // The confirmation dialog removes its own button. Return to the cleanup control
+          // when it is enabled. A string leftover argument from the retention fixture has no focus method.
+          if (phase === 'idle' && trigger && typeof trigger.focus === 'function' && !trigger.disabled) trigger.focus();
+        };
+        setPrunePhase('confirming', 'Review the cleanup rule before confirming.');
+        let confirmed = false;
         try {
-          await api(window.DTP.config.apiPath('reports/prune'), { method:'POST', body: JSON.stringify({ olderThanDays: 30 }) });
-          window.DTP.showToast('Reports older than 30 days pruned', 'success');
-          load(1);
-        } catch(e) {
-          window.DTP.showDialog({ title: 'Prune Failed', message: e.message });
+          confirmed = await window.DTP.showDialog({
+            type: 'confirm',
+            title: 'Prune reports',
+            message: confirmMessage
+          });
+        } catch (e) {
+          finish('idle', 'Confirmation unavailable. No cleanup request was sent.');
+          return;
         }
-      };
-      
-      document.getElementById('pruneAllButLatest').onclick = async () => {
-        const confirmed = await window.DTP.showDialog({
-          type: 'confirm',
-          title: 'Prune All Except Latest',
-          message: 'Delete all reports except the latest of each kind? This cannot be undone!'
-        });
-        if (!confirmed) return;
+        if (confirmed !== true) {
+          finish('idle', 'Cleanup canceled. No cleanup request was sent.');
+          return;
+        }
+        setPrunePhase('submitting', 'Cleanup requested. Do not repeat while the result is pending.');
+        invalidateCleanupSelection();
+        let result;
         try {
-          await api(window.DTP.config.apiPath('reports/prune'), { method:'POST', body: JSON.stringify({ keepLatestPerKind: true }) });
-          window.DTP.showToast('Kept latest reports only', 'success');
-          load(1);
-        } catch(e) {
-          window.DTP.showDialog({ title: 'Prune Failed', message: e.message });
+          result = await api(window.DTP.config.apiPath('reports/prune'), { method:'POST', body: JSON.stringify(body) });
+          if (!result || result.ok !== true || !Number.isSafeInteger(result.deletedCount) ||
+              result.deletedCount < 0 || !Array.isArray(result.deleted) ||
+              result.deleted.length !== result.deletedCount || result.deleted.some(name => typeof name !== 'string')) {
+            throw new Error('cleanup_receipt_unconfirmed');
+          }
+        } catch (e) {
+          invalidateCleanupSelection();
+          setPrunePhase('uncertain', 'Result unknown. Re-read the report list to investigate. Do not repeat cleanup; the request may have changed saved reports. Selection cleared; inspect reports again. Further cleanup is unavailable on this page.');
+          return;
         }
-      };
-      
+        invalidateCleanupSelection();
+        const count = result.deletedCount;
+        const message = 'Server reported ' + count + (count === 1 ? ' report deleted.' : ' reports deleted.') +
+          ' This does not prove every eligible file was removed. Selection cleared; inspect reports again.';
+        let outcome;
+        try { outcome = await load(1); } catch (e) { outcome = 'failed'; }
+        finish('idle', message + (['populated','partial','empty'].includes(outcome)
+          ? ' Report list re-read.' : ' Report list could not be confirmed; re-read it before drawing conclusions.'));
+      }
+
+      document.getElementById('prune7').onclick = (event) => prune(
+        { olderThanDays: 7 },
+        'Delete saved report files older than 7 days (based on file modification time)? Protected latest aliases and the index are kept. Deletion cannot be undone and does not change live health.',
+        event.currentTarget
+      );
+      document.getElementById('prune30').onclick = (event) => prune(
+        { olderThanDays: 30 },
+        'Delete saved report files older than 30 days (based on file modification time)? Protected latest aliases and the index are kept. Deletion cannot be undone and does not change live health.',
+        event.currentTarget
+      );
+      document.getElementById('pruneAllButLatest').onclick = (event) => prune(
+        { keepLatestPerKind: true },
+        'Delete older saved health and scan reports, keeping the latest per supported kind and protected aliases? Deletion cannot be undone and does not change live health.',
+        event.currentTarget
+      );
+
       load(1);
     </script>
   </body>
