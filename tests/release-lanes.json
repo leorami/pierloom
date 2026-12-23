@@ -234,6 +234,7 @@
       "tests/visuals/test_v214_status_ux_browser.py",
       "tests/visuals/test_v215_frontend_truth_browser.py",
       "tests/visuals/test_v222_calliope_consent_browser.py",
+      "tests/visuals/test_application_card_alignment_browser.py",
       "tests/visuals/test_v223_application_cards_browser.py",
       "tests/visuals/test_v224_delivery_truth_browser.py",
       "tests/visuals/test_v230_workspace_browser.py",
