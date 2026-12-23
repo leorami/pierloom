@@ -145,6 +145,14 @@ class ConsentBrowser(unittest.TestCase):
         page.route("**/*", handle)
         return seen
 
+    def _tools(self, page):
+        if not page.locator("#aiToolsMenu").is_visible():
+            page.locator("#aiToolsBtn").click()
+
+    def _consent(self, page):
+        self._tools(page)
+        page.locator("#aiLocalModelConsent").check()
+
     def _shot(self, page, name):
         if not CAPTURE:
             return
@@ -156,7 +164,11 @@ class ConsentBrowser(unittest.TestCase):
         seen = self._install_ask(page, lambda _req: (200, ask_reply("local_documentation", "Docs stay text.", False, "not_enabled")))
         self.assertEqual(page.locator("#aiLocalModelConsent").is_checked(), False)
         page.locator("#aiQuery").focus()
-        page.keyboard.press("Tab")
+        self.assertFalse(page.locator("#aiLocalModelConsent").is_visible())
+        page.keyboard.press("Shift+Tab")
+        self.assertEqual(page.evaluate("() => document.activeElement.id"), "aiToolsBtn")
+        page.keyboard.press("Enter")
+        self.assertEqual(page.evaluate("() => document.activeElement.id"), "aiHealBtn")
         page.keyboard.press("Tab")
         self.assertEqual(page.evaluate("() => document.activeElement.id"), "aiLocalModelConsent")
         page.keyboard.press("Space")
@@ -172,6 +184,14 @@ class ConsentBrowser(unittest.TestCase):
         self.assertIn("not zero transfer", disclosure)
         self.assertIn("cannot heal", disclosure)
         self._shot(page, "status-desktop-light-consent.png")
+        page.keyboard.press("Escape")
+        self.assertFalse(page.locator("#aiToolsMenu").is_visible())
+        self.assertEqual(page.evaluate("() => document.activeElement.id"), "aiToolsBtn")
+        self.assertTrue(page.locator("#aiModeChip").is_visible())
+        page.locator("#aiModeChip").click()
+        self.assertFalse(page.locator("#aiLocalModelConsent").is_checked())
+        self.assertFalse(page.locator("#aiModeChip").is_visible())
+        self.assertEqual(seen, [])
 
     def test_disclosure_is_optional_on_all_composers(self):
         for name, width, theme in (("status", 320, "dark"), ("health", 390, "light"), ("reports", 390, "dark"), ("reports", 1280, "dark")):
@@ -194,6 +214,7 @@ class ConsentBrowser(unittest.TestCase):
                         self.assertLessEqual(layout["composerBottom"], layout["bottom"], layout)
                         self.assertGreater(layout["contentWidth"], width * 0.75, layout)
                     self._shot(page, f"{name}-{width}-disclosure-closed.png")
+                    self._tools(page)
                     summary.click()
                     self.assertTrue(disclosure.is_visible())
                     self._shot(page, f"{name}-{width}-disclosure-open.png")
@@ -222,7 +243,7 @@ class ConsentBrowser(unittest.TestCase):
             body = json.loads(seen[0]["body"])
             self.assertEqual(body, {"query": "plain question"})
             self.assertNotIn("readOnlyModelConsent", body)
-            page.locator("#aiLocalModelConsent").check()
+            self._consent(page)
             page.locator("#aiQuery").fill(INJECTION)
             page.locator("#aiQuery").press("Enter")
             page.wait_for_function(
@@ -253,7 +274,7 @@ class ConsentBrowser(unittest.TestCase):
         page.locator("#aiQuery").fill("offline")
         page.locator("#aiSendBtn").click()
         page.wait_for_function("() => document.body.innerText.includes('Unavailable')", timeout=8000)
-        page.locator("#aiLocalModelConsent").check()
+        self._consent(page)
         page.locator("#aiQuery").fill("please fix this")
         page.locator("#aiSendBtn").click()
         page.wait_for_function("() => document.body.innerText.includes('cannot heal')", timeout=8000)
@@ -262,6 +283,7 @@ class ConsentBrowser(unittest.TestCase):
         page.locator("#aiQuery").fill("hold")
         page.locator("#aiSendBtn").click()
         page.wait_for_function("() => document.body.innerText.includes('hold')", timeout=8000)
+        self._tools(page)
         page.locator("#aiClearBtn").click()
         self.assertEqual(len(self.held), 1)
         self.held.pop().fulfill(
@@ -276,7 +298,7 @@ class ConsentBrowser(unittest.TestCase):
 
     def test_two_contexts_do_not_share_the_choice_or_transcript(self):
         first = self._open("health", 1280, "light")
-        first.locator("#aiLocalModelConsent").check()
+        self._consent(first)
         other = StatusBrowser(ROOT, self.browser)
         try:
             second = other.open(PAGES["health"], 390, 844, "dark")

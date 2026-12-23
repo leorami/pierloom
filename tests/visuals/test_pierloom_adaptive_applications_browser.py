@@ -364,16 +364,24 @@ class AdaptiveApplications(unittest.TestCase):
                     return r.width > 0 && r.height > 0 && r.left >= -1 && r.top >= -1 &&
                         r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1;
                 };
-                const consent = document.querySelector('#aiLocalModelConsent');
-                const r = consent.getBoundingClientRect();
-                return fits(drawer) && fits(consent) &&
-                    fits(document.querySelector('.ai-consent-note > summary')) &&
-                    fits(document.querySelector('#aiQuery')) &&
-                    document.elementFromPoint(r.x+r.width/2, r.y+r.height/2) === consent;
+                return fits(drawer) && fits(document.querySelector('#aiQuery')) &&
+                    fits(document.querySelector('#aiToolsBtn')) && fits(document.querySelector('#aiSendBtn'));
             }""", timeout=5000)
             self.assertEqual(page.evaluate("document.activeElement.id"), "aiQuery")
             self.assertFalse(page.locator("#aiLocalModelConsent").is_checked())
             self.assertFalse(page.locator("#aiLocalModelDisclosure").is_visible())
+            self.assertFalse(page.locator("#aiLocalModelConsent").is_visible())
+            page.locator("#aiToolsBtn").click()
+            page.wait_for_function("""() => {
+                const consent = document.querySelector('#aiLocalModelConsent');
+                const r = consent.getBoundingClientRect();
+                return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight + 1 &&
+                    document.elementFromPoint(r.x+r.width/2, r.y+r.height/2) === consent;
+            }""", timeout=5000)
+            page.keyboard.press("Escape")
+            self.assertFalse(page.locator("#aiToolsMenu").is_visible())
+            self.assertFalse(page.locator("#aiDrawer").evaluate("el => el.inert"))
+            self.assertEqual(page.evaluate("document.activeElement.id"), "aiToolsBtn")
             page.keyboard.press("Escape")
             self.assertTrue(page.locator("#aiDrawer").evaluate("el => el.inert"))
             self.assertEqual(page.evaluate("document.activeElement.id"), "calliopeOpen")

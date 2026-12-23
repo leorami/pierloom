@@ -654,7 +654,7 @@
         *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
       }
     </style>
-    <link rel="stylesheet" href="/status/common.v230-9daf202ba3d1.css" data-dtp-shared-style="v230" />
+    <link rel="stylesheet" href="/status/common.v230-6654ca750328.css" data-dtp-shared-style="v230" />
     <style>
       /* Approved Applications experience: evidence-first, stable order, quiet cards. */
       body[data-page="status"] .container{max-width:1380px}
@@ -767,7 +767,7 @@
     </style>
     <script src="/status/config.js"></script>
     <script src="/status/calliope-actions.js"></script>
-    <script src="/status/common.v230-42339d3957c8.js"></script>
+    <script src="/status/common.v230-6cfacef0d7fa.js"></script>
   
     <style data-workspace-grammar>
       body > header nav[aria-label="Workspace"] a {
@@ -868,27 +868,37 @@
           <div class="ai-content">
             <div id="aiChat" class="ai-chat hover-scroll"></div>
             <div class="ai-input">
+              <button type="button" class="ai-latest" id="aiLatest" hidden>↓ Latest</button>
+              <div class="ai-empty" id="aiEmpty" role="group" aria-label="Suggested questions">
+                <button type="button" class="ai-suggest">Check my routes</button>
+                <button type="button" class="ai-suggest">Any route conflicts?</button>
+                <button type="button" class="ai-suggest">What have you learned?</button>
+              </div>
+              <button type="button" class="ai-mode-chip" id="aiModeChip" aria-label="Local AI is on for this question. Turn it off" hidden>Local AI for this question <span aria-hidden="true">×</span></button>
               <div class="ai-composer">
-                <textarea id="aiQuery" class="hover-scroll" rows="3" placeholder="Ask about proxy/network issues"></textarea>
+                <button type="button" class="ai-tools-btn" id="aiToolsBtn" title="Calliope tools" aria-label="Calliope tools" aria-expanded="false" aria-controls="aiToolsMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" width="20" height="20"><path d="M12 5v14M5 12h14"></path></svg></button>
+                <textarea id="aiQuery" class="hover-scroll" rows="1" aria-label="Message Calliope" placeholder="Message Calliope"></textarea>
                 <button type="button" class="ai-send-btn" id="aiSendBtn" title="Send" aria-label="Send">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"></path><path d="M22 2L15 22L11 13L2 9L22 2Z"></path></svg>
                 </button>
               </div>
-              <div class="ai-consent">
-                <label class="ai-consent-choice" for="aiLocalModelConsent">
-                  <input type="checkbox" id="aiLocalModelConsent" aria-describedby="aiLocalModelDisclosure">
-                  Use local AI for this question (read-only)
-                </label>
-                <details class="ai-consent-note">
-                  <summary>What gets sent?</summary>
-                  <p id="aiLocalModelDisclosure">This question, limited same-session context, and selected local evidence are sent to the local model configured on this proxy host. That is local processing, not zero transfer, and it cannot heal.</p>
-                </details>
-              </div>
-              <div class="ai-actions">
-                <button class="btn" id="aiCopyBtn" title="Copy conversation to clipboard">Copy</button>
-                <button class="btn" id="aiClearBtn" title="Clear visible messages; saved history is unchanged">Clear view</button>
-                <button class="btn ai-ask-programmatic" id="aiAskBtn" type="button" tabindex="-1" aria-hidden="true">Ask</button>
-                <button class="btn" id="aiHealBtn" data-role="selfcheck" title="Self-Check" aria-label="Self-Check">Self‑Check</button>
+              <div class="ai-menu" id="aiToolsMenu" hidden>
+                <div class="ai-actions">
+                  <button class="btn" id="aiHealBtn" data-role="selfcheck" title="Self-Check" aria-label="Self-Check">Self‑Check</button>
+                  <div class="ai-consent">
+                    <label class="ai-consent-choice" for="aiLocalModelConsent">
+                      <input type="checkbox" id="aiLocalModelConsent" aria-describedby="aiLocalModelDisclosure">
+                      Use local AI for this question (read-only)
+                    </label>
+                    <details class="ai-consent-note">
+                      <summary>What gets sent?</summary>
+                      <p id="aiLocalModelDisclosure">This question, limited same-session context, and selected local evidence are sent to the local model configured on this proxy host. That is local processing, not zero transfer, and it cannot heal.</p>
+                    </details>
+                  </div>
+                  <button class="btn" id="aiCopyBtn" title="Copy conversation to clipboard">Copy</button>
+                  <button class="btn" id="aiClearBtn" title="Clear visible messages; saved history is unchanged">Clear view</button>
+                  <button class="btn ai-ask-programmatic" id="aiAskBtn" type="button" tabindex="-1" aria-hidden="true">Ask</button>
+                </div>
               </div>
             </div>
           </div>
@@ -4794,11 +4804,6 @@ docker exec dev-proxy nginx -t && docker exec dev-proxy nginx -s reload`;
           
           chatEl.appendChild(b);
           
-          // Hide placeholder if this is the first user message
-          if (who === 'user' && chatEl.children.length === 1) {
-            queryEl.placeholder = '';
-          }
-          
           // Scroll behavior:
           // - For user messages, scroll to bottom so the sent message is visible
           // - For assistant replies, align the top of the new bubble to the top of the chat (if possible)
@@ -5105,7 +5110,7 @@ docker exec dev-proxy nginx -t && docker exec dev-proxy nginx -s reload`;
         try{ sendBtn && sendBtn.addEventListener('click', onAsk); }catch{}
         try{ clearBtn && clearBtn.addEventListener('click', clearChat); }catch{}
         try{ copyBtn && copyBtn.addEventListener('click', onCopy); }catch{}
-        try{ queryEl && queryEl.addEventListener('keydown', (e)=>{ if (e.key==='Enter' && !e.shiftKey){ e.preventDefault(); onAsk(); } }); }catch{}
+        try{ queryEl && queryEl.addEventListener('keydown', (e)=>{ if (e.key==='Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); onAsk(); } }); }catch{}
         
         // Copy conversation to clipboard
         async function onCopy(){

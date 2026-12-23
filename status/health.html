@@ -8,11 +8,11 @@
     <link rel="icon" type="image/png" href="/status/assets/favicon.png" />
     <link rel="shortcut icon" href="/status/assets/favicon.svg" />
     <link rel="stylesheet" href="/status/global.css" />
-    <link rel="stylesheet" href="/status/common.v230-9daf202ba3d1.css" data-dtp-shared-style="v230" />
+    <link rel="stylesheet" href="/status/common.v230-6654ca750328.css" data-dtp-shared-style="v230" />
     <script src="/status/vendor/lucide.min.js"></script>
     <script src="/status/config.js"></script>
     <script src="/status/calliope-actions.js"></script>
-    <script src="/status/common.v230-42339d3957c8.js"></script>
+    <script src="/status/common.v230-6cfacef0d7fa.js"></script>
     <style>
       :root{
         --bg:#0b1220;--bg2:#0e1627;--panel:#111a2b;--panelGlass:rgba(17,26,43,.92);--muted:#5b6b8a;--text:#d9e2f1;--heading:#cfe0ff;--accent:#6aa6ff;--ok:#16c784;--warn:#f59e0b;--err:#ef4444;--chip:#1b2640;
@@ -56,9 +56,6 @@
       header h1 .brand{font-weight:700;color:var(--heading);background:transparent;padding:0;border-radius:0}
       .split{display:grid;grid-template-columns: repeat(auto-fit,minmax(280px,1fr));gap:16px;align-items:start}
       pre{margin:0;background:var(--codeBg, #0a1223);border:1px solid var(--codeBorder, #1b2a48);padding:12px;border-radius:10px;max-height:420px;overflow:auto}
-      /* Ensure Calliope chat inherits shared theme styles */
-      /* Stronger specificity to override any theme or page defaults */
-      body[data-page="health"] #aiDrawer .ai-chat,#aiDrawer .ai-chat#aiChat{background:var(--codeBg) !important;border:1px solid var(--codeBorder) !important}
       .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
       .quick-actions-card{grid-column:1 / -1}
       .quick-actions{display:flex;gap:8px;flex-wrap:wrap}
