@@ -131,7 +131,7 @@ class AdaptiveApplications(unittest.TestCase):
         baseline = inventory(page)
         # Stale "reported reachable" ranks ahead of a client response in the existing renderer.
         self.assertEqual([card["name"] for card in baseline], ["alpha web", "beta api", "gamma docs"])
-        self.assertIn("stale scan", baseline[0]["health"])
+        self.assertTrue(baseline[0]["health"].startswith("Older scan:"))
         self.assertIn("MCP /alpha-web/mcp", baseline[0]["issue"])
         self.assertTrue(baseline[0]["diagnose"])
         beta = next(card for card in baseline if card["name"] == "beta api")
@@ -214,7 +214,8 @@ class AdaptiveApplications(unittest.TestCase):
             )
             health = page.locator(".app-card", has_text="delta sync").locator(".app-card-health")
             self.assertIn("Transport problem", health.inner_text())
-            self.assertIn("stale scan", health.inner_text())
+            self.assertTrue(health.inner_text().startswith("Older scan:"))
+            self.assertEqual(health.get_attribute("data-attention"), "stale")
             self.assertNotIn("Down", health.inner_text())
             self.assertNotIn("Healthy", health.inner_text())
             issue = page.locator(".app-card", has_text="alpha web").locator(".app-card-issue")
@@ -366,12 +367,13 @@ class AdaptiveApplications(unittest.TestCase):
                 const consent = document.querySelector('#aiLocalModelConsent');
                 const r = consent.getBoundingClientRect();
                 return fits(drawer) && fits(consent) &&
-                    fits(document.querySelector('#aiLocalModelDisclosure')) &&
+                    fits(document.querySelector('.ai-consent-note > summary')) &&
                     fits(document.querySelector('#aiQuery')) &&
                     document.elementFromPoint(r.x+r.width/2, r.y+r.height/2) === consent;
             }""", timeout=5000)
             self.assertEqual(page.evaluate("document.activeElement.id"), "aiQuery")
             self.assertFalse(page.locator("#aiLocalModelConsent").is_checked())
+            self.assertFalse(page.locator("#aiLocalModelDisclosure").is_visible())
             page.keyboard.press("Escape")
             self.assertTrue(page.locator("#aiDrawer").evaluate("el => el.inert"))
             self.assertEqual(page.evaluate("document.activeElement.id"), "calliopeOpen")

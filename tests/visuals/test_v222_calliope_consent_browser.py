@@ -113,7 +113,11 @@ class ConsentBrowser(unittest.TestCase):
         page = self.session.open(PAGES[page_name], width, height, theme)
         page.locator("body > header #calliopeOpen").click()
         page.wait_for_function(
-            "() => { const d = document.getElementById('aiDrawer'); return !!d && !d.classList.contains('collapsed'); }",
+            """() => {
+                const d = document.getElementById('aiDrawer');
+                return !!d && !d.classList.contains('collapsed') &&
+                    !d.getAnimations().some(animation => animation.playState === 'running');
+            }""",
             timeout=8000,
         )
         return page
@@ -159,11 +163,46 @@ class ConsentBrowser(unittest.TestCase):
         self.assertEqual(page.locator("#aiLocalModelConsent").is_checked(), True)
         page.wait_for_timeout(200)
         self.assertEqual(seen, [])
+        self.assertFalse(page.locator("#aiLocalModelDisclosure").is_visible())
+        page.keyboard.press("Tab")
+        self.assertEqual(page.evaluate("document.activeElement.textContent"), "What gets sent?")
+        page.keyboard.press("Enter")
         disclosure = page.locator("#aiLocalModelDisclosure").inner_text()
         self.assertIn("local model configured on this proxy host", disclosure)
         self.assertIn("not zero transfer", disclosure)
         self.assertIn("cannot heal", disclosure)
         self._shot(page, "status-desktop-light-consent.png")
+
+    def test_disclosure_is_optional_on_all_composers(self):
+        for name, width, theme in (("status", 320, "dark"), ("health", 390, "light"), ("reports", 390, "dark"), ("reports", 1280, "dark")):
+            with self.subTest(page=name):
+                page = self._open(name, width, theme)
+                try:
+                    summary = page.get_by_text("What gets sent?", exact=True)
+                    disclosure = page.locator("#aiLocalModelDisclosure")
+                    consent = page.locator("#aiLocalModelConsent")
+                    self.assertFalse(disclosure.is_visible())
+                    if width < 500:
+                        layout = page.evaluate("""() => {
+                          const box = document.querySelector('#aiDrawer').getBoundingClientRect();
+                          const composer = document.querySelector('#aiQuery').getBoundingClientRect();
+                          const content = document.querySelector('body > .container, main.content, body > .content');
+                          return {bottom: box.bottom, height: innerHeight, composerBottom: composer.bottom,
+                                  contentWidth: content?.getBoundingClientRect().width ?? innerWidth};
+                        }""")
+                        self.assertLessEqual(layout["bottom"], layout["height"] + 1, layout)
+                        self.assertLessEqual(layout["composerBottom"], layout["bottom"], layout)
+                        self.assertGreater(layout["contentWidth"], width * 0.75, layout)
+                    self._shot(page, f"{name}-{width}-disclosure-closed.png")
+                    summary.click()
+                    self.assertTrue(disclosure.is_visible())
+                    self._shot(page, f"{name}-{width}-disclosure-open.png")
+                    self.assertFalse(consent.is_checked())
+                    summary.click()
+                    self.assertFalse(disclosure.is_visible())
+                    self.assertEqual(self.session.non_get(), [])
+                finally:
+                    self.session.close_page()
 
     def test_default_and_consented_replies_across_width_and_theme(self):
         cases = (("status", 390, "dark"), ("health", 1280, "light"), ("reports", 390, "light"))
