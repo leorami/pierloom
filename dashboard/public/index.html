@@ -430,7 +430,7 @@
       .dialog-modal p { margin: 0 0 24px 0 !important; font-size: 14px !important; color: var(--text) !important; line-height: 1.6 !important; white-space: pre-wrap !important; }
       .dialog-modal[role="dialog"] { max-height: calc(100dvh - 32px); overflow-y: auto; overflow-wrap: anywhere; }
       .dialog-footer { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
-      .dialog-footer button { padding: 10px 20px; font-size: 14px; min-height: 44px; max-width: 100%; white-space: normal; }
+      .dialog-footer button { padding: 5px 14px; font-size: 14px; min-height: 32px; max-width: 100%; white-space: normal; }
       .dialog-footer button:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; }
       @media (prefers-reduced-motion: reduce) { .dialog-footer button { transition: none; } }
       .dialog-btn-cancel { background: var(--btnBg); color: var(--btnText); border: 1px solid var(--btnBorder); }
@@ -597,7 +597,7 @@
       
       optgroup {
         font-weight: 700;
-        font-size: 11px;
+        font-size: 12px;
         color: var(--lnk);
         text-transform: uppercase;
         letter-spacing: .5px;
@@ -823,7 +823,7 @@
 #routeModal .project-intake p{font-size:13px;line-height:1.5;margin:0;color:var(--muted);overflow-wrap:anywhere}
 #routeModal .project-file-row{margin:14px 0 10px;display:flex;flex-direction:column;gap:6px;min-width:0}
 #routeModal .project-file-row label{font-weight:650;font-size:13px;color:var(--text)}
-#routeModal #routeProjectFile{width:100%;min-width:0;max-width:100%;color:var(--text);font-size:13px}
+#routeModal #routeProjectFile{width:100%;min-width:0;max-width:100%;color:var(--text);font-size:14px}
 #routeModal #routeProjectFile::file-selector-button{font:inherit;font-weight:650;padding:10px 12px;margin-inline-end:8px;border:1px solid var(--btnBorder);border-radius:8px;background:var(--btnBg);color:var(--btnText);cursor:pointer}
 #routeModal #routeProjectFile:disabled::file-selector-button{cursor:default}
 #routeModal .project-proposal{margin-top:12px;min-width:0}
@@ -834,7 +834,7 @@
 #routeModal .project-fact dd{font-size:13px;font-weight:650;color:var(--text);margin:0}
 #routeModal .project-fact[data-project-role="unknown"]{border-style:dashed}
 #routeModal .project-proposal-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-#routeModal .project-proposal-actions button{min-height:44px}
+#routeModal .project-proposal-actions button{min-height:32px}
 #routeModal .project-proposal-actions p{flex:1 1 160px}
 @media(max-width:480px){#routeModal .project-intake{padding:12px}#routeModal .project-intake-icon{width:36px;height:36px;flex-basis:36px}#routeModal .project-intake-icon svg{width:24px;height:24px}}
 @media(forced-colors:active){#routeModal .project-intake-icon{display:none}#routeModal .project-intake,#routeModal .project-fact,#routeModal #routeProjectFile::file-selector-button{border-color:CanvasText}}
@@ -875,7 +875,7 @@
 #routeModal .project-address-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:10px 0}
 #routeModal .project-address-fields label{display:block;font-size:12px;font-weight:650;color:var(--text);margin-bottom:4px}
 #routeModal .project-address-fields input{width:100%;min-width:0}
-#routeModal .project-address-action{min-height:44px;max-width:100%;margin-bottom:8px}
+#routeModal .project-address-action{min-height:32px;max-width:100%;margin-bottom:8px}
 #routeModal .project-address-preview{margin:8px 0;padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--panel);min-width:0}
 #routeModal .project-address-preview dt{font-size:12px;font-weight:650;color:var(--heading)}
 #routeModal .project-address-preview dd{margin:4px 0 0;font:13px/1.5 ui-monospace,monospace;color:var(--text);overflow-wrap:anywhere}
@@ -901,14 +901,14 @@
 #routeModal .connection-checklist-items li[data-entry="entered"] .connection-checklist-entry{color:var(--check-accent);font-weight:650}
 #routeModal .connection-checklist-foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
 #routeModal .connection-checklist-foot p{flex:1 1 180px;margin:0;font-size:12px;line-height:1.5;color:var(--check-muted)}
-#routeModal .connection-checklist-foot button{min-height:44px}
+#routeModal .connection-checklist-foot button{min-height:32px}
 @media(max-width:480px){#routeModal .connection-checklist{padding:10px}#routeModal .connection-checklist-items{grid-template-columns:minmax(0,1fr);gap:5px}#routeModal .connection-checklist-items li{flex-direction:row;justify-content:space-between;align-items:center;padding:8px 10px}#routeModal .connection-checklist-foot button{width:100%}}
 @media(forced-colors:active){#routeModal .connection-checklist-icon{display:none}#routeModal .connection-checklist,#routeModal .connection-checklist-items li{border-color:CanvasText}#routeModal .connection-checklist-status,#routeModal .connection-checklist-label,#routeModal .connection-checklist-entry,#routeModal .connection-checklist-foot p{color:CanvasText}}
 /* Keep project details primary and installation consent outside optional settings. */
 #routeModal .route-required-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 14px}
 #routeModal .route-required-grid .input-group:last-child{grid-column:1/-1}
 #routeModal .route-advanced{border:1px solid var(--border);border-radius:12px;background:var(--panel);margin:0 0 14px;padding:0 12px;min-width:0;overflow-wrap:anywhere}
-#routeModal .route-advanced summary{cursor:pointer;min-height:44px;padding:12px 0;color:var(--heading);font-weight:650;font-size:14px;line-height:1.5}
+#routeModal .route-advanced summary{cursor:pointer;min-height:32px;padding:6px 0;color:var(--heading);font-weight:650;font-size:14px;line-height:1.5}
 #routeModal .route-option-summary{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 2px;min-width:0;font-weight:400}
 #routeModal .route-option-summary span{display:inline-flex;align-items:baseline;gap:4px;padding:3px 7px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
 #routeModal .route-option-summary strong{font-weight:650;color:var(--heading)}
@@ -924,7 +924,7 @@
 #routeModal .route-authorization label.checkbox-row{margin:0}
 #routeModal .route-action-state{flex:1 0 100%;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;min-width:0;margin:0;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--panel);color:var(--text);font-size:12px;line-height:1.45;overflow-wrap:anywhere;box-sizing:border-box}
 #routeModal .route-action-state strong{font-size:13px;color:var(--heading)}
-#routeModal #routeAuthorizationJump{min-height:44px;max-width:100%;margin-inline-end:auto;font-size:13px}
+#routeModal #routeAuthorizationJump{min-height:32px;max-width:100%;margin-inline-end:auto;font-size:13px}
 #routeModal #routeAuthorizationJump[hidden]{display:none}
 /* Keep the action area bounded when enlarged text or short screens wrap its controls. */
 #routeModal .modal-footer{min-height:0;max-height:calc((100vh - 32px)*.55);max-height:calc((100dvh - 32px)*.55);overflow-y:auto;scroll-padding-block:6px;overscroll-behavior:contain}
@@ -939,7 +939,7 @@
 @media(forced-colors:active){#routeModal .route-advanced,#routeModal .route-authorization{border-color:CanvasText}}
 /* Project-first entry and explicit manual alternative. */
 #routeModal .project-entry-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
-#routeModal .project-entry-actions button{min-height:44px}
+#routeModal .project-entry-actions button{min-height:32px}
 #routeModal .project-entry-actions span{font-size:12px;color:var(--muted)}
 #routeModal #routeProjectTitle:focus-visible{outline:2px solid var(--route-focus);outline-offset:4px;border-radius:3px}
 @media(max-width:480px){#routeModal .project-entry-actions button{width:100%}}
@@ -975,7 +975,7 @@
 #routeModal .preset-impact td[data-change="yes"]{font-weight:700;color:var(--heading)}
 #routeModal .preset-impact td[data-change="yes"]::before{content:"";display:block;width:16px;border-top:2px solid currentColor;margin-bottom:4px}
 #routeModal .preset-impact-actions{grid-column:1/-1;display:flex;justify-content:flex-end}
-#routeModal .preset-impact-actions button{min-height:44px}
+#routeModal .preset-impact-actions button{min-height:32px}
 @media(max-width:480px){#routeModal .preset-impact-actions button{width:100%}}
 @media(max-width:480px){#routeModal .preset-impact{padding:8px}#routeModal .preset-impact th,#routeModal .preset-impact td{padding:6px 3px}}
 @media(forced-colors:active){#routeModal .preset-impact,#routeModal .preset-impact th,#routeModal .preset-impact td{border-color:CanvasText}#routeModal .preset-impact td[data-change="yes"]{color:CanvasText}}
@@ -1078,12 +1078,38 @@
       }
       body > header { box-shadow: none; }
     </style>
+
+    <style data-component-sizes>
+      /* Component sizes: docs/design/COMPONENT_SIZES.md */
+      :root { --size-bar:52px; --size-control:32px; --size-primary:36px; --size-input:36px; --size-touch:44px; }
+      body > header { box-sizing:border-box; height:var(--size-bar); min-height:var(--size-bar); padding:0 20px; display:flex; flex-direction:column; justify-content:center; align-items:stretch; }
+      body > header .header-row { width:100%; margin:0; }
+      body > header h1 { font-size:16px; }
+      body > header img[alt="Pierloom logo"] { height:28px !important; }
+      body > header .btn, body > header .tab { height:var(--size-control); padding:0 10px; font-size:14px; display:inline-flex; align-items:center; }
+      button, .btn { min-height:var(--size-control); padding:5px 12px; font-size:14px; }
+      button.primary { min-height:var(--size-primary); }
+      input[type=text], input[type=number], input[type=url], input:not([type]), select, textarea { min-height:var(--size-input); padding:6px 10px; box-sizing:border-box; }
+      .modal-header h2 { font-size:18px; }
+      .modal-close { width:var(--size-control); height:var(--size-control); min-height:var(--size-control); padding:0; }
+      .dialog-footer button, #routeModal button, #routeModal .route-advanced summary { min-height:var(--size-control); }
+      #routeModal .project-intake-icon { width:32px; height:32px; flex-basis:32px; border-radius:9px; }
+      .toast .toast-dismiss { flex-basis:var(--size-control); width:var(--size-control); height:var(--size-control); font-size:20px; }
+      @media (max-width:899px) {
+        body > header { height:auto; min-height:var(--size-bar); padding:4px 12px; }
+        body > header .btn, body > header .tab, .workspace-menu:not([hidden]) { height:var(--size-touch); }
+        button, .btn, button.primary, .dialog-footer button, #routeModal button, #routeModal .project-entry-actions button, #routeModal .project-proposal-actions button, #routeModal .connection-checklist-foot button, #routeModal .preset-impact-actions button, #routeModal .route-advanced summary, #routeModal .project-address-action, #routeModal #routeAuthorizationJump { min-height:var(--size-touch); }
+        input[type=text], input[type=number], input[type=url], input[type=file], input:not([type]), select, textarea, #routeModal #routeProjectFile { min-height:var(--size-touch); font-size:16px; }
+        .checkbox-row, #routeModal .checkbox-row { min-height:var(--size-touch); }
+        .toast .toast-dismiss, .modal-close { width:var(--size-touch); height:var(--size-touch); flex-basis:var(--size-touch); }
+      }
+    </style>
   </head>
   <body data-page="dashboard">
     <header>
       <div class="header-row">
         <h1>
-          <img src="/status/assets/logo.svg" alt="Pierloom logo" style="height:40px;vertical-align:middle;"/>
+          <img src="/status/assets/logo.svg" alt="Pierloom logo" style="height:28px;vertical-align:middle;"/>
           <span class="brand">pierloom</span>
         </h1>
         <div class="header-actions">
@@ -1249,7 +1275,7 @@
           <span>Results</span>
           <span id="statusBadge" class="status-badge idle">Idle</span>
         </h2>
-        <button id="btnExplain" type="button" hidden style="min-height:44px;margin-bottom:10px">Ask Calliope why</button>
+        <button id="btnExplain" type="button" hidden style="min-height:32px;margin-bottom:10px">Ask Calliope why</button>
         <div id="routeDoctor" class="info-box" role="status" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:10px" hidden></div>
         <div id="output" class="result-content empty">
           <div style="font-size:16px;font-weight:600;margin-bottom:8px">Ready to use tools</div>

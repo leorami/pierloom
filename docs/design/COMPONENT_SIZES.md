@@ -1,0 +1,38 @@
+# Component sizes
+
+Owner direction, 2026-12-23: go Origin-wide with social media component size practices. Controls were too large. This page is written so other Origin projects can copy the numbers.
+
+## Scale
+
+| Part | Size |
+| --- | --- |
+| Top bar | 52px on every page. The brand mark is 28px. |
+| Buttons, tabs, selects, menu rows | 32px tall, 14px text, 8px radius |
+| Primary action | 36px tall |
+| Icon buttons | 32px, 18px icon |
+| Search and text fields | 36px tall. On phones the text stays 16px so iOS does not zoom. |
+| Message composer | 40px, growing to 132px |
+| Chips | 24px. A chip you can press is 28px. |
+| Dialog buttons | 32px. The main button is 36px. |
+| Type | page title 20, card title 16, body 14, secondary 13, nothing under 12 |
+| Cards | 16px padding, 12px on phones, 12px gaps, 12px radius |
+
+## Touch
+
+- Desktop: a control is at least 32px tall.
+- Phone and tablet (899px and narrower): the tappable area is at least 44px. The painted control may be smaller when that 44px area is still the target.
+- A row that holds a checkbox or radio is as tall as its tappable area.
+- WCAG 2.2 AA asks for 24px. This scale stays above that.
+
+## Where it lives
+
+- Shared pages: the size variables and rules are the last layer of the current `status/common.v230-*.css`.
+- Pages that do not load that file (`dashboard/public/index.html`, `status/login.html`, `status/index.html`) carry the same sizes in their own styles.
+- `tests/visuals/test_component_sizes_browser.py` measures every visible control on each page and fails when one grows past the scale.
+
+## How to copy it
+
+1. Set the sizes once, as variables.
+2. Change the rules that set sizes. Do not add a second rule on top of an old one.
+3. Keep the tappable area at 44px on phones, even when the painted control is smaller.
+4. Measure the running pages at desktop and phone widths before calling it done.

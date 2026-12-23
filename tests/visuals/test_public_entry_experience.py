@@ -157,8 +157,9 @@ class PublicEntryExperienceTests(unittest.TestCase):
                                  else page.get_by_role("button",name="Sign in",exact=True))
                         expect(control).to_be_visible()
                         box=control.bounding_box()
-                        self.assertGreaterEqual(box["width"],44)
-                        self.assertGreaterEqual(box["height"],44)
+                        touch = 32 if width > 899 else 44
+                        self.assertGreaterEqual(box["width"], touch)
+                        self.assertGreaterEqual(box["height"], touch)
                         self.assertGreaterEqual(box["x"],0)
                         self.assertLessEqual(box["x"]+box["width"],width+1)
                         self.assertLessEqual(box["y"]+box["height"],height)
