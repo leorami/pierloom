@@ -177,9 +177,8 @@ header h1 .brand {
 .ai-drawer {
   position: fixed;
   right: var(--aiGutter);
-  top: 88px;  /* JS measures the visible header */
-  bottom: 16px;
-  box-sizing: border-box;
+  top: 88px;  /* Default; JS calculates based on header height */
+  height: calc(100vh - 120px);  /* Default; JS ensures equal gaps */
   width: var(--aiWidth);
   padding: 8px;
   z-index: 2005;  /* Above most content but below modals */
@@ -682,26 +681,15 @@ body.ai-open[data-page="reports"] .container {
 
 /* Mobile/tablet: drawer becomes bottom sheet */
 @media (max-width: 768px) {
-  body.ai-open[data-page="status"] .content,
-  body.ai-open[data-page="health"] .container,
-  body.ai-open[data-page="reports"] .container {
-    max-width: revert !important;
-    margin-inline: auto !important;
-    padding-right: revert !important;
-  }
-
   .ai-drawer {
     left: 12px;
     right: 12px;
+    top: auto;
     bottom: 12px;
     width: auto;
+    height: min(50vh, calc(100vh - 120px));
     border-radius: 12px;
   }
-
-  .ai-drawer .ai-header,
-  .ai-drawer .ai-meta { flex-wrap: wrap; }
-  .ai-drawer .ai-content { overflow: auto; }
-  .ai-drawer .ai-chat { min-height: 80px; }
 
   .ai-drawer.collapsed {
     transform: translateY(calc(100% + 24px));
@@ -908,8 +896,6 @@ select:focus-visible {
 .ai-consent-choice{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.35;min-height:44px}
 .ai-consent-choice input{width:1.1rem;height:1.1rem;margin-top:2px;flex:0 0 auto}
 .ai-consent-note,.ai-attribution{margin:0;color:var(--muted);font-size:12px;line-height:1.35}
-.ai-consent-note > summary{width:fit-content;max-width:100%;padding-block:5px;color:var(--lnk);cursor:pointer}
-.ai-consent-note > p{margin:4px 0 0;overflow-wrap:anywhere}
 .ai-attribution{margin-top:6px}
 
 /* V223 application cards. Uses existing theme variables for light and dark. */
@@ -1107,3 +1093,18 @@ input[type="radio"]:disabled {
 }
 .toast.error { border-left-color: var(--err, #ef4444); }
 .toast.warning { border-left-color: var(--warn, #f59e0b); }
+
+.ai-consent-note > summary{width:fit-content;max-width:100%;padding-block:5px;color:var(--lnk);cursor:pointer}
+.ai-consent-note > p{margin:4px 0 0;overflow-wrap:anywhere}
+
+/* The drawer runs from the measured header to the bottom edge, so the composer stays in view. */
+.ai-drawer{height:auto;bottom:16px;box-sizing:border-box}
+@media (max-width:768px){
+  body.ai-open[data-page="status"] .content,
+  body.ai-open[data-page="health"] .container,
+  body.ai-open[data-page="reports"] .container{max-width:revert !important;margin-inline:auto !important;padding-right:revert !important}
+  .ai-drawer{top:88px;bottom:12px;height:auto}
+  .ai-drawer .ai-header,.ai-drawer .ai-meta{flex-wrap:wrap}
+  .ai-drawer .ai-content{overflow:auto}
+  .ai-drawer .ai-chat{min-height:80px}
+}
