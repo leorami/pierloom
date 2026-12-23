@@ -17,17 +17,25 @@ const {createExclusiveHostWorkerService}=require('../utils/rc2-exclusive-host-wo
 const {createPendingOnlyHostWorker}=require('../utils/rc2-pending-host-worker.cjs');
 function invalid(){throw Error('INVALID_HOST_WORKER_INVOCATION');}
 /**
- * Lets the API see that a reload request will be answered. The file sits beside
- * the spool in the shared directory and holds only a timestamp.
+ * Lets the API see that a reload request would be answered. It is written only
+ * while the pinned proxy still attests, so a replaced container or changed
+ * mounts read as "not running" before anyone approves a change. The file sits
+ * beside the spool in the shared directory and holds only a timestamp.
  */
-function heartbeat(spoolDirectory,everyMs=2000){
+function heartbeat(spoolDirectory,attest,everyMs=5000){
  const file=path.join(path.dirname(spoolDirectory),'worker-heartbeat');
- let last=0;
+ let last=0,busy=false;
  return ()=>{
   const now=Date.now();
-  if(now-last<everyMs)return;
-  last=now;
-  fs.writeFileSync(file,new Date(now).toISOString()+'\n',{mode:0o600});
+  if(busy||now-last<everyMs)return;
+  busy=true;last=now;
+  Promise.resolve().then(attest)
+   .then(ready=>{
+    if(ready===true)fs.writeFileSync(file,new Date().toISOString()+'\n',{mode:0o600});
+    else fs.rmSync(file,{force:true});
+   })
+   .catch(()=>{})
+   .finally(()=>{busy=false;});
  };
 }
 async function runExplicitHostWorker({mode,pinPath,signal,deps={}}={}){
@@ -47,7 +55,7 @@ async function runExplicitHostWorker({mode,pinPath,signal,deps={}}={}){
  const original=makeWorker(pin);
  const queue=makeQueue({spoolDirectory:pin.spoolDirectory,leaseDirectory:pin.leaseDirectory,worker:original});
  const service=createExclusiveHostWorkerService({leaseDirectory:pin.leaseDirectory,worker:queue,pollMs:250,
-  onTick:heartbeat(pin.spoolDirectory)});
+  onTick:heartbeat(pin.spoolDirectory,()=>original.driver?original.driver.attest():false)});
  return mode==='scan-once'?await service.runOnce():await service.runUntilStopped({signal});
 }
 module.exports={runExplicitHostWorker};
