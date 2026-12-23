@@ -71,6 +71,23 @@ class ChoiceControls(unittest.TestCase):
             self.assertEqual(radio.evaluate("el => getComputedStyle(el).appearance"), "auto")
         self.assertNotEqual(borders["dark"], borders["light"])
 
+    def test_detail_radios_stay_round_and_keep_a_touch_sized_label(self):
+        for width, height in ((1365, 900), (1024, 900), (390, 844), (320, 640)):
+            page = self.session.open("/status/status.html", width, height, "dark", ready="header")
+            page.locator("#detailLevel input").first.wait_for(timeout=8000)
+            boxes = page.locator("#detailLevel input").evaluate_all(
+                """inputs => inputs.map(input => ({
+                  radio: input.getBoundingClientRect().toJSON(),
+                  label: input.closest('label').getBoundingClientRect().height
+                }))"""
+            )
+            self.assertEqual(len(boxes), 3)
+            for box in boxes:
+                self.assertAlmostEqual(box["radio"]["width"], box["radio"]["height"], delta=0.5, msg=(width, box))
+                self.assertLessEqual(box["radio"]["height"], 20, (width, box))
+                self.assertGreaterEqual(box["label"], 44, (width, box))
+            self.session.close_page()
+
     def test_routes_dialog_scrolls_the_body_and_keeps_the_footer(self):
         for width, height in ((1365, 900), (390, 844)):
             page = self.session.open("/dashboard/", width, height, "dark", ready="dashboard")
