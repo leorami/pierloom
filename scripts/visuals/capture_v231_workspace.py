@@ -345,6 +345,7 @@ def main() -> None:
             page = session.open("/status/status.html", width, height, theme)
             page.wait_for_selector(".app-card", timeout=8000)
             page.locator("#calliopeOpen").click()
+            page.locator("#aiToolsBtn").click()
             # A mounted checkbox can be offscreen during the drawer transition.
             # Require an actual visible, unobstructed, settled consent state.
             page.wait_for_function("""() => {
