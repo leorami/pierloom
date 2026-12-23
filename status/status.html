@@ -654,7 +654,7 @@
         *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
       }
     </style>
-    <link rel="stylesheet" href="/status/common.v230-6796b1202962.css" data-dtp-shared-style="v230" />
+    <link rel="stylesheet" href="/status/common.v230-e64c0fa62957.css" data-dtp-shared-style="v230" />
     <style>
       /* Approved Applications experience: evidence-first, stable order, quiet cards. */
       body[data-page="status"] .container{max-width:1380px}
@@ -766,7 +766,7 @@
       }
     </style>
     <script src="/status/config.js"></script>
-    <script src="/status/common.v230-b3b9857c1891.js"></script>
+    <script src="/status/common.v230-a406fb89fdcb.js"></script>
   
     <style data-workspace-grammar>
       body > header nav[aria-label="Workspace"] a {
@@ -878,7 +878,10 @@
                   <input type="checkbox" id="aiLocalModelConsent" aria-describedby="aiLocalModelDisclosure">
                   Use local AI for this question (read-only)
                 </label>
-                <p class="ai-consent-note" id="aiLocalModelDisclosure">This question, limited same-session context, and selected local evidence are sent to the local model configured on this proxy host. That is local processing, not zero transfer, and it cannot heal.</p>
+                <details class="ai-consent-note">
+                  <summary>What gets sent?</summary>
+                  <p id="aiLocalModelDisclosure">This question, limited same-session context, and selected local evidence are sent to the local model configured on this proxy host. That is local processing, not zero transfer, and it cannot heal.</p>
+                </details>
               </div>
               <div class="ai-actions">
                 <button class="btn" id="aiCopyBtn" title="Copy conversation to clipboard">Copy</button>
@@ -2194,8 +2197,13 @@
           health.className = 'app-card-health';
           health.dataset.attention = card.disposition === 'transport' ? 'transport' : (card.attention || 'unknown');
           let label = card.disposition === 'transport' ? 'Transport problem' : (APP_ATTENTION_LABEL[card.attention] || 'Unknown');
-          if (projected.freshness === 'stale') label += ' · stale scan';
-          else if (projected.freshness === 'unknown') label += ' · scan time unknown';
+          if (projected.freshness === 'stale') {
+            health.dataset.attention = 'stale';
+            label = 'Older scan: ' + label;
+          } else if (projected.freshness === 'unknown') {
+            health.dataset.attention = 'unknown';
+            label += ' · scan time unknown';
+          }
           health.textContent = label;
           const heading = document.createElement('div');
           heading.className = 'app-card-heading';
@@ -3403,11 +3411,14 @@
         appendText(conflictsDiv, 'p',
           'Historical scan evidence - not live routing authority. No configuration changes can be made from this report.');
         const countText = total === null ? 'Reported conflict count unavailable' : 'Reported conflict count: ' + total;
-        const detailText = (conflicts.length === 0 || warnings.length !== conflicts.length || (total !== null && total !== conflicts.length))
-          ? ' Some details unavailable.'
-          : '';
+        const detailText = conflicts.length === 0
+          ? ' Route details unavailable.'
+          : (warnings.length !== conflicts.length || (total !== null && total !== conflicts.length))
+            ? ' Some details unavailable.'
+            : '';
         appendText(summaryParent, 'p', countText + '.' + detailText);
-        appendText(conflictsDiv, 'p', 'Decoded route details: ' + conflicts.length);
+        appendText(conflictsDiv, 'p', 'Decoded route details: ' + conflicts.length +
+          (conflicts.length === 0 ? '. This scan cannot confirm a current conflict.' : ''));
 
         for (const conflict of conflicts) {
           const item = document.createElement('div');
