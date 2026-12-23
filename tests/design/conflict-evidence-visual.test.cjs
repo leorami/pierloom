@@ -42,7 +42,7 @@ test('exact reported path and selection, no inferred health',()=>{
 });
 test('repeat render does not duplicate evidence',()=>{const h=setup();h.render(sample);h.render(sample);assert.equal(h.rows().length,2)});
 test('partial and unknown counts remain explicit',()=>{const h=setup();h.render({nginxWarnings:[warning,'invalid']});assert.match(h.ids.conflictSummary.textContent,/count unavailable/);assert.match(h.ids.conflictSummary.textContent,/Some details unavailable/);assert.equal(h.rows().length,2)});
-test('duplicate route ambiguity is not visualized',()=>{const h=setup();h.render({nginxConflicts:{totalConflicts:2},nginxWarnings:[warning,warning]});assert.equal(h.rows().length,0);assert.match(h.ids.conflictSummary.textContent,/Some details unavailable/)});
+test('duplicate route ambiguity is not visualized',()=>{const h=setup();h.render({nginxConflicts:{totalConflicts:2},nginxWarnings:[warning,warning]});assert.equal(h.rows().length,0);assert.match(h.ids.conflictSummary.textContent,/Route details unavailable/)});
 test('malformed filename is rejected',()=>{const h=setup();h.render({nginxWarnings:['Route /studio/: NEW CONFLICT - <img>.conf wins (first config) over other.conf']});assert.equal(h.rows().length,0)});
 test('existing dismissal and fixed assistance request preserved',()=>{const h=setup();h.render(sample);h.ids.conflictAckBtn.onclick();assert(h.ids.conflictCard.classList.contains('hidden'));assert.match(h.toast(),/dismissed/);h.ids.conflictFixBtn.onclick();assert.equal(h.asked(),1);assert.match(h.ids.aiQuery.value,/without making any changes/)});
 test('empty report hides card',()=>{const h=setup();h.render({nginxWarnings:[]});assert(h.ids.conflictCard.classList.contains('hidden'))});

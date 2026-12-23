@@ -12,7 +12,7 @@ const fsp=require('node:fs/promises');
 const os=require('node:os');
 const path=require('node:path');
 const {execFile}=require('node:child_process');
-const {parseBundle}=require('./calliope-route-observer.cjs');
+const {parseBundle,routeFromSpec}=require('./calliope-route-observer.cjs');
 const {proposeRepair}=require('./calliope-first-safe-heal.cjs');
 const {runOwnerNextjsRedirectHealSkill}=require('./calliope-owner-nextjs-heal-skill.cjs');
 
@@ -47,23 +47,38 @@ async function generatePreview({root}){
 
 /** Location blocks that differ between two bundles, ignoring order and comments. */
 function diffBundles(live,next){
- const index=text=>new Map(parseBundle(text).map(b=>[`${b.spec} (${b.source||'proxy'})`,b.lines.join('\n')]));
+ const routes=new Map();
+ const index=text=>new Map(parseBundle(text).map(b=>{
+  const key=`${b.spec} (${b.source||'proxy'})`;
+  routes.set(key,routeFromSpec(b.spec));
+  return [key,b.lines.join('\n')];
+ }));
  const a=index(live),b=index(next),changes=[];
+ const change=(type,location,lines)=>changes.push({type,location,route:routes.get(location),lines});
  for(const [key,body] of b){
-  if(!a.has(key))changes.push({type:'add',location:key,lines:body.split('\n').map(l=>'+ '+l)});
+  if(!a.has(key))change('add',key,body.split('\n').map(l=>'+ '+l));
   else if(a.get(key)!==body){
    const before=new Set(a.get(key).split('\n')),after=new Set(body.split('\n'));
-   changes.push({type:'change',location:key,lines:[
+   change('change',key,[
     ...[...before].filter(l=>!after.has(l)).map(l=>'- '+l),
-    ...[...after].filter(l=>!before.has(l)).map(l=>'+ '+l)]});
+    ...[...after].filter(l=>!before.has(l)).map(l=>'+ '+l)]);
   }
  }
- for(const [key,body] of a)if(!b.has(key))changes.push({type:'remove',location:key,lines:body.split('\n').map(l=>'- '+l)});
+ for(const [key,body] of a)if(!b.has(key))change('remove',key,body.split('\n').map(l=>'- '+l));
  return changes;
 }
 const describeChanges=changes=>changes.slice(0,8).flatMap(c=>[
  `${c.type==='add'?'Add':c.type==='remove'?'Remove':'Change'} location ${c.location}`,
  ...c.lines.slice(0,6).map(l=>'  '+l)]).concat(changes.length>8?[`…and ${changes.length-8} more blocks`]:[]);
+
+/** Public paths a set of bundle changes touches, one entry each. */
+function affectedRoutes(changes){
+ const seen=new Map();
+ for(const c of changes)if(c.route&&!seen.has(c.route))seen.set(c.route,c.type);
+ return [...seen].slice(0,8).map(([route,type])=>({route,type}));
+}
+const answered=seen=>seen.map(d=>`${d.route} ${d.status===null?'gives no answer':'answers '+d.status}`+
+ (d.failing&&d.type!=='remove'&&d.loaded?` (${d.title.toLowerCase()})`:'')).join(', ');
 
 function createCalliopeFixDesk({root,artifactsDir,doctor,lessons,mutation,reviewGate,
  heartbeatFile,preview=generatePreview,now=Date.now,settleMs=750}={}){
@@ -128,7 +143,7 @@ function createCalliopeFixDesk({root,artifactsDir,doctor,lessons,mutation,review
    out.push({kind:'regenerate-routes',appName:BUNDLE_TICKET_NAME,slug:slug(route),
     beforeSha256:sha(live),afterSha256:sha(next),
     title:'Regenerate routes from your route files and reload nginx',
-    changes:describeChanges(changes),reviewed:JSON.stringify(changes),
+    changes:describeChanges(changes),reviewed:JSON.stringify(changes),affected:affectedRoutes(changes),
     undo:'Put back the route bundle as it is now and reload nginx. Your route files are not edited.',
     diagnosis:touched||{route,cause:'NOT_LOADED',title:'Route files changed but were not generated',
      evidence:['The route files no longer match the generated bundle.'],source:null,status:null,failing:true}});
@@ -158,10 +173,26 @@ function createCalliopeFixDesk({root,artifactsDir,doctor,lessons,mutation,review
 
  const fail=(httpStatus,code,message)=>({httpStatus,ok:false,code,message,changed:false});
 
+ const settle=()=>settleMs?new Promise(resolve=>setTimeout(resolve,settleMs)):undefined;
  async function verify(route){
-  if(settleMs)await new Promise(resolve=>setTimeout(resolve,settleMs));
-  return route==='/routes/'?{route,cause:'HEALTHY',status:null,failing:false,title:'Routes regenerated',evidence:[]}:
-   doctor.diagnose(route);
+  await settle();
+  return doctor.diagnose(route);
+ }
+ /**
+  * A regeneration is proven by asking the proxy about each path it touched.
+  * A 404 on an added or changed path means nginx is not serving it, unless the
+  * app itself is the one answering 404.
+  */
+ async function probe(affected){
+  await settle();
+  const seen=[];
+  for(const {route,type} of affected){
+   const d=await doctor.diagnose(route);
+   const loaded=type==='remove'||(d.status!==null&&d.cause!=='NOT_LOADED'&&
+    (d.status!==404||d.cause==='APP_NOT_FOUND'));
+   seen.push({route,type,status:d.status,cause:d.cause,title:d.title,failing:d.failing,loaded});
+  }
+  return seen;
  }
 
  function currentSha(p){
@@ -198,17 +229,29 @@ function createCalliopeFixDesk({root,artifactsDir,doctor,lessons,mutation,review
   }
   if(!result.ok)return fail(result.httpStatus||503,result.code||'APPLY_FAILED',
    'The fix did not apply and the previous files were restored.');
-  const after=await verify(before.route);
-  const fixedNow=!after.failing;
+  let after,fixedNow,message;
+  const affected=p.affected||[];
+  if(p.kind==='regenerate-routes'){
+   const seen=await probe(affected);
+   fixedNow=seen.every(d=>d.loaded);
+   after=seen.find(d=>!d.loaded)||seen.find(d=>d.failing&&d.type!=='remove')||seen[0]||
+    {cause:'HEALTHY',status:null,title:'Routes regenerated'};
+   message=!seen.length?'Done. nginx reloaded the regenerated routes. No public path changed, so there was nothing to test.':
+    fixedNow?`Done. I tested it: ${answered(seen)}. I saved this as a lesson.`:
+     `The change applied, but the proxy is not serving it yet: ${answered(seen)}. You can undo it.`;
+  }else{
+   after=await verify(before.route);
+   fixedNow=!after.failing;
+   message=fixedNow?`Done. ${before.route} was "${before.title}" and is now "${after.title}"${after.status?` (${after.status})`:''}. I saved this as a lesson.`:
+    `The change applied, but ${before.route} is still "${after.title}". ${undo?'You can undo it.':''}`;
+  }
   const entry={id:crypto.randomBytes(8).toString('hex'),kind:p.kind,title:p.title,route:before.route,
    appliedAt:new Date(now()).toISOString(),before:{cause:before.cause,status:before.status??null},
-   after:{cause:after.cause,status:after.status??null},verified:fixedNow,undone:false,undo};
+   after:{cause:after.cause,status:after.status??null},verified:fixedNow,undone:false,undo,affected};
   saveHistory([entry,...history()]);
   if(fixedNow)lessons.solved({diagnosis:before,fixKind:p.kind,fix:p.title,after});
   return {httpStatus:200,ok:true,changed:true,verified:fixedNow,fixId:entry.id,canUndo:!!undo,
-   before:entry.before,after:entry.after,
-   message:fixedNow?`Done. ${before.route} was "${before.title}" and is now "${after.title}"${after.status?` (${after.status})`:''}. I saved this as a lesson.`:
-    `The change applied, but ${before.route} is still "${after.title}". ${undo?'You can undo it.':''}`};
+   before:entry.before,after:entry.after,message};
  }
 
  async function undo({fixId}){
@@ -226,10 +269,18 @@ function createCalliopeFixDesk({root,artifactsDir,doctor,lessons,mutation,review
    await manager.restoreBundle({data,expectedCurrentSha256:entry.undo.expectedSha});
   if(!result.ok)return fail(result.httpStatus||503,result.code||'UNDO_FAILED',
    result.httpStatus===409?'The files changed after that fix, so I did not undo it.':'The undo did not apply.');
-  const after=await verify(entry.route);
+  let message;
+  if(entry.kind==='regenerate-routes'){
+   // The paths the fix added are expected to disappear again, and vice versa.
+   const seen=await probe((entry.affected||[]).map(a=>({route:a.route,type:'remove'})));
+   message=seen.length?`Undone. I tested it: ${answered(seen)}.`:'Undone. The previous routes are back.';
+  }else{
+   const after=await verify(entry.route);
+   message=`Undone. ${entry.route} is now "${after.title}"${after.status?` (${after.status})`:''}.`;
+  }
   entry.undone=true;entry.undoneAt=new Date(now()).toISOString();entry.undo=null;
   saveHistory(entries);
-  return {httpStatus:200,ok:true,changed:true,message:`Undone. ${entry.route} is now "${after.title}"${after.status?` (${after.status})`:''}.`};
+  return {httpStatus:200,ok:true,changed:true,message};
  }
 
  const publicHistory=()=>history().map(({undo,...rest})=>({...rest,canUndo:!!undo}));
