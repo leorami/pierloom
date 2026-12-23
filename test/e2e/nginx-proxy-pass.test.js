@@ -92,7 +92,7 @@ it('should correctly proxy /devproxy/api/config/ paths through nginx', async () 
 
 it('should verify nginx config does not have trailing slash on apps proxy_pass', () => {
   try {
-    const config = execSync('cat /Users/leorami/Development/dev-tunnel-proxy/config/default.conf', { encoding: 'utf8' });
+    const config = require('fs').readFileSync(require('path').resolve(__dirname, '../../config/default.conf'), 'utf8');
     
     // Find the apps location block
     const appsBlock = config.match(/location \^~ \/devproxy\/api\/apps\/ \{[\s\S]*?proxy_pass[^;]+;/);
@@ -124,7 +124,7 @@ it('should verify nginx config does not have trailing slash on apps proxy_pass',
 
 it('should verify all API proxy_pass directives use deferred DNS resolution', () => {
   try {
-    const config = execSync('cat /Users/leorami/Development/dev-tunnel-proxy/config/default.conf', { encoding: 'utf8' });
+    const config = require('fs').readFileSync(require('path').resolve(__dirname, '../../config/default.conf'), 'utf8');
     
     // Find all location blocks for /devproxy/api/
     const apiBlocks = config.match(/location [^{]+ \/devproxy\/api\/[^{]+\{[\s\S]*?\n  \}/g) || [];
