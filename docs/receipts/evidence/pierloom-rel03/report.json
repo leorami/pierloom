@@ -1,0 +1,481 @@
+{
+  "source": "6e388e2760886bff6e0be607dfe99c4b798673fc",
+  "cases": [
+    {
+      "label": "desktop-light",
+      "width": 1365,
+      "height": 900,
+      "theme": "light",
+      "forced": false,
+      "enlarge": false,
+      "openedFocus": "routeProjectTitle",
+      "openedTitle": "Start with your project",
+      "discovered": {
+        "projectName": "studio",
+        "projectPath": "/studio/",
+        "installDisabled": true,
+        "createDisabled": true
+      },
+      "shots": [
+        {
+          "file": "desktop-light-project.png",
+          "width": 1365,
+          "height": 900,
+          "bytes": 209391,
+          "sha256": "a45e16280eef86afa6927b1d03fb11c0a7457c46016b7dbe031e63bb050a28d7"
+        },
+        {
+          "file": "desktop-light-address.png",
+          "width": 1365,
+          "height": 900,
+          "bytes": 209230,
+          "sha256": "286b0f673efa522619d26ba158660d53bef8f0fee4668934890efe952db0948c"
+        },
+        {
+          "file": "desktop-light-reviewed.png",
+          "width": 1365,
+          "height": 900,
+          "bytes": 227406,
+          "sha256": "07a86bb3e030ada09b9550d0d1bf3ed990910fa3bee2bd9d6d62e11a8484b0f1"
+        },
+        {
+          "file": "desktop-light-authorized.png",
+          "width": 1365,
+          "height": 900,
+          "bytes": 217639,
+          "sha256": "29997aeb8524202746dc1b2bc0611746e9d4a1c88cca028e98bffdce116ad37a"
+        },
+        {
+          "file": "desktop-light-installed.png",
+          "width": 1365,
+          "height": 900,
+          "bytes": 217034,
+          "sha256": "67e9932567e4ac82aaa0600e3a78cde7fbc8ccc6bd7cbdf68bf43f3f94d298b4"
+        }
+      ],
+      "addressPreview": "http://studio-web:5173",
+      "reviewed": {
+        "title": "Start with your project",
+        "focus": "routeReviewMessage",
+        "projectName": "studio",
+        "projectPath": "/studio/",
+        "addressPreview": "The service address below will not be replaced.",
+        "addressState": "preserved",
+        "upstream": "http://studio-web:5173",
+        "draftPath": "/studio/",
+        "reviewedPath": "/studio/",
+        "reviewedUpstream": "http://studio-web:5173",
+        "reviewMessage": "Review ready: /studio/ \u2192 http://studio-web:5173. No route installed. Returned path and service address match the submitted values. Check the installation option only if this connection and its possible exposure are intended.",
+        "actionTitle": "Installation not selected",
+        "installDisabled": false,
+        "installChecked": false,
+        "createDisabled": true,
+        "installName": "Install this reviewed route (may expose it through the existing tunnel)",
+        "headerInModal": true,
+        "footerInModal": true,
+        "footerInViewport": true,
+        "noHorizontalOverflow": true,
+        "consentHeight": 44.390625
+      },
+      "authorized": {
+        "installChecked": true,
+        "createDisabled": false,
+        "footerInModal": true,
+        "footerInViewport": true,
+        "noHorizontalOverflow": true,
+        "consentHeight": 44.390625
+      },
+      "installedPosts": 1
+    },
+    {
+      "label": "mobile-light",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "forced": false,
+      "enlarge": false,
+      "openedFocus": "routeProjectTitle",
+      "openedTitle": "Start with your project",
+      "discovered": {
+        "projectName": "studio",
+        "projectPath": "/studio/",
+        "installDisabled": true,
+        "createDisabled": true
+      },
+      "shots": [
+        {
+          "file": "mobile-light-project.png",
+          "width": 390,
+          "height": 844,
+          "bytes": 82113,
+          "sha256": "67196b92690dc810b6504e21b5ab0f1fc04ed518372461c4615e41a070eafae3"
+        },
+        {
+          "file": "mobile-light-address.png",
+          "width": 390,
+          "height": 844,
+          "bytes": 81442,
+          "sha256": "99788b0ac169a3e2879c6a8aac40820cb7cce291faa84e26e8db6d79c19b5d31"
+        },
+        {
+          "file": "mobile-light-reviewed.png",
+          "width": 390,
+          "height": 844,
+          "bytes": 90843,
+          "sha256": "789924c69f85d28f043959523c2a44372290d9ee5bf5d10ff123946f053bc04b"
+        },
+        {
+          "file": "mobile-light-authorized.png",
+          "width": 390,
+          "height": 844,
+          "bytes": 83148,
+          "sha256": "566d72204109e6f1b7ffc0ce3c9de1ba1fd145b724bc07470da253d6f412531e"
+        }
+      ],
+      "addressPreview": "http://studio-web:5173",
+      "reviewed": {
+        "title": "Start with your project",
+        "focus": "routeReviewMessage",
+        "projectName": "studio",
+        "projectPath": "/studio/",
+        "addressPreview": "The service address below will not be replaced.",
+        "addressState": "preserved",
+        "upstream": "http://studio-web:5173",
+        "draftPath": "/studio/",
+        "reviewedPath": "/studio/",
+        "reviewedUpstream": "http://studio-web:5173",
+        "reviewMessage": "Review ready: /studio/ \u2192 http://studio-web:5173. No route installed. Returned path and service address match the submitted values. Check the installation option only if this connection and its possible exposure are intended.",
+        "actionTitle": "Installation not selected",
+        "installDisabled": false,
+        "installChecked": false,
+        "createDisabled": true,
+        "installName": "Install this reviewed route (may expose it through the existing tunnel)",
+        "headerInModal": true,
+        "footerInModal": true,
+        "footerInViewport": true,
+        "noHorizontalOverflow": true,
+        "consentHeight": 89.171875
+      },
+      "authorized": {
+        "installChecked": true,
+        "createDisabled": false,
+        "footerInModal": true,
+        "footerInViewport": true,
+        "noHorizontalOverflow": true,
+        "consentHeight": 89.171875
+      }
+    },
+    {
+      "label": "compact-light",
+      "width": 320,
+      "height": 640,
+      "theme": "light",
+      "forced": false,
+      "enlarge": false,
+      "openedFocus": "routeProjectTitle",
+      "openedTitle": "Start with your project",
+      "discovered": {
+        "projectName": "studio",
+        "projectPath": "/studio/",
+        "installDisabled": true,
+        "createDisabled": true
+      },
+      "shots": [
+        {
+          "file": "compact-light-project.png",
+          "width": 320,
+          "height": 640,
+          "bytes": 57519,
+          "sha256": "85e7a48cbff8196cdc40e443f141b95fff1e57bfa32e59538d0d444701b2a100"
+        },
+        {
+          "file": "compact-light-address.png",
+          "width": 320,
+          "height": 640,
+          "bytes": 57260,
+          "sha256": "01066a21b4c329205a18a3ffb4aae6b32dbc27b6433dc8c4e4e346468a5e83db"
+        },
+        {
+          "file": "compact-light-reviewed.png",
+          "width": 320,
+          "height": 640,
+          "bytes": 63656,
+          "sha256": "5a5568066b6634cb31c88ee7f7bdaea48e01452fd9a97f71aaef9109f8750757"
+        },
+        {
+          "file": "compact-light-authorized.png",
+          "width": 320,
+          "height": 640,
+          "bytes": 61306,
+          "sha256": "16822f3b0b2869861488131e625666c30c93decf21305cad147ace2b4ce4e66f"
+        }
+      ],
+      "addressPreview": "http://studio-web:5173",
+      "reviewed": {
+        "title": "Start with your project",
+        "focus": "routeReviewMessage",
+        "projectName": "studio",
+        "projectPath": "/studio/",
+        "addressPreview": "The service address below will not be replaced.",
+        "addressState": "preserved",
+        "upstream": "http://studio-web:5173",
+        "draftPath": "/studio/",
+        "reviewedPath": "/studio/",
+        "reviewedUpstream": "http://studio-web:5173",
+        "reviewMessage": "Review ready: /studio/ \u2192 http://studio-web:5173. No route installed. Returned path and service address match the submitted values. Check the installation option only if this connection and its possible exposure are intended.",
+        "actionTitle": "Installation not selected",
+        "installDisabled": false,
+        "installChecked": false,
+        "createDisabled": true,
+        "installName": "Install this reviewed route (may expose it through the existing tunnel)",
+        "headerInModal": true,
+        "footerInModal": true,
+        "footerInViewport": true,
+        "noHorizontalOverflow": true,
+        "consentHeight": 111.5625
+      },
+      "authorized": {
+        "installChecked": true,
+        "createDisabled": false,
+        "footerInModal": true,
+        "footerInViewport": true,
+        "noHorizontalOverflow": true,
+        "consentHeight": 111.5625
+      }
+    },
+    {
+      "label": "short-light",
+      "width": 320,
+      "height": 480,
+      "theme": "light",
+      "forced": false,
+      "enlarge": false,
+      "openedFocus": "routeProjectTitle",
+      "openedTitle": "Start with your project",
+      "discovered": {
+        "projectName": "studio",
+        "projectPath": "/studio/",
+        "installDisabled": true,
+        "createDisabled": true
+      },
+      "shots": [
+        {
+          "file": "short-light-project.png",
+          "width": 320,
+          "height": 480,
+          "bytes": 45464,
+          "sha256": "7b9ec2a3c1a084b570ae289efc6351091e03f02002b7897494767e95c3a3dec5"
+        },
+        {
+          "file": "short-light-address.png",
+          "width": 320,
+          "height": 480,
+          "bytes": 46149,
+          "sha256": "bb36b36807c862b348c47b5666cf8c8632083ff2694200d641129d9f59e34e64"
+        },
+        {
+          "file": "short-light-reviewed.png",
+          "width": 320,
+          "height": 480,
+          "bytes": 45514,
+          "sha256": "2fc55515522e01c9e1341f3244d1ab8a947955c8174304bd2ed142ed01c8febe"
+        },
+        {
+          "file": "short-light-authorized.png",
+          "width": 320,
+          "height": 480,
+          "bytes": 46349,
+          "sha256": "17b41ee4715dc32325053cb3f24bfb26ed97dc4cd7ab0b6264030a8f21070dc0"
+        }
+      ],
+      "addressPreview": "http://studio-web:5173",
+      "reviewed": {
+        "title": "Start with your project",
+        "focus": "routeReviewMessage",
+        "projectName": "studio",
+        "projectPath": "/studio/",
+        "addressPreview": "The service address below will not be replaced.",
+        "addressState": "preserved",
+        "upstream": "http://studio-web:5173",
+        "draftPath": "/studio/",
+        "reviewedPath": "/studio/",
+        "reviewedUpstream": "http://studio-web:5173",
+        "reviewMessage": "Review ready: /studio/ \u2192 http://studio-web:5173. No route installed. Returned path and service address match the submitted values. Check the installation option only if this connection and its possible exposure are intended.",
+        "actionTitle": "Installation not selected",
+        "installDisabled": false,
+        "installChecked": false,
+        "createDisabled": true,
+        "installName": "Install this reviewed route (may expose it through the existing tunnel)",
+        "headerInModal": true,
+        "footerInModal": true,
+        "footerInViewport": true,
+        "noHorizontalOverflow": true,
+        "consentHeight": 111.5625
+      },
+      "authorized": {
+        "installChecked": true,
+        "createDisabled": false,
+        "footerInModal": true,
+        "footerInViewport": true,
+        "noHorizontalOverflow": true,
+        "consentHeight": 111.5625
+      }
+    },
+    {
+      "label": "enlarged-light",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "forced": false,
+      "enlarge": true,
+      "openedFocus": "routeProjectTitle",
+      "openedTitle": "Start with your project",
+      "discovered": {
+        "projectName": "studio",
+        "projectPath": "/studio/",
+        "installDisabled": true,
+        "createDisabled": true
+      },
+      "shots": [
+        {
+          "file": "enlarged-light-project.png",
+          "width": 390,
+          "height": 844,
+          "bytes": 84294,
+          "sha256": "e9f78710a821af0d7ae1ad4778d56b076c42aae17536cdca6e697d516f3974ec"
+        },
+        {
+          "file": "enlarged-light-address.png",
+          "width": 390,
+          "height": 844,
+          "bytes": 85673,
+          "sha256": "50cc02d3efb66c28290bc2c88d9a07839118a0867e0984c714743af81164fb00"
+        },
+        {
+          "file": "enlarged-light-reviewed.png",
+          "width": 390,
+          "height": 844,
+          "bytes": 89274,
+          "sha256": "9b62a3e6ff9da0781bc02a573b34c9c54b49970f17edf9e94cf3381f27cade53"
+        },
+        {
+          "file": "enlarged-light-authorized.png",
+          "width": 390,
+          "height": 844,
+          "bytes": 80333,
+          "sha256": "f5cb9ccfe4e471d269a5c0240385bde999dacdb301d88d2b0e86a51cfab70166"
+        }
+      ],
+      "addressPreview": "http://studio-web:5173",
+      "reviewed": {
+        "title": "Start with your project",
+        "focus": "routeReviewMessage",
+        "projectName": "studio",
+        "projectPath": "/studio/",
+        "addressPreview": "The service address below will not be replaced.",
+        "addressState": "preserved",
+        "upstream": "http://studio-web:5173",
+        "draftPath": "/studio/",
+        "reviewedPath": "/studio/",
+        "reviewedUpstream": "http://studio-web:5173",
+        "reviewMessage": "Review ready: /studio/ \u2192 http://studio-web:5173. No route installed. Returned path and service address match the submitted values. Check the installation option only if this connection and its possible exposure are intended.",
+        "actionTitle": "Installation not selected",
+        "installDisabled": false,
+        "installChecked": false,
+        "createDisabled": true,
+        "installName": "Install this reviewed route (may expose it through the existing tunnel)",
+        "headerInModal": true,
+        "footerInModal": true,
+        "footerInViewport": true,
+        "noHorizontalOverflow": true,
+        "consentHeight": 245.984375
+      },
+      "authorized": {
+        "installChecked": true,
+        "createDisabled": false,
+        "footerInModal": true,
+        "footerInViewport": true,
+        "noHorizontalOverflow": true,
+        "consentHeight": 245.984375
+      }
+    },
+    {
+      "label": "forced-light",
+      "width": 1365,
+      "height": 900,
+      "theme": "light",
+      "forced": true,
+      "enlarge": false,
+      "openedFocus": "routeProjectTitle",
+      "openedTitle": "Start with your project",
+      "discovered": {
+        "projectName": "studio",
+        "projectPath": "/studio/",
+        "installDisabled": true,
+        "createDisabled": true
+      },
+      "shots": [
+        {
+          "file": "forced-light-project.png",
+          "width": 1365,
+          "height": 900,
+          "bytes": 149341,
+          "sha256": "50ee5ac67cca8a6de64ffbe8fc46974ffd52d4c8dd10af5b4ed229211024dcd0"
+        },
+        {
+          "file": "forced-light-address.png",
+          "width": 1365,
+          "height": 900,
+          "bytes": 150240,
+          "sha256": "a3df8060062e38a57180274936bb0e96fd4db4d7f92167ee5cc46a5b687aa668"
+        },
+        {
+          "file": "forced-light-reviewed.png",
+          "width": 1365,
+          "height": 900,
+          "bytes": 165297,
+          "sha256": "2c3bcd216322ca9545503485b59d8ee2d9090f8fbe1d5b28ff0cc612f7ac0238"
+        },
+        {
+          "file": "forced-light-authorized.png",
+          "width": 1365,
+          "height": 900,
+          "bytes": 156685,
+          "sha256": "4548789b7b957b99964a640a0bcca8552dcaa55f757787518a28104a0442a28c"
+        }
+      ],
+      "addressPreview": "http://studio-web:5173",
+      "reviewed": {
+        "title": "Start with your project",
+        "focus": "routeReviewMessage",
+        "projectName": "studio",
+        "projectPath": "/studio/",
+        "addressPreview": "The service address below will not be replaced.",
+        "addressState": "preserved",
+        "upstream": "http://studio-web:5173",
+        "draftPath": "/studio/",
+        "reviewedPath": "/studio/",
+        "reviewedUpstream": "http://studio-web:5173",
+        "reviewMessage": "Review ready: /studio/ \u2192 http://studio-web:5173. No route installed. Returned path and service address match the submitted values. Check the installation option only if this connection and its possible exposure are intended.",
+        "actionTitle": "Installation not selected",
+        "installDisabled": false,
+        "installChecked": false,
+        "createDisabled": true,
+        "installName": "Install this reviewed route (may expose it through the existing tunnel)",
+        "headerInModal": true,
+        "footerInModal": true,
+        "footerInViewport": true,
+        "noHorizontalOverflow": true,
+        "consentHeight": 44.390625
+      },
+      "authorized": {
+        "installChecked": true,
+        "createDisabled": false,
+        "footerInModal": true,
+        "footerInViewport": true,
+        "noHorizontalOverflow": true,
+        "consentHeight": 44.390625
+      }
+    }
+  ]
+}
