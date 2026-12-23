@@ -62,6 +62,21 @@ A full local pure-node lane reported 1761 pass and 8 fail. The failures were in 
 | `enlarged-light-review.png` | 316×1231 | `325d322e30b59c2d17e6e003b6fb984070868e00c83c221f31d40b0d252fae68` |
 | `forced-light-review.png` | 325×529 | `55ad68594b15b8ed235753a530be9da7413f422f1d809e838cd5a5577c7da6ff` |
 
+## Later repair
+
+The record above describes implementation commit `72957fff`. The authorization control it mentions was removed afterwards: it changed only a page variable, and the dashboard cannot apply a change. Check Route is read-only. The review now ends with `Since the last check`, which compares checks of the same route during one page visit. The panel heading is now `Route check review`. Where this record says the browser journey authorized a change or marked success, that describes the removed control.
+
+The six review and outcome files were regenerated and replace their rows in the table above:
+
+| File | Pixels | SHA-256 |
+| --- | --- | --- |
+| `compact-dark-review.png` | 246×680 | `5209fe8feeb76882b357c06c91fb8cdcfe68e902e422d57a3a965b852bcf10fd` |
+| `desktop-light-outcome.png` | 325×526 | `0135e33ebc1b618697299ae0d9a0306f2dedd36327ba8af71472fa44546603f0` |
+| `enlarged-light-review.png` | 316×1245 | `84d306ed1fddbece462f6a2859e26fa60edade36e7230a8eff849889a252ed37` |
+| `forced-light-review.png` | 325×547 | `2188370f919ab8c021e846b8734e052d762f0141a153c20f416d9b7942ab05a6` |
+| `mobile-light-review.png` | 316×546 | `ec2562f480a646c22717da8654fa1e2a5efed055b415243ca8e27a1d77769ec4` |
+| `short-light-review.png` | 246×680 | `86692aba0ae9d7f3b03bd202088975b18f3d4f1752dfbf0a78dc09d34a73f2bd` |
+
 ## Stop
 
 REL-03 `6e388e27` remains the running product on `b13e9689fb41`. Do not activate REL-04 before independent CTO-I qualification and an explicit production authorization.

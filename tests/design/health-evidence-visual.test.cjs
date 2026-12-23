@@ -59,17 +59,26 @@ test('unavailable sources stay unavailable without false success',async()=>{
   assert.deepEqual(h.lanes(),['unavailable','unavailable','unavailable']);
   assert.equal(h.ids['observed-health'].textContent,'Unavailable');assert.equal(h.main.dataset.healthState,'unavailable');
 });
+test('the report writer and Health name the same warning field',()=>{
+  const writer=fs.readFileSync(path.join(__dirname,'../../test/scanApps.js'),'utf8');
+  assert.match(writer,/nginxWarnings: routes\.conflictWarnings/);
+  assert.match(source,/doc\.nginxWarnings/);
+});
 test('system health keeps healthy, partial, unknown, conflict, and reported error distinct',async()=>{
   const time=now();
   const healthy={'/health.json':{status:'ok'},'/status.json':{ngrok:'https://studio.example.invalid',generatedAt:time},'/routes.json':{generatedAt:time,nginxConflicts:{totalConflicts:0},summary:{local:{},ngrok:{}}}};
   const h=setup(url=>healthy[url]);await h.refresh();
   assert.equal(h.ids['system-health'].dataset.systemHealth,'healthy');
   assert.equal(h.ids['scan-conflicts'].textContent,'0 reported on that scan');
-  const legacy={'/health.json':{status:'ok'},'/status.json':{ngrok:'https://studio.example.invalid',generatedAt:time},'/routes.json':{generatedAt:time,conflictWarnings:['legacy warning without a count'],summary:{local:{},ngrok:{}}}};
-  const w=setup(url=>legacy[url]);await w.refresh();
-  assert.equal(w.ids['system-health'].dataset.systemHealth,'conflict');
-  assert.equal(w.ids['scan-conflicts'].textContent,'Route conflicts detected');
-  assert.doesNotMatch(w.ids['scan-conflicts'].textContent,/1 route/);
+  // test/scanApps.js writes nginxWarnings; conflictWarnings stays accepted.
+  const warning='Route /studio/: NEW CONFLICT - a.conf wins (first config) over b.conf';
+  for(const field of ['nginxWarnings','conflictWarnings']){
+    const uncounted={'/health.json':{status:'ok'},'/status.json':{ngrok:'https://studio.example.invalid',generatedAt:time},'/routes.json':{generatedAt:time,nginxConflicts:{},[field]:[warning],summary:{local:{},ngrok:{}}}};
+    const w=setup(url=>uncounted[url]);await w.refresh();
+    assert.equal(w.ids['system-health'].dataset.systemHealth,'conflict',field);
+    assert.equal(w.ids['scan-conflicts'].textContent,'Route conflicts detected',field);
+    assert.deepEqual(w.lanes(),['available','available','available'],field);
+  }
   const broken={'/health.json':{status:'unavailable'},'/status.json':{ngrok:'https://studio.example.invalid',generatedAt:time},'/routes.json':{generatedAt:time,nginxConflicts:{totalConflicts:0},summary:{local:{},ngrok:{}}}};
   const e=setup(url=>broken[url]);await e.refresh();
   assert.equal(e.ids['system-health'].dataset.systemHealth,'error');

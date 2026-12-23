@@ -592,7 +592,8 @@
       .conflict-review:focus-visible,#conflictCardTitle:focus-visible{outline:2px solid var(--accent,#6aa6ff);outline-offset:3px}
       #conflictCardTitle{scroll-margin-top:calc(var(--headerH,64px) + 16px);margin:0;width:fit-content;max-width:100%}
       .route-checks{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
-      .route-check{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 8px;max-width:100%;min-width:0;padding:6px 9px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:12px;line-height:1.4;box-sizing:border-box;overflow-wrap:anywhere}
+      .route-check{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 8px;position:relative;max-width:100%;min-width:0;padding:6px 9px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:12px;line-height:1.4;box-sizing:border-box;overflow-wrap:anywhere}
+      .route-check-scan{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
       .route-check-target{font-weight:600;min-width:0}
       .route-check-result{font-weight:600;font-variant-numeric:tabular-nums;min-width:0}
       .route-check--ok .route-check-result{color:#6ee7b7}
@@ -1793,18 +1794,18 @@
         caption.textContent = 'Last scan only';
         container.appendChild(caption);
         const phrases = {
-          missing: ['Not reported. Last scan only.', 'unknown'],
-          invalid: ['Invalid status. Last scan only.', 'unknown'],
-          transport: ['Transport problem. Last scan only: transport problem, distinct from an unknown reading', 'warn'],
-          none: ['No response. Last scan only: No response recorded on that scan', 'warn'],
-          informational: ['Informational. Last scan only.', 'unknown'],
-          success: ['Success. Last scan only.', 'ok'],
-          'redirect-permanent': ['Permanent redirect. Last scan only.', 'ok'],
-          redirect: ['Redirect. Last scan only.', 'warn'],
-          'not-found': ['Not found. Last scan only.', 'warn'],
-          client: ['Client error. Last scan only.', 'warn'],
-          server: ['Server error. Last scan only: Reported server error on that scan', 'err'],
-          absent: ['No targets reported. Last scan only.', 'unknown']
+          missing: ['Not reported', 'unknown'],
+          invalid: ['Invalid status', 'unknown'],
+          transport: ['Check failed', 'warn'],
+          none: ['No response', 'warn'],
+          informational: ['Informational', 'unknown'],
+          success: ['Success', 'ok'],
+          'redirect-permanent': ['Permanent redirect', 'ok'],
+          redirect: ['Redirect', 'warn'],
+          'not-found': ['Not found', 'warn'],
+          client: ['Client error', 'warn'],
+          server: ['Server error', 'err'],
+          absent: ['No targets reported', 'unknown']
         };
         const append = (target, view) => {
           const phrase = phrases[view.kind];
@@ -1816,7 +1817,11 @@
           const result = document.createElement('span');
           result.className = 'route-check-result';
           result.textContent = view.code === null ? phrase[0] : view.code + ' ' + phrase[0];
-          badge.append(name, result);
+          // Heard with each chip; the visible caption already says it once.
+          const scan = document.createElement('span');
+          scan.className = 'route-check-scan';
+          scan.textContent = ', from the last scan';
+          badge.append(name, result, scan);
           container.appendChild(badge);
         };
         if (!targets.length) {

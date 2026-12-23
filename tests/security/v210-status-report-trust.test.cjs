@@ -76,7 +76,8 @@ test('report re-read does not claim a new scan or name the legacy scanner',()=>{
 test('historical server errors stay observations from that scan',()=>{
   const fn=region('function addStatusChips(container, route, targets, routes){','function severityOf');
   assert.doesNotMatch(fn,/upstream service issue/);
-  assert.match(fn,/Last scan only:/);
-  assert.match(fn,/Reported server error on that scan/);
-  assert.match(fn,/No response recorded on that scan/);
+  assert.match(fn,/textContent = 'Last scan only'/);
+  assert.match(fn,/textContent = ', from the last scan'/);
+  assert.match(fn,/server: \['Server error', 'err'\]/);
+  assert.match(fn,/none: \['No response', 'warn'\]/);
 });

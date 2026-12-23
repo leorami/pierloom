@@ -93,11 +93,11 @@ class ApplicationCards(unittest.TestCase):
         # name remains localhost; a canonical numeric string stays an observation.
         fixture = self.session.fixture
         samples = [
-            ("redirect", 308, 0, None, ["308 Permanent redirect", "No response recorded"]),
+            ("redirect", 308, 0, None, ["308 Permanent redirect", "No response"]),
             ("response", 404, 502, None, ["404 Not found", "502 Server error"]),
             ("unknown", None, 99, None, ["Not reported", "Invalid status"]),
             ("coded", "204", 500, None, ["204 Success", "500 Server error"]),
-            ("transport", 0, 200, "synthetic", ["Transport problem", "200 Success"]),
+            ("transport", 0, 200, "synthetic", ["Check failed", "200 Success"]),
         ]
         for name, local, tunnel, error, _expected in samples:
             fixture["routes"].append({
@@ -131,6 +131,13 @@ class ApplicationCards(unittest.TestCase):
                     self.assertEqual(len(texts), len(expected))
                     for text, phrase in zip(texts, expected):
                         self.assertIn(phrase, text)
+                        self.assertTrue(text.endswith(", from the last scan"), text)
+                        self.assertNotIn("Last scan only", text)
+                    # Said once on screen by the caption; still in each chip's spoken text.
+                    self.assertEqual(group.aria_snapshot().count("from the last scan"), len(expected))
+                    for note in group.locator(".route-check-scan").all():
+                        box = note.bounding_box()
+                        self.assertLessEqual(max(box["width"], box["height"]), 1)
                     group.scroll_into_view_if_needed()
                     self.assertTrue(group.evaluate("""el => {
                         const bounds = el.getBoundingClientRect();

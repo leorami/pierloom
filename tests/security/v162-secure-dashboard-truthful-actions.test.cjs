@@ -175,10 +175,10 @@ test('route check evidence stays bound to the requested route and prevents dupli
   const third = click();
   pending.shift().resolve({ healingPerformed: true, ok: true, summary: { reachable: true } });
   await third;
-  assert.match(els.routeCheckEvidence.textContent, /repair was not authorized/);
+  assert.match(els.routeCheckEvidence.textContent, /Unexpected response — the check reported a repair/);
   assert.equal(els.routeCheckEvidence.dataset.observation, 'unexpected');
   assert.equal(els.routeConnection.dataset.connectionState, 'observed');
-  assert.match(els.routeConnectionNext.textContent, /Repair was not authorized/);
+  assert.match(els.routeConnectionNext.textContent, /reported a repair, which it must never do/);
   assert.equal(els.btnAudit.disabled, false);
   const fourth = click();
   pending.shift().reject(Error('network unavailable'));

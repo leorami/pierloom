@@ -5,6 +5,8 @@
  * A hypothesis is shown only when a completion says usedAI and cites those fields.
  * explainLocalCalliopeCapability and any other usedAI:false answer cannot become a diagnosis.
  * An apply response is not an outcome. A later read-only observation is.
+ * The Dashboard cannot apply a change. compareChecks only compares two read-only
+ * observations; it never says why they differ.
  */
 
 const UNKNOWN_ALWAYS = Object.freeze([
@@ -35,7 +37,7 @@ function reviewConnectionEvidence(audit) {
       unknown: Object.freeze(unknown),
       evidenceIds: Object.freeze([]),
       mayBeWrong: Object.freeze([]),
-      inference: 'unavailable',
+      inference: 'not_requested',
       safeNext: Object.freeze(['Sign in and run Check Route again. No repair was attempted.']),
       repairOffered: false,
       outcome: 'not_attempted'
@@ -48,8 +50,8 @@ function reviewConnectionEvidence(audit) {
       unknown: Object.freeze(unknown),
       evidenceIds: Object.freeze(['healingPerformed:true']),
       mayBeWrong: Object.freeze([]),
-      inference: 'unavailable',
-      safeNext: Object.freeze(['Stop. Repair was not authorized.']),
+      inference: 'not_requested',
+      safeNext: Object.freeze(['Stop. This read-only check reported a repair, which it must never do.']),
       repairOffered: false,
       outcome: 'not_attempted'
     });
@@ -142,6 +144,50 @@ function review(audit, completion) {
   return recommendFromInference(evidence, completion);
 }
 
+function reachabilityOf(checked) {
+  if (!checked || checked.state !== 'observed' || !Array.isArray(checked.observed)) return null;
+  if (checked.observed.some(entry => entry.id === 'reachable:true')) return true;
+  if (checked.observed.some(entry => entry.id === 'reachable:false')) return false;
+  return null;
+}
+
+function routeOf(checked) {
+  const found = checked && Array.isArray(checked.observed)
+    ? checked.observed.find(entry => entry.id.startsWith('route:'))
+    : null;
+  return found ? found.value : null;
+}
+
+function compared(result, text) {
+  return Object.freeze({ result, message: text + ' Pierloom did not change anything.' });
+}
+
+// Both arguments are reviews of read-only checks. Pass null when the route has not
+// been checked before. The caller keeps one previous review per route.
+function compareChecks(previousReview, currentReview) {
+  const now = reachabilityOf(currentReview);
+  if (now === null) {
+    return compared('cannot_compare', 'Cannot compare: this check did not report whether the route was reachable.');
+  }
+  if (previousReview == null) {
+    return compared('first_check', 'This is the first check of this route during this page visit, so there is nothing to compare yet.');
+  }
+  const before = reachabilityOf(previousReview);
+  if (before === null) {
+    return compared('cannot_compare', 'Cannot compare: the last check did not report whether the route was reachable.');
+  }
+  const previousRoute = routeOf(previousReview);
+  const currentRoute = routeOf(currentReview);
+  if (previousRoute !== null && currentRoute !== null && previousRoute !== currentRoute) {
+    return compared('cannot_compare', 'Cannot compare: the earlier check was for a different route.');
+  }
+  if (now && !before) return compared('now_reachable', 'The route is reachable now. It was not reachable at the last check.');
+  if (!now && before) return compared('now_unreachable', 'The route is not reachable now. It was reachable at the last check.');
+  return now
+    ? compared('still_reachable', 'Same result as the last check: the route is still reachable.')
+    : compared('still_unreachable', 'Same result as the last check: the route is still not reachable.');
+}
+
 function recoveryOutcome({ action, followUp } = {}) {
   const follow = reviewConnectionEvidence(followUp);
   const summary = plain(followUp) && plain(followUp.summary) ? followUp.summary : null;
@@ -198,6 +244,7 @@ const api = {
   reviewConnectionEvidence,
   recommendFromInference,
   review,
+  compareChecks,
   recoveryOutcome,
   authorizeScopedRecovery,
   qualifyRollback

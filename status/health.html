@@ -238,11 +238,16 @@ body[data-page="health"] [data-evidence-label="unavailable"]{border-style:dashed
         return value;
       }
       function timeMissing(value){ return value === 'Unknown'; }
+      // The scan report writer emits nginxWarnings. conflictWarnings is still accepted.
+      function scanWarnings(doc){
+        if (doc && Array.isArray(doc.nginxWarnings) && doc.nginxWarnings.length) return doc.nginxWarnings;
+        return doc && Array.isArray(doc.conflictWarnings) ? doc.conflictWarnings : [];
+      }
       function systemHealth(outcomes, healthDoc, routesDoc){
         const proxyKnown = healthRecord(healthDoc) && ['ok','unavailable'].includes(healthDoc.status);
         const proxyHealthy = !!(healthDoc && healthDoc.status === 'ok');
         const count = routesDoc && routesDoc.nginxConflicts ? routesDoc.nginxConflicts.totalConflicts : null;
-        const warnings = !!(routesDoc && Array.isArray(routesDoc.conflictWarnings) && routesDoc.conflictWarnings.length);
+        const warnings = scanWarnings(routesDoc).length > 0;
         const partial = outcomes.some(item => item.kind !== 'available');
         if (!proxyKnown) return ['unknown', 'Proxy health could not be confirmed.'];
         if (!proxyHealthy) return ['error', 'The proxy reported a non-OK health status.'];
@@ -252,7 +257,7 @@ body[data-page="health"] [data-evidence-label="unavailable"]{border-style:dashed
       }
       function paintConflicts(el, doc, knownTime){
         const count = doc && doc.nginxConflicts ? doc.nginxConflicts.totalConflicts : null;
-        const warnings = doc && Array.isArray(doc.conflictWarnings) ? doc.conflictWarnings : [];
+        const warnings = scanWarnings(doc);
         const numeric = safeCount(count);
         let label = 'Unknown';
         let tone = '';
@@ -358,7 +363,7 @@ body[data-page="health"] [data-evidence-label="unavailable"]{border-style:dashed
           const knownTime = !timeMissing(when);
           const names = doc && healthRecord(doc.summary) ? Object.keys(doc.summary).filter(key => healthRecord(doc.summary[key])) : [];
           const count = doc && doc.nginxConflicts ? doc.nginxConflicts.totalConflicts : null;
-          const warnings = doc && Array.isArray(doc.conflictWarnings) ? doc.conflictWarnings : [];
+          const warnings = scanWarnings(doc);
           const conflictKnown = safeCount(count) || warnings.length > 0;
           const reasons = [];
           if (!result.ok) reasons.push('Routes report is unavailable.');

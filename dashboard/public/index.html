@@ -462,7 +462,6 @@
       #routeRecovery { margin-top: 12px; min-width: 0; }
       #routeRecovery h3, #routeRecovery h4 { margin: 10px 0 4px; }
       #routeRecovery ul { margin: 0; padding-left: 18px; overflow-wrap: anywhere; }
-      #routeRecoveryAuthorize { min-height: 44px; max-width: 100%; white-space: normal; }
       .toast.error { border-left-color: var(--err, #ef4444); }
       .toast.warning { border-left-color: var(--warn, #f59e0b); }
       .toast {
@@ -1195,7 +1194,7 @@
           </section>
           <p id="routeCheckEvidence" class="info-box" role="status" aria-live="polite" hidden></p>
           <section id="routeRecovery" class="route-recovery" hidden aria-labelledby="routeRecoveryTitle">
-            <h3 id="routeRecoveryTitle">Recovery review</h3>
+            <h3 id="routeRecoveryTitle">Route check review</h3>
             <h4>Observed</h4>
             <ul id="routeRecoveryObserved"></ul>
             <h4>Unknown</h4>
@@ -1205,16 +1204,15 @@
             <ul id="routeRecoveryHypotheses"></ul>
             <h4>Safe next</h4>
             <ul id="routeRecoveryNext"></ul>
-            <button type="button" id="routeRecoveryAuthorize" hidden>Authorize one scoped change</button>
-            <h4>Outcome</h4>
-            <p id="routeRecoveryOutcome" role="status"></p>
+            <h4>Since the last check</h4>
+            <p id="routeRecoveryComparison" role="status"></p>
           </section>
         </div>
 
-        <!-- Secure mode: legacy heal endpoints stay blocked. Scoped recovery is a separate confirmation. -->
+        <!-- Secure mode: legacy heal endpoints stay blocked. Check Route only observes. -->
         <div class="tool-card" id="secureCapabilityNote">
           <h2>Healing &amp; Reindex</h2>
-          <p>Legacy heal and reindex controls stay unavailable. A scoped recovery can be authorized from Check Route after a real observation, and it is not a success until a later read-only check says so.</p>
+          <p>Legacy heal and reindex controls stay unavailable. Check Route is read-only: it reports what it observed and does not change a route.</p>
           <div class="info-box">
             <strong>Why:</strong> Those actions are blocked as unsettled legacy management — the Dashboard does not offer buttons that cannot succeed.
           </div>
@@ -2295,7 +2293,7 @@
             state = 'observed';
             nodes.route = route ? 'observed' : 'unknown';
             nodes.proxy = 'observed';
-            next = 'Stop. Repair was not authorized.';
+            next = 'Stop. This read-only check reported a repair, which it must never do.';
           } else if (audit.code === 'LOCAL_HTTP_PROBE_UNAVAILABLE' || audit.code === 'LOCAL_HTTP_PROBE_TIMEOUT' || audit.code === 'LOCAL_HTTP_PROBE_INVALID') {
             state = 'unavailable';
             next = 'The check could not run. Confirm you are signed in and try again. No repair was attempted.';
@@ -2361,7 +2359,12 @@
         write('routeConnection-destination-state', connectionStateLabel[view.nodes.destination] || 'Unknown');
         write('routeConnectionNext', view.next);
       }
-      let recoveryAuthorizedRoute = '';
+      // One previous review per route, held in page memory only.
+      const previousCheckByRoute = new Map();
+      function clearRecoveryReview() {
+        const root = document.getElementById('routeRecovery');
+        if (root) root.hidden = true;
+      }
       function fillRecoveryList(id, values, emptyText) {
         const list = document.getElementById(id);
         if (!list) return;
@@ -2373,7 +2376,7 @@
           list.appendChild(li);
         }
       }
-      function renderRecoveryReview(review, outcomeNote) {
+      function renderRecoveryReview(review, comparison) {
         const root = document.getElementById('routeRecovery');
         if (!root || !review) return;
         root.hidden = false;
@@ -2387,69 +2390,31 @@
         if (inference) {
           inference.textContent = review.inference === 'completed'
             ? 'A consented local inference cited this observation.'
-            : 'Inference did not complete. No cause is shown.';
+            : review.inference === 'not_requested'
+              ? 'No model was asked about this check, so no cause is suggested.'
+              : 'A model answer was attempted but was refused or unavailable. No cause is shown.';
         }
         fillRecoveryList('routeRecoveryHypotheses', hypotheses.map(entry => entry.text));
         fillRecoveryList('routeRecoveryNext', review.safeNext || [], 'No next step was reported.');
-        const authorize = document.getElementById('routeRecoveryAuthorize');
-        const routeItem = (review.observed || []).find(entry => entry.id && entry.id.indexOf('route:') === 0);
-        const route = routeItem ? routeItem.value : '';
-        if (authorize) {
-          const offer = review.repairOffered === true && review.state === 'observed' && route;
-          authorize.hidden = !offer;
-          authorize.disabled = !offer;
-          authorize.onclick = async () => {
-            if (!offer || authorize.disabled) return;
-            const confirmed = await showDialog({
-              type: 'confirm',
-              title: 'Authorize one scoped change',
-              message: 'Authorize one change for ' + route + ' only. This does not verify the result. A later read-only check decides whether it succeeded.',
-              okText: 'Authorize',
-              cancelText: 'Cancel'
-            });
-            if (!confirmed) {
-              recoveryAuthorizedRoute = '';
-              const outcome = document.getElementById('routeRecoveryOutcome');
-              if (outcome) outcome.textContent = 'Not authorized. No change was requested.';
-              return;
-            }
-            recoveryAuthorizedRoute = route;
-            const outcome = document.getElementById('routeRecoveryOutcome');
-            if (outcome) outcome.textContent = 'Authorization recorded for ' + route + ' only. Outcome is not verified until the next read-only check.';
-            root.dataset.outcome = 'not_verified';
-          };
-        }
-        const outcome = document.getElementById('routeRecoveryOutcome');
-        if (outcome) {
-          if (outcomeNote === 'succeeded') {
-            outcome.textContent = 'The later read-only check succeeded. The earlier action response was not the proof.';
-            root.dataset.outcome = 'succeeded';
-          } else if (outcomeNote === 'not_verified') {
-            outcome.textContent = 'Authorization recorded for ' + recoveryAuthorizedRoute + ' only. This check did not verify the recovery.';
-            root.dataset.outcome = 'not_verified';
-          } else {
-            outcome.textContent = 'No recovery has been verified.';
-            root.dataset.outcome = 'not_attempted';
-          }
-        }
+        const since = document.getElementById('routeRecoveryComparison');
+        if (since) since.textContent = comparison.message;
+        root.dataset.comparison = comparison.result;
       }
-      function presentRecovery(audit) {
+      function presentRecovery(audit, route) {
         const api = window.PierloomRecovery;
         if (!api) return;
         const completion = typeof window.__recoveryCompletion === 'function' ? window.__recoveryCompletion(audit) : null;
         const review = api.review(audit, completion);
-        let outcomeNote = null;
-        if (recoveryAuthorizedRoute) {
-          const judged = api.recoveryOutcome({ action: { ok: true }, followUp: audit });
-          const routeItem = (review.observed || []).find(entry => entry.id && entry.id.indexOf('route:') === 0);
-          if (routeItem && routeItem.value === recoveryAuthorizedRoute) outcomeNote = judged.succeeded ? 'succeeded' : 'not_verified';
-        }
-        renderRecoveryReview(review, outcomeNote);
+        const comparison = api.compareChecks(previousCheckByRoute.get(route), review);
+        previousCheckByRoute.set(route, review);
+        const select = document.getElementById('auditRoute');
+        if (select && select.value !== route) { clearRecoveryReview(); return; }
+        renderRecoveryReview(review, comparison);
       }
       function showRouteCheckObservation(res) {
         if (res && res.healingPerformed === true) {
           showError(new Error('Unexpected healingPerformed=true from read-only route check'));
-          return 'Unexpected response — repair was not authorized';
+          return 'Unexpected response — the check reported a repair';
         }
         output.className = 'result-content';
         output.style.color = '';
@@ -2472,6 +2437,7 @@
       const auditSelect = document.getElementById('auditRoute');
       if (auditSelect && typeof auditSelect.addEventListener === 'function') {
         auditSelect.addEventListener('change', () => {
+          clearRecoveryReview();
           if (routeCheckPending) return;
           const route = auditSelect.value;
           const figure = document.getElementById('routeConnection');
@@ -2495,6 +2461,7 @@
         const evidence = document.getElementById('routeCheckEvidence');
         routeCheckPending = true;
         button.disabled = true;
+        clearRecoveryReview();
         evidence.hidden = false;
         evidence.dataset.observation = "pending";
         evidence.textContent = `Route ${requested}: Checking (read-only)…`;
@@ -2503,7 +2470,7 @@
           const url = `${window.location.origin}${requested}`;
           const res = await post('ai/audit', { url, wait: 2000, timeout: 30000 });
           const outcome = showRouteCheckObservation(res);
-          evidence.dataset.observation = outcome === "Reachable — no repair attempted" ? "reachable" : outcome === "Unexpected response — repair was not authorized" ? "unexpected" : "attention";
+          evidence.dataset.observation = outcome === "Reachable — no repair attempted" ? "reachable" : outcome === "Unexpected response — the check reported a repair" ? "unexpected" : "attention";
           evidence.textContent = `Route ${requested}: ${outcome}`;
           renderRouteConnection(classifyRouteConnection({
             route: requested,
@@ -2511,7 +2478,7 @@
             phase: 'result',
             audit: res
           }));
-          presentRecovery(res);
+          presentRecovery(res, requested);
         } catch (e) {
           // Auth/session/capability unavailable or HTTP error — honest no-diagnosis.
           output.className = 'result-content';
@@ -2526,7 +2493,7 @@
             meta: selectedRouteMeta(requested),
             phase: 'unavailable'
           }));
-          presentRecovery(null);
+          presentRecovery(null, requested);
         } finally {
           routeCheckPending = false;
           button.disabled = false;

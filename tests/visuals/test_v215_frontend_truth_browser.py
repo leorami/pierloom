@@ -45,14 +45,19 @@ class FrontendTruthBrowser(unittest.TestCase):
         self.session.close_page()
 
     def test_negative_fractional_and_unsafe_conflicts_are_unknown_and_not_green(self):
-        for mode in ("negative", "fraction", "text", "unsafe"):
-            page = self.session.open(PAGES["health"], 390, 844, "light", routes=mode)
-            self._wait_health(page)
-            conflicts = self._field(page, "scan-conflicts")
-            self.assertEqual(conflicts["text"], "Unknown", mode)
-            self.assertNotIn("ok", conflicts["className"].split(), mode)
-            self.assertNotIn("reported on that scan", conflicts["text"], mode)
-            self.assertNotIn("-1", conflicts["text"], mode)
+        # An unusable count is Unknown. When the same scan also names conflicts in
+        # nginxWarnings, say they were detected, still without a number.
+        warnings = self.session.fixture["conflicts"]["ambiguous"]["nginxWarnings"]
+        for named, expected in ((list(warnings), "Route conflicts detected"), ([], "Unknown")):
+            self.session.fixture["conflicts"]["ambiguous"]["nginxWarnings"] = named
+            for mode in ("negative", "fraction", "text", "unsafe"):
+                page = self.session.open(PAGES["health"], 390, 844, "light", routes=mode)
+                self._wait_health(page)
+                conflicts = self._field(page, "scan-conflicts")
+                self.assertEqual(conflicts["text"], expected, mode)
+                self.assertNotIn("ok", conflicts["className"].split(), mode)
+                self.assertNotIn("reported on that scan", conflicts["text"], mode)
+                self.assertNotIn("-1", conflicts["text"], mode)
 
     def test_scan_time_ignores_a_different_status_report_timestamp(self):
         page = self.session.open(
