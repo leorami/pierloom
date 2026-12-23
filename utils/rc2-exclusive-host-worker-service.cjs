@@ -26,7 +26,7 @@ async function privateLease(p){
 async function syncDirectory(p){const d=await fs.open(p,constants.O_RDONLY|constants.O_DIRECTORY|constants.O_NOFOLLOW);try{await d.sync();}finally{await d.close();}}
 function same(a,b){return a.dev===b.dev&&a.ino===b.ino&&a.nlink===b.nlink&&a.size===b.size&&a.mtimeNs===b.mtimeNs&&a.ctimeNs===b.ctimeNs;}
 function result(code,count=0){return Object.freeze({code,count,productionChangeAuthorized:false,deployed:false});}
-function createExclusiveHostWorkerService({leaseDirectory,worker,pollMs=250,wait=delay}={}){
+function createExclusiveHostWorkerService({leaseDirectory,worker,pollMs=250,wait=delay,onTick}={}){
  if(!validPath(leaseDirectory)||!worker||typeof worker.scanOnce!=='function'||
   !Number.isInteger(pollMs)||pollMs<20||pollMs>10000||typeof wait!=='function')
   throw Error('HOST_WORKER_INVALID_CONFIG');
@@ -89,6 +89,8 @@ function createExclusiveHostWorkerService({leaseDirectory,worker,pollMs=250,wait
   try{
    while(!signal.aborted){
     count+=await scan();
+    // Liveness signal only; it can never affect the scan or the singleton.
+    if(onTick)try{onTick();}catch{}
     if(signal.aborted)break;
     try{await wait(pollMs,undefined,{signal});}
     catch(e){if(signal.aborted||e?.name==='AbortError')break;throw Error('HOST_WORKER_SCAN_INDETERMINATE');}

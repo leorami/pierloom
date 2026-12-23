@@ -10,11 +10,34 @@
  * supervisor installation/restart is an independent operator action.
  * Stale singleton or replay -> manual review, NEVER auto-clean or retry.
  */
+const fs=require('node:fs');
 const path=require('node:path');
 const {loadVerifiedHostWorkerPin}=require('../utils/rc2-private-host-worker-pin.cjs');
 const {createExclusiveHostWorkerService}=require('../utils/rc2-exclusive-host-worker-service.cjs');
 const {createPendingOnlyHostWorker}=require('../utils/rc2-pending-host-worker.cjs');
 function invalid(){throw Error('INVALID_HOST_WORKER_INVOCATION');}
+/**
+ * Lets the API see that a reload request would be answered. It is written only
+ * while the pinned proxy still attests, so a replaced container or changed
+ * mounts read as "not running" before anyone approves a change. The file sits
+ * beside the spool in the shared directory and holds only a timestamp.
+ */
+function heartbeat(spoolDirectory,attest,everyMs=5000){
+ const file=path.join(path.dirname(spoolDirectory),'worker-heartbeat');
+ let last=0,busy=false;
+ return ()=>{
+  const now=Date.now();
+  if(busy||now-last<everyMs)return;
+  busy=true;last=now;
+  Promise.resolve().then(attest)
+   .then(ready=>{
+    if(ready===true)fs.writeFileSync(file,new Date().toISOString()+'\n',{mode:0o600});
+    else fs.rmSync(file,{force:true});
+   })
+   .catch(()=>{})
+   .finally(()=>{busy=false;});
+ };
+}
 async function runExplicitHostWorker({mode,pinPath,signal,deps={}}={}){
  if(!['serve','scan-once'].includes(mode)||typeof pinPath!=='string'||
    !path.isAbsolute(pinPath)||path.normalize(pinPath)!==pinPath||
@@ -31,7 +54,8 @@ async function runExplicitHostWorker({mode,pinPath,signal,deps={}}={}){
  await provision({directory:pin.spoolDirectory});
  const original=makeWorker(pin);
  const queue=makeQueue({spoolDirectory:pin.spoolDirectory,leaseDirectory:pin.leaseDirectory,worker:original});
- const service=createExclusiveHostWorkerService({leaseDirectory:pin.leaseDirectory,worker:queue,pollMs:250});
+ const service=createExclusiveHostWorkerService({leaseDirectory:pin.leaseDirectory,worker:queue,pollMs:250,
+  onTick:heartbeat(pin.spoolDirectory,()=>original.driver?original.driver.attest():false)});
  return mode==='scan-once'?await service.runOnce():await service.runUntilStopped({signal});
 }
 module.exports={runExplicitHostWorker};

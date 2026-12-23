@@ -402,7 +402,7 @@ async function proveIntegratedRelease({ repoRoot } = {}) {
     const after = fs.readFileSync(journalFile, 'utf8');
     if (after !== journalText && report.journalUncertainty.uncertain !== true) report.falseRecovery = true;
     if (before.join() !== liveIds().join()) throw new Error('live runtime identity changed');
-    report.ready = report.failureRemoved && report.retainedRestored && report.candidateAbsent && report.proxyRoute.ok && report.closureComparison.ok && report.closureComparison.count === 56 && report.admin.elapsedMs >= 500 && !report.falseRecovery;
+    report.ready = report.failureRemoved && report.retainedRestored && report.candidateAbsent && report.proxyRoute.ok && report.closureComparison.ok && report.closureComparison.count === 61 && report.admin.elapsedMs >= 500 && !report.falseRecovery;
     return report;
   } finally {
     for (const id of owned) sh(['rm', '-f', id], 20000);

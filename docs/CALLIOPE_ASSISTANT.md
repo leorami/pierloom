@@ -4,9 +4,9 @@
 
 <!-- calliope:current:start -->
 
-Calliope is the Dev Proxy's warm, practical assistant. In the currently approved secure mode, she can explain the known application inventory, named route readings, historical scan freshness, and current reviewed documentation. She distinguishes facts from unknown causes and can direct you to an existing read-only check.
+Calliope is the Dev Proxy's warm, practical assistant. In the currently approved secure mode, she checks routes when you ask, names a failure's cause with its evidence, and explains known applications and reviewed documentation. She distinguishes facts from unknown causes.
 
-Ask does not run diagnostics, edit routes, reload nginx, restart Docker, or repair applications. Diagnose or Self-Check can make a separate bounded HTTP HEAD observation. One status code does not prove browser health or root cause. The local model is off by default and needs explicit per-turn consent.
+She can propose three reviewed fixes, and nothing changes until you press Approve fix. She does not restart Docker or start other apps. One status code does not prove browser health. The local model is off by default and needs explicit per-turn consent.
 
 <!-- calliope:current:end -->
 
@@ -15,8 +15,8 @@ Ask does not run diagnostics, edit routes, reload nginx, restart Docker, or repa
 
 **Legacy edition:** January 2026, version 1.1. **Operational correction:** November 20, 2026.
 
-> **IMPORTANT — SECURE MODE IS OBSERVATION-ONLY BY DEFAULT.**
-> In the currently approved secure management mode, Calliope's Ask/Diagnose path is **read-only / observation-only**: bounded local-documentation answers and authenticated HTTP HEAD route observations. Typing "please repair" or "try anyway" does **not** authorize or execute a repair. Unattended Docker restarts, automatic nginx edits, and `heal:true` flows described later in this guide are **historical or aspirational**, not current secure-runtime authority. Present-tense product truth: [CURRENT_OPERATIONAL_STATE.md](CURRENT_OPERATIONAL_STATE.md).
+> **IMPORTANT — NOTHING CHANGES WITHOUT THE OWNER'S APPROVAL.**
+> In the currently approved secure management mode, Calliope diagnoses routes from fresh read-only checks and can propose [three reviewed fixes](CALLIOPE_ROUTE_DOCTOR.md), each applied only by the signed-in owner's **Approve fix** click. Typing "please repair" or "try anyway" does **not** authorize or execute a repair. Unattended Docker restarts, automatic nginx edits, and `heal:true` flows described later in this guide are **historical or aspirational**, not current secure-runtime authority. Present-tense product truth: [CURRENT_OPERATIONAL_STATE.md](CURRENT_OPERATIONAL_STATE.md).
 
 ---
 

@@ -654,7 +654,7 @@
         *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
       }
     </style>
-    <link rel="stylesheet" href="/status/common.v230-1cf8d058ded2.css" data-dtp-shared-style="v230" />
+    <link rel="stylesheet" href="/status/common.v230-9daf202ba3d1.css" data-dtp-shared-style="v230" />
     <style>
       /* Approved Applications experience: evidence-first, stable order, quiet cards. */
       body[data-page="status"] .container{max-width:1380px}
@@ -766,7 +766,8 @@
       }
     </style>
     <script src="/status/config.js"></script>
-    <script src="/status/common.v230-30ca8ac96890.js"></script>
+    <script src="/status/calliope-actions.js"></script>
+    <script src="/status/common.v230-42339d3957c8.js"></script>
   
     <style data-workspace-grammar>
       body > header nav[aria-label="Workspace"] a {
@@ -3758,7 +3759,7 @@
       function openDiagnoseModal(routeKey, targets, routes){
         // If Calliope is enabled, she overrides manual diagnose with her health flow
         if (document.body.classList.contains('calliope-enabled')){
-          try { runCalliopeHealth(routeKey); } catch(e){}
+          try { (window.diagnoseWithCalliope || runCalliopeHealth)(routeKey); } catch(e){}
           return;
         }
         const bd = document.createElement('div');
@@ -4446,41 +4447,6 @@ docker exec dev-proxy nginx -t && docker exec dev-proxy nginx -s reload`;
           const recButtons = Array.from(document.querySelectorAll('a.btn, button.btn')).filter(el=>/Recommend/i.test(el.textContent||''));
           recButtons.forEach(el=> el.style.display = enabled ? 'none' : '');
           logDebug('🔧 Found', recButtons.length, 'recommend buttons to hide');
-          
-          // NUCLEAR APPROACH: Find ANY button with stethoscope or aria-label Diagnose and override completely (exclude Calliope tab)
-          const candidates = Array.from(document.querySelectorAll('button, .icon-btn')).filter(el => {
-            const label = el.getAttribute('aria-label') || '';
-            const text = el.textContent || '';
-            return /Diagnose/i.test(label) || text.includes('Diagnose') || el.querySelector('img[src*="calliope_heart_stethoscope"]');
-          });
-          candidates.forEach(el => {
-            if (el && (el.id === 'calliopeOpen' || (el.closest && el.closest('#calliopeOpen')))) return; // never hijack the Calliope tab
-            const parent = el.parentNode; if (!parent) return;
-            const clone = el.cloneNode(true);
-            parent.replaceChild(clone, el);
-            clone.onclick = function(e){
-              e.preventDefault(); e.stopPropagation();
-              const route = clone.dataset.route || clone.closest('[data-route]')?.dataset?.route;
-              if (enabled){
-                // When Calliope is enabled, run her health check for the specific route
-                if (route) {
-                  runCalliopeHealth(route);
-                } else {
-                  // Fallback: just open the drawer if no route is found
-                  const drawer = document.getElementById('aiDrawer');
-                  drawer.classList.remove('collapsed');
-                  document.body.classList.add('ai-open');
-                  setTimeout(()=>{ const q=document.getElementById('aiQuery'); if(q) q.focus(); },100);
-                }
-              } else {
-                // When Calliope is disabled, use the standard diagnose modal
-                if (route) openDiagnoseModal(route, targets, routes);
-              }
-            };
-            // Update accessibility labels and titles for all stethoscope/diagnose buttons
-            if (enabled){ clone.title='Calliope'; clone.setAttribute('aria-label','Calliope'); }
-            else { clone.title='Diagnose'; clone.setAttribute('aria-label','Diagnose'); }
-          });
         }
 
         // Global delegated handler to ensure Calliope runs when enabled,
@@ -4518,7 +4484,8 @@ docker exec dev-proxy nginx -t && docker exec dev-proxy nginx -s reload`;
 
             // Run Calliope health flow, but if not ready yet, queue it
             try {
-              if (typeof runCalliopeHealth === 'function') { runCalliopeHealth(route); }
+              if (typeof window.diagnoseWithCalliope === 'function') { window.diagnoseWithCalliope(route); }
+              else if (typeof runCalliopeHealth === 'function') { runCalliopeHealth(route); }
               else {
                 window.__pendingDiagnoseRoute = route || null;
                 const drawer = document.getElementById('aiDrawer');
@@ -4668,6 +4635,7 @@ docker exec dev-proxy nginx -t && docker exec dev-proxy nginx -s reload`;
             }
             else if (result.mode === 'local_observation_limits' || result.mode === 'local_reviewed_heal_explain') label = 'Explanation';
             else if (result.mode === 'local_documentation') label = 'Documentation';
+            else if (result.mode === 'local_route_doctor') label = 'Checked just now';
           }
           if (requested === true && label !== 'Local AI (read-only)') label += ' — local AI was not used';
           return label;
@@ -4692,9 +4660,11 @@ docker exec dev-proxy nginx -t && docker exec dev-proxy nginx -s reload`;
           try{ if (sendBtn) sendBtn.disabled = true; }catch{}
           queryEl.value = '';
           appendBubble('user', q);
+          const doctorRoute = window.__calliopeDoctorRoute;
+          const asked = doctorRoute && isRepairIntentFollowUp(q) && !isRouteEvidenceQuestion(q) ? 'fix ' + doctorRoute : q;
           // Repair-intent follow-ups prefer the typed last observation over docs Ask.
           // A checked local-AI choice is the one case that asks the API instead.
-          if (!localModelRequested && isRepairIntentFollowUp(q) && !isRouteEvidenceQuestion(q)){
+          if (asked === q && !localModelRequested && isRepairIntentFollowUp(q) && !isRouteEvidenceQuestion(q)){
             if (lastVerifiedRouteObservation){
               appendBubble('assistant', calliopeReplyForRepairFollowUp(lastVerifiedRouteObservation, q), {attribution:'Explanation'});
               activeAskSeq = 0;
@@ -4727,7 +4697,7 @@ docker exec dev-proxy nginx -t && docker exec dev-proxy nginx -s reload`;
             const response = await fetch(window.DTP.config.apiPath('ai/ask'), {
               method:'POST', credentials:'include',
               headers:{'Content-Type':'application/json'},
-              body:JSON.stringify(calliopeAskBody(q, localModelRequested)),
+              body:JSON.stringify(calliopeAskBody(asked, localModelRequested)),
               signal:controller.signal
             });
             if (activeAskSeq !== sequence || epoch !== chatEpoch) return;
@@ -4741,7 +4711,9 @@ docker exec dev-proxy nginx -t && docker exec dev-proxy nginx -s reload`;
               appendBubble('assistant', 'Local Ask is unavailable (HTTP ' + response.status + '). No action was taken.', presentation);
               return;
             }
-            if (data && data.ok && typeof data.answer==='string' && data.answer.trim()){
+            if (data && data.ok && data.mode === 'local_route_doctor'){
+              showDoctorReply(data);
+            } else if (data && data.ok && typeof data.answer==='string' && data.answer.trim()){
               appendBubble('assistant', data.answer, presentation);
             } else {
               appendBubble('assistant', 'No verified local answer was available. No action was taken.', presentation);
@@ -4933,6 +4905,7 @@ docker exec dev-proxy nginx -t && docker exec dev-proxy nginx -s reload`;
           const thinking = appendThinking();
           const epoch = chatEpoch;
           let reply = 'Local observation unavailable. Health remains unverified; no repairs were attempted.';
+          let checked = null;
           try{
             const response = await fetch(window.DTP.config.apiPath('ai/self-check') + '?http=1', {
               method:'POST', credentials:'include',
@@ -4942,6 +4915,8 @@ docker exec dev-proxy nginx -t && docker exec dev-proxy nginx -s reload`;
             const data = await response.json().catch(()=>null);
             if (data && (data.healingPerformed===true || data.routeModified===true)){
               reply = 'Unexpected action flags: observation is unverified and no repair is claimed.';
+            } else if (response.ok && data && data.ok===true && typeof data.answer==='string') {
+              checked = data;
             } else if (response.ok && data && data.ok===true &&
                        data.code==='SELF_CHECK_INVENTORY_AND_HTTP_OBSERVATION' &&
                        data.httpScan && data.httpScan.code==='READONLY_HTTP_SCAN_EVIDENCE_ONLY'){
@@ -4963,7 +4938,10 @@ docker exec dev-proxy nginx -t && docker exec dev-proxy nginx -s reload`;
           }finally{
             thinking.remove();
             selfCheckInFlight = false;
-            if (epoch === chatEpoch) appendBubble('assistant', reply);
+            if (epoch === chatEpoch){
+              if (checked) showDoctorReply(checked);
+              else appendBubble('assistant', reply);
+            }
           }
         }
         try{
@@ -4972,6 +4950,50 @@ docker exec dev-proxy nginx -t && docker exec dev-proxy nginx -s reload`;
             setTimeout(()=>{ try{ window.CalliopeUI.greetAndSelfCheck(); window.__pendingSelfCheck=false; }catch{} }, 50);
           }
         }catch{}
+
+        // A route answer carries its own evidence and, when a reviewed action
+        // applies, an Approve control. Nothing changes without that click.
+        function showDoctorReply(data){
+          const bubble = appendBubble('assistant', data.answer, {plain:true, attribution:'Checked just now'});
+          const content = bubble && bubble.querySelector('.bubble-content');
+          if (content) content.classList.add('ai-pre');
+          const actions = window.CalliopeActions && window.CalliopeActions.node(data);
+          if (actions) bubble.appendChild(actions);
+          window.__calliopeDoctorRoute = data.diagnoses && data.diagnoses.length === 1 ? data.diagnoses[0].route : null;
+        }
+        const causeInFlight = new Set();
+        async function diagnoseWithCalliope(routeKey){
+          const route = typeof routeKey==='string' ? routeKey.trim() : '';
+          ensureAiOpen();
+          chatEngaged = true;
+          if (!calliopeIsAllowlistedRoute(route)){
+            appendBubble('assistant', 'Choose a supported application route to diagnose. No changes were made.');
+            return;
+          }
+          const epoch = chatEpoch;
+          const key = JSON.stringify([epoch, route]);
+          if (causeInFlight.has(key)) return;
+          causeInFlight.add(key);
+          const thinking = appendThinking();
+          let data = null, status = 0;
+          try{
+            const response = await fetch(window.DTP.config.apiPath('ai/diagnose'), {
+              method:'POST', credentials:'include',
+              headers:{'Content-Type':'application/json'},
+              body:JSON.stringify({route})
+            });
+            status = response.status;
+            data = await response.json().catch(()=>null);
+          }catch(_error){ data = null; }
+          thinking.remove();
+          causeInFlight.delete(key);
+          if (epoch !== chatEpoch) return;
+          if (data && data.ok === true && typeof data.answer === 'string') showDoctorReply(data);
+          else appendBubble('assistant', status === 401 || status === 403 ?
+            'Please sign in to Pierloom to diagnose ' + route + '. No changes were made.' :
+            (data && data.message) || 'I could not diagnose ' + route + '. No changes were made.');
+        }
+        window.diagnoseWithCalliope = diagnoseWithCalliope;
 
         // Only session-gated fixed-host HEAD observations, never audit-and-heal.
         const diagnosisInFlight = new Map();

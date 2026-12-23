@@ -38,7 +38,9 @@ Illustrative routes only; no actual public endpoints or access grants.
 
 Pierloom (formerly Dev Tunnel Proxy) connects local apps through a shared reverse proxy and an approved tunnel. Status groups known apps from the route scan; technical endpoints sit under their application or Infrastructure. Health, Reports, and Calliope stay in the authenticated management experience.
 
-Calliope Ask is read-only in secure mode. It explains known applications, historical route measurements, and reviewed documentation. The local model is off by default and needs per-turn consent when separately enabled. Ask does not scan, restart containers, edit nginx, or repair from chat.
+Calliope checks routes when you ask and names each failure's cause with its evidence. She can propose three reviewed fixes: regenerate routes, reload nginx, or the Next.js redirect repair. Nothing changes until you press **Approve fix**.
+
+She never starts, restarts, or edits your other projects. The local model is off by default and needs per-turn consent. Details: [route diagnosis](docs/CALLIOPE_ROUTE_DOCTOR.md).
 
 <!-- calliope:current:end -->
 
