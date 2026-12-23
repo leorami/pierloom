@@ -189,19 +189,37 @@ test('propose, approve once, apply, verify, undo, and recognise the repeat',asyn
  const applied=await tools.desk.apply({id:again.id,ticket:again.ticket,sessionBinding:SESSION});
  assert.equal(applied.ok,true,applied.message);
  assert.equal(applied.canUndo,true);
+ assert.equal(applied.verified,true);
+ assert.match(applied.message,/I tested it: \/extra\/ answers 200/);
  assert.match(String(await fs.readFile(space.bundle)),/location \/extra\//);
  assert.equal(tools.reloads.length,1);
  const replay=await tools.desk.apply({id:again.id,ticket:again.ticket,sessionBinding:SESSION});
  assert.equal(replay.ok,false,'an approval works once');
 
+ served=false;
  const undone=await tools.desk.undo({fixId:applied.fixId});
  assert.equal(undone.ok,true,undone.message);
+ assert.match(undone.message,/\/extra\/ answers 404/);
  assert.deepEqual(await fs.readFile(space.bundle),original);
  assert.equal((await tools.desk.undo({fixId:applied.fixId})).code,'NOTHING_TO_UNDO');
  served=false;
  const repeat=(await tools.conversation.sweep(SESSION)).proposals[0];
  assert.equal(repeat.kind,'regenerate-routes');
  assert.ok(repeat.recognized,'she recognises the incident she solved before');
+});
+
+test('a regeneration the proxy does not serve is never reported as done',async t=>{
+ const space=await workspace(t,{'demo.conf':block('/demo/','demo-web')});
+ const tools=assemble(space,fakeNetwork({names:{'demo-web':['demo-web']},
+  proxy:p=>p==='/extra/'?404:200,direct:{'demo-web':{'/extra/':200}}}));
+ await fs.writeFile(space.heartbeat,'now\n');
+ await fs.writeFile(space.app('extra.conf'),block('/extra/','demo-web'));
+ const proposal=(await tools.conversation.sweep(SESSION)).proposals[0];
+ const applied=await tools.desk.apply({id:proposal.id,ticket:proposal.ticket,sessionBinding:SESSION});
+ assert.equal(applied.verified,false);
+ assert.doesNotMatch(applied.message,/^Done/);
+ assert.match(applied.message,/not serving it yet: \/extra\/ answers 404/);
+ assert.equal(tools.lessons.all().length,0,'an unproven fix teaches nothing');
 });
 
 test('nothing is changed when the reload helper is not running',async t=>{
