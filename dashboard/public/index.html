@@ -2000,8 +2000,7 @@
         }
         const payload = collectRoutePayload(installFlag);
         // An install can replace a route, so earlier checks no longer describe it.
-        previousCheckByRoute.clear();
-        clearRecoveryReview();
+        forgetRouteChecks();
         routeInstalling = true;
         if (routeModalOpen) routeField('routeReviewMessage').focus();
         invalidateRouteReview('Installing the reviewed route. Do not retry while this is in progress.');
@@ -2367,6 +2366,10 @@
       function clearRecoveryReview() {
         const root = document.getElementById('routeRecovery');
         if (root) root.hidden = true;
+      }
+      function forgetRouteChecks() {
+        previousCheckByRoute.clear();
+        clearRecoveryReview();
       }
       function fillRecoveryList(id, values, emptyText) {
         const list = document.getElementById(id);

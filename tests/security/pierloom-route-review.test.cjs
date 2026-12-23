@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const html = fs.readFileSync(path.join(__dirname, '../../dashboard/public/index.html'), 'utf8');
 const region = html.slice(html.indexOf('// Route creator'), html.indexOf('// Check Route —'));
 function fixture() {
-  const fields = new Map(), calls = [], pending = [], shared = [];
+  const fields = new Map(), calls = [], pending = [], shared = [], forgotten = [];
   const doc = {listeners:{}, addEventListener(type,fn){this.listeners[type]=fn;}};
   const header = {tagName:'HEADER',inert:false}, content = {tagName:'DIV',inert:true};
   const get = id => {
@@ -35,9 +35,11 @@ function fixture() {
   vm.runInNewContext(presets + collector + applyPreset + region, {
     document:doc,
     post(endpoint,payload){calls.push({endpoint,payload}); return new Promise((resolve,reject)=>pending.push({resolve,reject}));},
-    showError(){shared.push('error');}, showLoading(){shared.push('loading');}, showRouteResult(){shared.push('result');}, setRouteDownload(){}
+    showError(){shared.push('error');}, showLoading(){shared.push('loading');}, showRouteResult(){shared.push('result');}, setRouteDownload(){},
+    // Owned by the Check Route block: an install attempt drops earlier route checks.
+    forgetRouteChecks(){forgotten.push(calls.length);}
   });
-  return {get,calls,pending,shared,doc,header,content,preview:()=>get('btnPreviewRoute').onclick(),install:()=>get('btnCreateRoute').onclick()};
+  return {get,calls,pending,shared,forgotten,doc,header,content,preview:()=>get('btnPreviewRoute').onclick(),install:()=>get('btnCreateRoute').onclick()};
 }
 const previewResponse = {ok:true,installed:null,basePath:'/sample/',upstream:'http://web:3000',config:'fixture config'};
 test('first visit is preview-only and even scripted install cannot post', async () => {
@@ -56,7 +58,9 @@ test('review requires explicit opt-in and one exact draft, then consumes it', as
   assert.equal(f.get('btnCreateRoute').disabled,true);
   f.get('routeInstall').checked=true; f.get('routeInstall').emit('change');
   assert.equal(f.get('btnCreateRoute').disabled,false);
+  assert.equal(f.forgotten.length,0);
   const install=f.install();
+  assert.deepEqual(f.forgotten,[1]);
   assert.equal(f.calls[1].payload.options.install,true);
   await f.install(); assert.equal(f.calls.length,2);
   f.pending[1].resolve({ok:true,installed:'sample.conf',config:'fixture config'}); await install;
