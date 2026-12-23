@@ -3023,6 +3023,8 @@
         const conflictCount = Number(conf.totalConflicts);
         const hasCount = Number.isSafeInteger(conflictCount) && conflictCount > 0;
         const hasWarnings = Array.isArray(routes.nginxWarnings) && routes.nginxWarnings.length > 0;
+        // Re-reading the report renders again; keep a single review control.
+        document.getElementById('reviewRouteConflicts')?.remove();
         if (hasCount || hasWarnings) {
           const c = document.createElement('button');
           c.type = 'button';

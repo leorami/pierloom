@@ -272,6 +272,10 @@ class IntelligentRecoveryBrowser(unittest.TestCase):
         page = self.session.open("/status/status.html", 1365, 900, "dark", conflict_key="ambiguous", ready="header")
         page.wait_for_selector("#reviewRouteConflicts")
         self.assertIn("Review 2 route conflicts", page.locator("#reviewRouteConflicts").inner_text())
+        with page.expect_response(lambda r: "routes.json" in r.url or "scan-apps-latest.json" in r.url):
+            page.locator("#reloadConfigs").click()
+        page.wait_for_timeout(1000)
+        self.assertEqual(page.locator("button.conflict-review").count(), 1)
         page.locator("#reviewRouteConflicts").scroll_into_view_if_needed()
         page.locator("#reviewRouteConflicts").screenshot(path=str(PIXELS / "desktop-dark-conflict.png"))
         page.locator("#reviewRouteConflicts").click()
