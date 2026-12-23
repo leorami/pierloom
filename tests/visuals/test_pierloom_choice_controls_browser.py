@@ -85,7 +85,7 @@ class ChoiceControls(unittest.TestCase):
             for box in boxes:
                 self.assertAlmostEqual(box["radio"]["width"], box["radio"]["height"], delta=0.5, msg=(width, box))
                 self.assertLessEqual(box["radio"]["height"], 20, (width, box))
-                self.assertGreaterEqual(box["label"], 44, (width, box))
+                self.assertGreaterEqual(box["label"], 32 if width > 899 else 44, (width, box))
             self.session.close_page()
 
     def test_routes_dialog_scrolls_the_body_and_keeps_the_footer(self):

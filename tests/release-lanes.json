@@ -226,6 +226,7 @@
       "tests/security/v201-request-binding.test.mjs"
     ],
     "browser": [
+      "tests/visuals/test_component_sizes_browser.py",
       "tests/visuals/test_public_login_capture.py",
       "tests/visuals/test_v178_public_proxied_app_gate.py",
       "tests/visuals/test_v180_fullpage_scroll_fidelity.py",

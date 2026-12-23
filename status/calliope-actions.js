@@ -14,7 +14,8 @@
     '.calliope-fix-note{font-size:12px;color:var(--muted,inherit)}',
     '.calliope-fix pre{margin:6px 0 8px;max-height:220px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}',
     '.calliope-fix summary{cursor:pointer;min-height:32px;display:flex;align-items:center;gap:6px}',
-    '.calliope-fix button{min-height:44px;margin-right:8px}',
+    '.calliope-fix button{min-height:32px;margin-right:8px}',
+    '@media (max-width:899px){.calliope-fix button,.calliope-fix summary{min-height:44px}}',
     '.calliope-fix-status:empty{display:none}',
     '.ai-pre{white-space:pre-wrap}'
   ].join('\n');

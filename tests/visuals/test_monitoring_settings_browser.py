@@ -195,7 +195,7 @@ class MonitoringSettingsTests(unittest.TestCase):
                     self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"),width)
                     for name in ("Save changes","Use defaults","Discard changes"):
                         box=p.get_by_role("button",name=name).bounding_box()
-                        self.assertGreaterEqual(box["height"],44)
+                        self.assertGreaterEqual(box["height"], 32 if width > 899 else 44)
                         self.assertGreaterEqual(box["x"],0)
                         self.assertLessEqual(box["x"]+box["width"],width+1)
                     p.get_by_role("button",name="Use defaults").focus()

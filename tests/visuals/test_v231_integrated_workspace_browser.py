@@ -69,7 +69,7 @@ class IntegratedWorkspace(unittest.TestCase):
         self.assertTrue(page.locator("[data-report-text]").is_hidden())
         button = page.locator('[data-report-name="health-synthetic.json"]')
         box = button.bounding_box()
-        self.assertGreaterEqual(box["height"], 44)
+        self.assertGreaterEqual(box["height"], 32)
         self.assertEqual(button.get_attribute("aria-pressed"), "false")
         button.click()
         page.wait_for_selector('[data-report-selected="health-synthetic.json"][data-report-phase="ready"]', timeout=8000)

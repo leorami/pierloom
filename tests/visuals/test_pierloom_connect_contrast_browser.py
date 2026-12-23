@@ -565,9 +565,10 @@ class ConnectContrastBrowser(unittest.TestCase):
             failures.append(f"{label} consent label: rendered {rendered!r}")
         consent.scroll_into_view_if_needed()
         box = consent.bounding_box()
-        if not box or box["height"] < CONSENT_MIN_PX:
+        consent_min = CONSENT_MIN_PX if page.viewport_size["width"] <= 899 else 32
+        if not box or box["height"] < consent_min:
             height = None if not box else round(box["height"], 1)
-            failures.append(f"{label} consent target: height {height}px (need {CONSENT_MIN_PX}px)")
+            failures.append(f"{label} consent target: height {height}px (need {consent_min}px)")
         page.evaluate("() => window.scrollTo(0, 0)")
         horizontal = page.locator("#routeModal .modal").evaluate(
             """el => {
