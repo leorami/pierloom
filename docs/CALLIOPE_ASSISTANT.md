@@ -16,7 +16,7 @@ Ask does not run diagnostics, edit routes, reload nginx, restart Docker, or repa
 **Legacy edition:** January 2026, version 1.1. **Operational correction:** November 20, 2026.
 
 > **IMPORTANT — SECURE MODE IS OBSERVATION-ONLY BY DEFAULT.**
-> In the currently approved secure management mode, Calliope's Ask/Diagnose path is **read-only / observation-only**: bounded local-documentation answers and authenticated HTTP HEAD route observations. Typing "please repair" or "try anyway" does **not** authorize or execute a repair. Unattended Docker restarts, automatic nginx edits, and `heal:true` flows described later in this guide are **historical or aspirational**, not current secure-runtime authority. Present-tense product truth: [CURRENT_OPERATIONAL_STATE.md](CURRENT_OPERATIONAL_STATE.md).
+> In the currently approved secure management mode, Calliope diagnoses routes from fresh read-only checks and can propose [three reviewed fixes](CALLIOPE_ROUTE_DOCTOR.md), each applied only by the signed-in owner's **Approve fix** click. Typing "please repair" or "try anyway" does **not** authorize or execute a repair. Unattended Docker restarts, automatic nginx edits, and `heal:true` flows described later in this guide are **historical or aspirational**, not current secure-runtime authority. Present-tense product truth: [CURRENT_OPERATIONAL_STATE.md](CURRENT_OPERATIONAL_STATE.md).
 
 ---
 

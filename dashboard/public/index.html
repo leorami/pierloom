@@ -1249,6 +1249,8 @@
           <span>Results</span>
           <span id="statusBadge" class="status-badge idle">Idle</span>
         </h2>
+        <button id="btnExplain" type="button" hidden style="min-height:44px;margin-bottom:10px">Ask Calliope why</button>
+        <div id="routeDoctor" class="info-box" role="status" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:10px" hidden></div>
         <div id="output" class="result-content empty">
           <div style="font-size:16px;font-weight:600;margin-bottom:8px">Ready to use tools</div>
           <div>Select a tool above to get started. Results will appear here.</div>
@@ -1354,6 +1356,7 @@
     </div>
     
     <script src="/status/intelligent-recovery.js"></script>
+    <script src="/status/calliope-actions.js"></script>
     <script>
       // Initialize theme
       window.DTP.initTheme();
@@ -1397,8 +1400,12 @@
           document.body.appendChild(container);
         }
         const tone = ['success', 'error', 'warning', 'info'].includes(type) ? type : 'info';
+        container.querySelectorAll('.toast').forEach(existing => {
+          if (existing.dataset.message === String(message)) existing.remove();
+        });
         const labels = { success: 'Success', error: 'Error', warning: 'Warning', info: 'Notice' };
         const toast = document.createElement('div');
+        toast.dataset.message = String(message);
         toast.className = 'toast ' + tone;
         const copy = document.createElement('div');
         copy.className = 'toast-copy';
@@ -2417,6 +2424,24 @@
         if (select && select.value !== route) { clearRecoveryReview(); return; }
         renderRecoveryReview(review, comparison);
       }
+      function plainRouteCheck(res) {
+        const summary = res && res.summary ? res.summary : {};
+        const code = res && res.code ? String(res.code) : 'no code';
+        const route = typeof summary.route === 'string' ? summary.route : 'This route';
+        const status = Number.isInteger(summary.status) ? summary.status : null;
+        const lead = status === null ? route + ' gave no usable answer.' : route + ' answered ' + status + ' through the local proxy.';
+        return lead + '\nThis is a local reachability check (' + code + '). No repair was attempted.';
+      }
+      function hideRouteDoctor() {
+        const explain = document.getElementById('btnExplain');
+        const box = document.getElementById('routeDoctor');
+        if (explain) { explain.hidden = true; explain.dataset.route = ''; }
+        if (box) { box.hidden = true; box.textContent = ''; }
+      }
+      function offerRouteDoctor(route) {
+        const explain = document.getElementById('btnExplain');
+        if (explain) { explain.hidden = false; explain.dataset.route = route; }
+      }
       function showRouteCheckObservation(res) {
         if (res && res.healingPerformed === true) {
           showError(new Error('Unexpected healingPerformed=true from read-only route check'));
@@ -2424,7 +2449,7 @@
         }
         output.className = 'result-content';
         output.style.color = '';
-        output.textContent = typeof res === 'string' ? res : JSON.stringify(res, null, 2);
+        output.textContent = plainRouteCheck(res);
         const ok = !!(res && res.ok === true);
         const reachable = !!(res && res.summary && res.summary.reachable === true);
         if (ok && reachable) {
@@ -2445,6 +2470,8 @@
         auditSelect.addEventListener('change', () => {
           clearRecoveryReview();
           if (routeCheckPending) return;
+          hideRouteDoctor();
+          hideRouteDoctor();
           const route = auditSelect.value;
           const figure = document.getElementById('routeConnection');
           if (!route) {
@@ -2468,6 +2495,7 @@
         routeCheckPending = true;
         button.disabled = true;
         clearRecoveryReview();
+        hideRouteDoctor();
         evidence.hidden = false;
         evidence.dataset.observation = "pending";
         evidence.textContent = `Route ${requested}: Checking (read-only)…`;
@@ -2478,6 +2506,7 @@
           const outcome = showRouteCheckObservation(res);
           evidence.dataset.observation = outcome === "Reachable — no repair attempted" ? "reachable" : outcome === "Unexpected response — the check reported a repair" ? "unexpected" : "attention";
           evidence.textContent = `Route ${requested}: ${outcome}`;
+          if (evidence.dataset.observation === 'attention') offerRouteDoctor(requested);
           renderRouteConnection(classifyRouteConnection({
             route: requested,
             meta: selectedRouteMeta(requested),
@@ -2506,18 +2535,50 @@
         }
       };
       
-      // Self-Check — observation only in secure mode (never claim heal).
+      // The cause, its evidence and any reviewed fix, on request.
+      const explainButton = document.getElementById('btnExplain');
+      if (explainButton) explainButton.onclick = async () => {
+        const route = explainButton.dataset.route;
+        const box = document.getElementById('routeDoctor');
+        if (!route || !box) return;
+        explainButton.disabled = true;
+        box.hidden = false;
+        box.textContent = 'Checking ' + route + ' and its app…';
+        try {
+          const res = await post('ai/diagnose', { route });
+          showDoctorAnswer(box, res);
+        } catch (e) {
+          box.textContent = 'I could not diagnose ' + route + '. No changes were made.';
+        } finally {
+          explainButton.disabled = false;
+        }
+      };
+      function showDoctorAnswer(box, res) {
+        box.textContent = res && typeof res.answer === 'string' ? res.answer : 'No cause was established. No changes were made.';
+        const actions = window.CalliopeActions && window.CalliopeActions.node(res);
+        if (actions) { actions.style.whiteSpace = 'normal'; box.appendChild(actions); }
+      }
+      
       // Self-Check — observation only in secure mode (never claim heal).
       document.getElementById('btnSelfCheck').onclick = async () => {
         try {
           showLoading('Running local observation self-check...');
-          const res = await post('ai/self-check', { heal: false });
+          const res = await post('ai/self-check' + '?http=1', { heal: false });
           if (res && res.healingPerformed === true) {
             showError(new Error('Unexpected healingPerformed=true from observation-only self-check'));
             return;
           }
-          showResult(res, 'success');
-          showToast(res && res.code ? `Self-check: ${res.code} (healing unavailable)` : 'Local inventory observation only (healing unavailable)', 'info');
+          if (!res || typeof res.answer !== 'string') {
+            showResult(res, 'success');
+            showToast('Local inventory observation only (healing unavailable)', 'info');
+            return;
+          }
+          output.className = 'result-content';
+          output.style.color = '';
+          output.style.whiteSpace = 'pre-wrap';
+          showDoctorAnswer(output, res);
+          const failing = (res.diagnoses || []).filter(item => item.failing).length;
+          setStatus(failing ? 'Needs attention' : 'Complete', failing ? 'error' : 'success');
         } catch (e) {
           showError(e);
         }

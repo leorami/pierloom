@@ -168,6 +168,20 @@ function createProductionRouteMutationService({root,activation,generateBundle,lo
   }
  }
  async function regenerate({reload=false}={}){
+  return rebuild({reload,produce:generateBundle});
+ }
+ /** Reload what is already on disk. No file is written. */
+ async function reload(){
+  return rebuild({reload:true,produce:async()=>{}});
+ }
+ /** Undo of a regeneration: put back the exact bundle captured before it. */
+ async function restoreBundle({data,expectedCurrentSha256}={}){
+  if(!Buffer.isBuffer(data)||!data.length||data.length>2*1024*1024||
+     typeof expectedCurrentSha256!=='string'||!/^[a-f0-9]{64}$/.test(expectedCurrentSha256))
+   return Object.freeze({...out(400,'BLOCKED_INVALID_CONTENT'),reloaded:false});
+  return rebuild({reload:true,expectedCurrentSha256,produce:()=>replace(bundlePath,data)});
+ }
+ async function rebuild({reload,produce,expectedCurrentSha256}){
   if(typeof reload!=='boolean')return Object.freeze({...out(400,'INVALID_RELOAD_FLAG'),reloaded:false});
   if(reload&&(!activation||typeof activation.activate!=='function'))
     return Object.freeze({...out(503,'BLOCKED_NO_HOST_ACTIVATION'),reloaded:false});
@@ -184,8 +198,13 @@ function createProductionRouteMutationService({root,activation,generateBundle,lo
    lease=await lock.acquire();
    if(!lease||typeof lease.release!=='function')return answer(423,'BLOCKED_CROSSPROCESS_LOCK');
    for(const p of all)old.push([p,await preimage(p)]);
+   if(expectedCurrentSha256!==undefined){
+    const current=old[0][1];
+    if(!current.present||crypto.createHash('sha256').update(current.data).digest('hex')!==expectedCurrentSha256)
+     return answer(409,'BLOCKED_STALE_APPROVED_PREIMAGE');
+   }
    marker=await beginTransaction();
-   try{await generateBundle();}
+   try{await produce();}
    catch{
     try{await rollback();}catch{return answer(503,'ROLLBACK_FAILED_OPERATOR_REQUIRED');}
     try{await clearTransaction(marker);marker=null;}catch{return answer(503,'JOURNAL_NOT_CLEAR_OPERATOR_REQUIRED');}
@@ -233,6 +252,6 @@ function createProductionRouteMutationService({root,activation,generateBundle,lo
   return mutate({kind:'app',name,content});
  }
  async function editOverride(name,content){return mutate({kind:'override',name,content});}
- return Object.freeze({install,promote,editConfig,editApp,editOverride,regenerate});
+ return Object.freeze({install,promote,editConfig,editApp,editOverride,regenerate,reload,restoreBundle});
 }
 module.exports={createProductionRouteMutationService};

@@ -231,6 +231,32 @@ test('GREEN: overlarge directory and invalid page/limit are honest', async () =>
   assert.equal(body.code, 'REPORTS_TOO_MANY_ENTRIES');
 });
 
+test('GREEN: a timestamped directory over the ceiling lists newest first and reads only one page', async () => {
+  const { listReportsCatalog } = loadCatalog();
+  const names = Array.from({ length: 30 }, (_, i) =>
+    `scan-apps-2026-12-${String(i + 1).padStart(2, '0')}T00-00-00-000Z.json`);
+  names.push('scan-apps-latest.json');
+  const read = [];
+  const fsMock = {
+    access: async () => {},
+    readdir: async () => names,
+    lstat: async (file) => {
+      read.push(path.basename(file));
+      const day = Number((/-12-(\d\d)T/.exec(file) || [0, 31])[1]);
+      return { isFile: () => true, size: 1, mtimeMs: day };
+    },
+  };
+  const body = await listReportsCatalog({
+    reportsDir: '/tmp/unused', query: { page: 1, limit: 3 }, maxEntries: 10, fs: fsMock,
+  });
+  assert.equal(body.ok, true);
+  assert.deepEqual(body.items.map((item) => item.name), [
+    'scan-apps-latest.json', names[29], names[28],
+  ]);
+  assert.equal(read.length, 3);
+  assert.deepEqual(body.pagination, { page: 1, limit: 3, total: 31, totalPages: 11, hasMore: true });
+});
+
 test('GREEN: async catalog yields so a concurrent health timer can fire', async () => {
   const { listReportsCatalog } = loadCatalog();
   await withTempDir(async (dir) => {

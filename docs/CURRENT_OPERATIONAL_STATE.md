@@ -23,7 +23,7 @@
 
 ## Secure mode in one sentence
 
-In the approved secure management mode, Calliope Ask/Diagnose is **observation-only**: bounded local-documentation answers and authenticated read-only HTTP HEAD route checks. Chat text such as `please repair` does **not** grant repair authority. Owner-approved, reviewed, reversible changes are required before any heal, reload, route install, Docker/worker action, or deployment.
+In the approved secure management mode, Calliope diagnoses routes from fresh read-only checks and may propose one of three reviewed fixes (see [route diagnosis and approved fixes](CALLIOPE_ROUTE_DOCTOR.md)). Chat text such as `please repair` does **not** grant repair authority: each fix needs the signed-in owner's **Approve fix** click. Container actions, route installs and deployment remain outside her authority.
 
 ## Evidence boundaries (do not collapse these)
 

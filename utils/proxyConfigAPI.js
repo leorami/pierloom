@@ -20,6 +20,10 @@ const url = require('url');
 const fs = require('fs');
 const { listReportsCatalog } = require('./reports-list-catalog.cjs');
 const { readReport } = require('./reports-read.cjs');
+const {createCalliopeRouteDoctor}=require('./calliope-route-doctor.cjs');
+const {createCalliopeFixDesk}=require('./calliope-fix-desk.cjs');
+const {createCalliopeLessons}=require('./calliope-lessons.cjs');
+const {createRouteConversation}=require('./calliope-route-conversation.cjs');
 
 const path = require('path');
 const { spawnSync } = require('child_process');
@@ -77,6 +81,25 @@ const {runOwnerNextjsRedirectHealSkill} = require('./calliope-owner-nextjs-heal-
 const {createOwnerHealReviewGate,readBoundedHealJsonBody} = require('./rc2-owner-heal-review-gate.cjs');
 const {decideCreateRouteInstall} = require('./create-route-install-intent.cjs');
 const ownerHealReviewGate=createOwnerHealReviewGate();
+// Route diagnosis, approved fixes and lessons. Built on first use so that a
+// missing artifacts directory never stops the API from starting.
+let calliopeRouteTools=null;
+function calliopeRoutes(){
+  if(calliopeRouteTools)return calliopeRouteTools;
+  const doctor=createCalliopeRouteDoctor({
+    bundleFile:path.join(ROOT,'build','sites-enabled','apps.generated.conf'),
+    diagnosticsFile:path.join(ARTIFACTS_DIR,'bundle-diagnostics.json'),
+    reportsDir:path.join(ARTIFACTS_DIR,'reports')
+  });
+  const lessons=createCalliopeLessons({directory:path.join(ARTIFACTS_DIR,'calliope')});
+  const spool=process.env.DEVPROXY_ACTIVATION_SPOOL_DIR;
+  const desk=createCalliopeFixDesk({root:ROOT,artifactsDir:ARTIFACTS_DIR,doctor,lessons,
+    mutation:getRouteMutationService,reviewGate:ownerHealReviewGate,
+    heartbeatFile:spool?path.join(path.dirname(spool),'worker-heartbeat'):null});
+  calliopeRouteTools=Object.freeze({doctor,desk,lessons,
+    conversation:createRouteConversation({doctor,desk,lessons})});
+  return calliopeRouteTools;
+}
 const {createAuthenticatedReloadClient} = require('./owner-authenticated-reload.cjs');
 const {createExclusiveMutationLock} = require('./exclusive-route-mutation-lock.cjs');
 const {createCrossProcessSettlementActivation} = require('./rc2-cross-process-settlement.cjs');
@@ -918,6 +941,14 @@ async function handle(req, res){
         usedAI:false,healingPerformed:false,liveAttested:false,
         executionAuthorized:false,productionChangeAuthorized:false,networkTransferAuthorized:false,
         localModel:{requested:false,outcome:'not_enabled'}});
+      // Questions about routes get a fresh check, not the stored report.
+      let checked=null;
+      try{checked=await calliopeRoutes().conversation.answer(request.query,extractSessionToken(req));}
+      catch(error){console.warn('[calliope] fresh route check unavailable:',error.message);}
+      if(checked){
+        if(!requireAuth(req,res,u))return;
+        return send(res,200,{...checked,localModel:{requested:false,outcome:'not_enabled'}});
+      }
       // Default off. Consent plus the server flag may try the local read-only
       // model first. Any miss falls through to the existing explain, then docs.
       // localModel names the outcome only. It is not a host, model, or reachability proof.
@@ -1015,7 +1046,45 @@ async function handle(req, res){
         includeHttp:u.query?.http==='1'
       });
       const {httpStatus,...body}=check;
-      return send(res,httpStatus,body);
+      if(!body.ok||u.query?.http!=='1')return send(res,httpStatus,body);
+      let findings={};
+      try{
+        const sweep=await calliopeRoutes().conversation.sweep(extractSessionToken(req));
+        findings={answer:sweep.answer,proposals:sweep.proposals,diagnoses:sweep.diagnoses,checkedAt:sweep.checkedAt};
+      }catch(error){console.warn('[calliope] self-check diagnosis unavailable:',error.message);}
+      if(!requireAuth(req,res,u))return;
+      return send(res,httpStatus,{...body,...findings});
+    }
+    // Diagnose one route, apply an approved fix, or undo one. All three need the
+    // signed-in session and a trusted origin, checked again after the body read.
+    if(req.method==='POST'&&(u.pathname===apiPath('ai/diagnose')||
+        u.pathname===apiPath('ai/apply-fix')||u.pathname===apiPath('ai/undo-fix'))){
+      const parsed=await readBoundedHealJsonBody(req,{maxBytes:2048});
+      if(!requireAuth(req,res,u))return;
+      if(!parsed.ok)return send(res,400,{ok:false,code:parsed.code,message:'I could not read that request.'});
+      const body=parsed.body||{};
+      const session=extractSessionToken(req);
+      try{
+        const tools=calliopeRoutes();
+        if(u.pathname===apiPath('ai/diagnose')){
+          const route=typeof body.route==='string'&&body.route.length<=160&&/^\/[A-Za-z0-9._\/-]*$/.test(body.route)?body.route:null;
+          if(!route)return send(res,400,{ok:false,code:'INVALID_ROUTE',message:'Choose an installed route.'});
+          const known=tools.doctor.knownRoutes();
+          const wanted=route.endsWith('/')?route:route+'/';
+          if(!known.includes(wanted))return send(res,404,{ok:false,code:'UNKNOWN_ROUTE',message:'That route is not installed.'});
+          const reply=await tools.conversation.one(wanted,session);
+          if(!requireAuth(req,res,u))return;
+          return send(res,200,reply);
+        }
+        const result=u.pathname===apiPath('ai/apply-fix')?
+          await tools.desk.apply({id:body.id,ticket:body.ticket,sessionBinding:session}):
+          await tools.desk.undo({fixId:body.fixId});
+        const {httpStatus,...reply}=result;
+        return send(res,httpStatus,reply);
+      }catch(error){
+        console.warn('[calliope] route action failed:',error.message);
+        return send(res,500,{ok:false,code:'ROUTE_ACTION_FAILED',message:'I could not complete that. Nothing else was attempted.'});
+      }
     }
     // Secure-spool and production mode deny legacy untransactional management
     // actions AFTER user auth but BEFORE route handlers can mutate state.

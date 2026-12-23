@@ -25,7 +25,8 @@ const DEFAULTS = Object.freeze({
   maxEntries: 5000,
   concurrency: 8,
   metaTimeoutMs: 2000,
-  dirTimeoutMs: 2000,
+  // A directory holding a few hundred thousand reports takes seconds to list.
+  dirTimeoutMs: 10000,
   yieldEvery: 32,
   maxConcurrentCatalogs: 1,
 });
@@ -259,6 +260,28 @@ async function mapPool(items, concurrency, worker, options) {
   return { results, maxActive, launched };
 }
 
+const NAME_STAMP = /-(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z)\.[A-Za-z0-9]+$/;
+
+/**
+ * Newest-first order taken from the names themselves, so a very large directory
+ * can be listed without reading metadata for every file. `*-latest.*` files come
+ * first. Returns null when more names than the ceiling carry no timestamp.
+ */
+function orderByNameStamp(names, maxUnstamped) {
+  const current = [];
+  const stamped = [];
+  let unstamped = 0;
+  for (const name of names) {
+    const match = NAME_STAMP.exec(name);
+    if (match) stamped.push([match[1], name]);
+    else if (/-latest\.[A-Za-z0-9]+$/.test(name)) current.push(name);
+    else if (++unstamped > maxUnstamped) return null;
+  }
+  if (!stamped.length) return null;
+  stamped.sort((a, b) => (a[0] < b[0] ? 1 : a[0] > b[0] ? -1 : a[1].localeCompare(b[1])));
+  return current.sort().concat(stamped.map((entry) => entry[1]));
+}
+
 /**
  * Exact current (pre-fix) synchronous algorithm — for RED proofs only.
  * Mirrors utils/proxyConfigAPI.js reports/list branch at tip 796b4c82…
@@ -395,7 +418,16 @@ async function listReportsCatalogAdmitted(opts, reportsDir, tracker) {
     };
   }
   if (!Array.isArray(names)) names = [];
+  // Above the ceiling, read metadata for the requested page only.
+  let windowed = null;
   if (names.length > maxEntries) {
+    const ordered = orderByNameStamp(names, maxEntries);
+    if (ordered) {
+      windowed = { total: ordered.length };
+      names = ordered.slice((page - 1) * limit, page * limit);
+    }
+  }
+  if (!windowed && names.length > maxEntries) {
     return {
       ok: false,
       error: 'reports_directory_exceeds_scan_ceiling',
@@ -469,16 +501,17 @@ async function listReportsCatalogAdmitted(opts, reportsDir, tracker) {
 
   const startIndex = (page - 1) * limit;
   const endIndex = startIndex + limit;
-  const items = allItems.slice(startIndex, endIndex);
+  const items = windowed ? allItems : allItems.slice(startIndex, endIndex);
+  const total = windowed ? windowed.total : allItems.length;
   return {
     ok: true,
     items,
     pagination: {
       page,
       limit,
-      total: allItems.length,
-      totalPages: Math.ceil(allItems.length / limit) || 0,
-      hasMore: endIndex < allItems.length,
+      total,
+      totalPages: Math.ceil(total / limit) || 0,
+      hasMore: endIndex < total,
     },
     _debug: opts.includeDebug
       ? { maxActive: meta.maxActive, launched: meta.launched, scanned: names.length }
