@@ -156,8 +156,8 @@ test('two read-only checks of one route are compared without crediting Pierloom'
   const probeFailed = await checked('/studio/', null);
   const unexpected = recovery.review({ healingPerformed: true });
   const cases = [
-    [null, down, 'first_check', /first check of this route/],
-    [undefined, up, 'first_check', /first check of this route/],
+    [null, down, 'first_check', /no earlier check of this route/],
+    [undefined, up, 'first_check', /no earlier check of this route/],
     [down, up, 'now_reachable', /is reachable now\. It was not reachable/],
     [up, down, 'now_unreachable', /is not reachable now\. It was reachable/],
     [up, up, 'still_reachable', /still reachable/],

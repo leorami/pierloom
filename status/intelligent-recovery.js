@@ -177,7 +177,7 @@ function compareChecks(previousReview, currentReview) {
     return compared('cannot_compare', 'Cannot compare: this check did not report whether the route was reachable.');
   }
   if (previousReview == null) {
-    return compared('first_check', 'This is the first check of this route during this page visit, so there is nothing to compare yet.');
+    return compared('first_check', 'There is no earlier check of this route to compare with yet.');
   }
   const before = reachabilityOf(previousReview);
   if (before === null) {

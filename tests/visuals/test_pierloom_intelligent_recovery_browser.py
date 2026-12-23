@@ -146,7 +146,7 @@ class IntelligentRecoveryBrowser(unittest.TestCase):
         self.assertIn(NOT_USABLE, text)
         self.assertNotIn("Invented cause", text)
         self.assertIn("Since the last check", text)
-        self.assertIn("first check of this route", self.comparison(page))
+        self.assertIn("no earlier check of this route", self.comparison(page))
         self.assert_no_authorization(page)
         page.evaluate("() => { delete window.__recoveryCompletion; }")
 
@@ -171,7 +171,7 @@ class IntelligentRecoveryBrowser(unittest.TestCase):
         self.assertFalse(review.is_visible())
 
         self.check(page, 502, "/beta-api/")
-        self.assertIn("first check of this route", self.comparison(page))
+        self.assertIn("no earlier check of this route", self.comparison(page))
         self.assertNotIn("/alpha-web/", review.inner_text())
 
         self.check(page, 502)
@@ -212,7 +212,7 @@ class IntelligentRecoveryBrowser(unittest.TestCase):
         # A reload starts a new page visit.
         page.reload(wait_until="domcontentloaded")
         self.check(page, 200)
-        self.assertIn("first check of this route", self.comparison(page))
+        self.assertIn("no earlier check of this route", self.comparison(page))
 
     def test_an_install_from_the_same_page_resets_the_comparison(self):
         page = self.open_dashboard(1365, 900, "light")
@@ -235,7 +235,7 @@ class IntelligentRecoveryBrowser(unittest.TestCase):
         page.locator("#closeRouteModal").click()
         self.assertFalse(page.locator("#routeRecovery").is_visible())
         self.check(page, 200)
-        self.assertIn("first check of this route", self.comparison(page))
+        self.assertIn("no earlier check of this route", self.comparison(page))
 
     def test_dashboard_confirmation_focuses_cancel_and_escape_sends_nothing(self):
         page = self.open_dashboard(1365, 900, "light")
@@ -262,7 +262,7 @@ class IntelligentRecoveryBrowser(unittest.TestCase):
             text = page.locator("#routeRecovery").inner_text()
             self.assertIn(NOT_ASKED, text)
             self.assertIn("Public tunnel availability was not measured.", text)
-            self.assertIn("first check of this route", self.comparison(page))
+            self.assertIn("no earlier check of this route", self.comparison(page))
             self.assert_no_authorization(page)
             self.assertEqual(page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 1"), True)
             self.shot(page, name)

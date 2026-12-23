@@ -70,14 +70,14 @@ The six review and outcome files were regenerated and replace their rows in the 
 
 | File | Pixels | SHA-256 |
 | --- | --- | --- |
-| `compact-dark-review.png` | 246×680 | `2ccaf868f18bb1a01adb5c5fd4ae555cedc3b410b27aca98cc2d876a975812b6` |
+| `compact-dark-review.png` | 246×659 | `c4f0ca6e0aef48a50a350c58b85064749b84f9427394a0678759c307fa17126b` |
 | `desktop-light-outcome.png` | 325×526 | `e3b9f7cbec9e4943b5498d0147d98b88778f04893bf87c23595d19e7b5ac3de9` |
-| `enlarged-light-review.png` | 316×1245 | `8b8e7f04ae847b04345da443428ea6a752766f96f9473bcfffd216b1cac1a07a` |
-| `forced-light-review.png` | 325×547 | `f18c97ec787f8e4a943eff76a86aa689cc66048bdf34ad953a49a33860692aba` |
-| `mobile-light-review.png` | 316×546 | `9032fca9e53486f19c99dfdc4c8d9d19aaa949cebc63c9bc77ea2df5808d7b16` |
-| `short-light-review.png` | 246×680 | `3df40a54f4cc6df1aca76cae2a88960a6cee9f972a193baa19724000aa387369` |
+| `enlarged-light-review.png` | 316×1224 | `430b10283c6048f1ed683021eed88a55e05d45f2e3947b05e0f42e2ca8827d0c` |
+| `forced-light-review.png` | 325×526 | `e135929a17b24e3afaa32a584588475eb6086fa679f10e1c08f6b920c6e9bb03` |
+| `mobile-light-review.png` | 316×526 | `aac9bb90811f7c5ae0f8041aed47b63cb167fae118ea88c975a27e219c99e95e` |
+| `short-light-review.png` | 246×659 | `20238317d96cca32070a77c9cad081c28f37579bce6f1ce0162e62e732bcd43d` |
 
-A further correction scoped the comparison wording to the check itself, because a route can be installed from the same page. An install attempt now clears the comparison history.
+A further correction scoped the comparison wording to the check itself, because a route can be installed from the same page. An install attempt now clears the earlier checks. A check still in flight when an install starts is stored again when it answers.
 
 ## Stop
 
