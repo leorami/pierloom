@@ -14,7 +14,11 @@ sys.path.insert(0, str(ROOT))
 
 from playwright.sync_api import sync_playwright
 
-from tests.visuals.status_browser_harness import FIXTURE_ORIGIN, StatusBrowser
+from tests.visuals.status_browser_harness import (
+    FIXTURE_NOTIFICATIONS_SESSION,
+    FIXTURE_ORIGIN,
+    StatusBrowser,
+)
 from tests.visuals.test_v222_calliope_consent_browser import diagnosis_order_fixture
 from tests.visuals.test_pierloom_route_review_browser import Script, PREVIEW
 
@@ -136,11 +140,29 @@ def capture_notification_rules(browser, out: Path, source: str, frames: list) ->
         }
     }
 
+    def session_headers():
+        return {
+            "Cookie": "admin_session=" + FIXTURE_NOTIFICATIONS_SESSION,
+            "Origin": FIXTURE_ORIGIN,
+        }
+
+    def current_revision():
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{port}/devproxy/api/notifications",
+            headers=session_headers(),
+            method="GET",
+        )
+        with urllib.request.urlopen(request) as response:
+            return (
+                response.headers.get("X-Pierloom-Store-Revision")
+                or response.headers.get("ETag")
+            )
+
     def replace(payload, match=None):
         data = json.dumps(payload).encode("utf-8")
-        headers = {"Content-Type": "application/json"}
-        if match:
-            headers["If-Match"] = match
+        headers = session_headers()
+        headers["Content-Type"] = "application/json"
+        headers["If-Match"] = match or current_revision()
         request = urllib.request.Request(
             f"http://127.0.0.1:{port}/devproxy/api/notifications",
             data=data,
@@ -148,7 +170,10 @@ def capture_notification_rules(browser, out: Path, source: str, frames: list) ->
             method="POST",
         )
         with urllib.request.urlopen(request) as response:
-            return response.headers.get("ETag")
+            return (
+                response.headers.get("X-Pierloom-Store-Revision")
+                or response.headers.get("ETag")
+            )
 
     def open_dialog(page):
         card = page.locator("#apps article.app-card", has_text="/alpha-web/").first
