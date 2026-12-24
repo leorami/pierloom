@@ -2,13 +2,15 @@
 
 Engineer-I activation of `docs/handoffs/PIERLOOM_NOTIFICATION_CANONICAL_ACTIVATION.md`. This is authorized canonical-runtime evidence for CTO-I review. It is not a merge, production deployment, public release, or owner acceptance.
 
+The current public copy omits owner-host paths and operational identifiers. Qualification findings and remaining holds are preserved.
+
 ## Lifecycle
 
 No coordination issue or pull request exists for this assignment. GitHub records therefore have no STARTED, RETURNED, or STOPPED comment for this cycle. This receipt is the terminal Engineer-I return. The observed lifecycle is RETURNED and STOPPED for CTO-I review. Owner UAT stays held.
 
 Open designer and experience pull requests, including #477, were left unchanged. Protected `main` remained `bbafc01892c44fc507fbe5703a5b1ba9ecda8762`. The assignment began at pinned `cto/pierloom-notifications-canonical-activation-20261224@82d17e2605e1a52e38d9f0b7b0129b3bb6f93253`, whose parent is that product revision. CTO code commit remains `2589c311c645ba1d2fd3e2e8e1d880f277ff4c0d`.
 
-The owner checkout `/Users/leorami/Development/pierloom` stayed dirty `master@aab3fbc2965e4ff4ef6a286bafa28185aa32ec13` with 16 porcelain entries. Work ran in isolated clone `/private/tmp/pierloom-notifications-canonical-activation-20261224`.
+The owner checkout and its pre-existing uncommitted work were preserved. Work ran in an isolated checkout.
 
 ## Source identity
 
@@ -25,7 +27,6 @@ The owner checkout `/Users/leorami/Development/pierloom` stayed dirty `master@aa
 | Candidate immutable JS SHA-256 | `e1ab00e828e18aafca5e8fd15585496383cd20395217cbae73687eef5fc8b845` |
 | Managed package digest | `c0170372041a2216dadafebaf6d83a8cc482f59314d264c002625e82d324373a` |
 | Local Node | `v24.22.3` |
-| Host | `Gandalf.local` as `leorami` |
 
 The staged package matched 64 API-source and reference files and 45 static destinations. Both renderer generations remained available. Live-only hashed `common.v230-*` assets were retained for open tabs.
 
@@ -48,9 +49,9 @@ Pre-activation identities, observed immediately before the successful switch:
 | Sidecar `notificationsAPI.js` | `3f36efbd96aeccb208188c470ebe6a263b91dde85c41eeada440bcb9a87d559b` |
 | Served HTML SHA-256 | `c79b252f694d46d0899bf823399e101a0a504d00cbbcd95684bb4dfab1617119` |
 | Served notification JS | `notification-rules.v233-0f0d27eb8f55.js` SHA-256 `0f0d27eb8f556239f7dda30c12b0bdb09395bd3f8beabbd6e812c45015ff35ac` |
-| Proxy container | `8392dc9e1ab68957830cd78e1afa42c6bd5867677bba9f2b2bca3031ecbd5517` |
-| API container | `40f0bd3e63f0b04d67902436066506f002cc91012b870272befdac2c8b2ade8f` |
-| Store SHA-256 | `f8071002b6fa9892424bc282990679800e799b2bdf001b1d0ad49512f35c078c` |
+| Proxy container | Verified on owner host. |
+| API container | Verified on owner host. |
+| Store bytes | Preimage and post-activation digests matched on the owner host. |
 
 A first switch loaded the candidate, then the operator inverse restored those exact container IDs, mounts, hashes, health, and authorization because a redirect-following health check misread `/status` `302` as `200`. The restored containers were restarted by that inverse. The second switch used no-follow status codes and left the candidate loaded.
 
@@ -62,21 +63,21 @@ Post-activation identities:
 | Served HTML SHA-256 | `b44ab31b351694fd47c51ad491816e47722f66fc2c80effc2222dbc3dd1119f9` |
 | Served notification JS | `notification-rules.v234-e1ab00e828e1.js` SHA-256 `e1ab00e828e18aafca5e8fd15585496383cd20395217cbae73687eef5fc8b845` |
 | Retained prior JS | `notification-rules.v233-0f0d27eb8f55.js` SHA-256 `0f0d27eb8f556239f7dda30c12b0bdb09395bd3f8beabbd6e812c45015ff35ac` |
-| Proxy container | `82e105a00254cdeb3409aca02b51538da5f04adff1e270fabce568feb80b58ab` started `2026-12-24T21:16:35.513900304Z` |
-| API container | `e66a3d1be0d7c6142e25f92a40eb07809e193965b907093f7943028a5a4334be` started `2026-12-24T21:16:24.066468632Z` |
-| Immediate API inverse | hold of `40f0bd3e63f0b04d67902436066506f002cc91012b870272befdac2c8b2ade8f` |
-| Immediate proxy inverse | hold of `8392dc9e1ab68957830cd78e1afa42c6bd5867677bba9f2b2bca3031ecbd5517` |
-| Store SHA-256 | `f8071002b6fa9892424bc282990679800e799b2bdf001b1d0ad49512f35c078c` |
+| Proxy container | Verified on owner host. |
+| API container | Verified on owner host. |
+| Immediate API inverse | Verified on owner host. |
+| Immediate proxy inverse | Verified on owner host. |
+| Store bytes | Preimage and post-activation digests matched on the owner host. |
 
 API hardening remained user `504:20`, read-only root, cap-drop ALL, and `no-new-privileges`. Ports stayed loopback. The existing ngrok container stayed running. Historic holds were not reused.
 
-Anonymous `/status` and `/devproxy/api/notifications` returned 302 to `/admin/login`. Anonymous sidecar GET returned 401. Sidecar health returned 200 `{"ok":true}`. Public `/health.json` returned 200. Untrusted Origin login returned 403. Route codes stayed `/` 200, `/admin/login` 200, `/dashboard/` 302, `/status` 302, `/trajectory/` 200, `/encast/` 200, `/wizardmaker/` 200, `/calliope/` 401, `/airluum` 200.
+Anonymous `/status` and `/devproxy/api/notifications` returned 302 to `/admin/login`. Anonymous sidecar GET returned 401. Sidecar health returned 200 `{"ok":true}`. Public `/health.json` returned 200. Untrusted Origin login returned 403. Existing route smoke-check status codes matched the preflight baseline.
 
 ## Signed-in journey
 
 Signed-in `/status` served HTML SHA-256 `b44ab31b351694fd47c51ad491816e47722f66fc2c80effc2222dbc3dd1119f9` and referenced `/status/notification-rules.v234-e1ab00e828e1.js`. The served script hash matched the candidate and reads `x-pierloom-store-revision`.
 
-Signed-in GET `/devproxy/api/notifications` through the proxy negotiated gzip, returned a weak ETag, and included exact `X-Pierloom-Store-Revision` with store state `present`. Opening a route bell sent no POST. The empty-route dialog phase was `observed`, Add notification was enabled, and reload plus reopen stayed at 0 POSTs. A populated `/airluum/` dialog also opened with 0 POSTs and showed the existing enabled rule.
+Signed-in GET `/devproxy/api/notifications` through the proxy negotiated gzip, returned a weak ETag, and included exact `X-Pierloom-Store-Revision` with store state `present`. Opening a route bell sent no POST. The empty-route dialog phase was `observed`, Add notification was enabled, and reload plus reopen stayed at 0 POSTs. A populated route dialog also opened with 0 POSTs and showed the existing enabled rule.
 
 Live store writes: none. No approved dedicated reversible test rule exists. The remaining live rules are enabled production delivery rules. The live save, reviewed `If-Match` POST, reload persistence, and restoration checks are therefore held. Isolated fixtures covered those mutations.
 
@@ -134,6 +135,6 @@ Owner-private canonical frames stayed local. Origin `list_namespaces` returned a
 
 ## Mutations and preservation
 
-Canonical containers were replaced in place with the same identities, ports, network, mounts except the candidate snapshot binds, and hardening. Immediate inverse holds of the preimage containers remain stopped and available. Live notification store writes: none. Live POSTs from the Applications journey: 0. Owner `.env` secrets were used only to establish the authorized session and were not printed. No merge, deploy, credential change, or owner UAT request follows from this receipt.
+Canonical containers were replaced in place with the same identities, ports, network, mounts except the candidate snapshot binds, and hardening. Immediate inverse holds of the preimage containers remain stopped and available. Live notification store writes: none. Live POSTs from the Applications journey: 0. The authorized session was used without printing credentials. No merge, deploy, credential change, or owner UAT request follows from this receipt.
 
 Stop for CTO-I review.
