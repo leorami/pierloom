@@ -174,7 +174,13 @@ class NotificationRulesBrowser(unittest.TestCase):
         text = dialog.inner_text()
         self.assertIn("could not be verified", text)
         self.assertNotIn("unavailable", text.lower())
-        self.assertTrue(dialog.get_by_role("button", name="Add notification").is_disabled())
+        add = dialog.get_by_role("button", name="Add notification")
+        self.assertTrue(add.is_disabled())
+        appearance = add.evaluate(
+            "el => ({opacity: getComputedStyle(el).opacity, cursor: getComputedStyle(el).cursor})"
+        )
+        self.assertLess(float(appearance["opacity"]), 0.6)
+        self.assertEqual(appearance["cursor"], "not-allowed")
         self.assertEqual(len(self.posts(session)), 0)
 
     def test_invalid_shape_is_unavailable_and_not_saved_over(self):
