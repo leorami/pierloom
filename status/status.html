@@ -658,6 +658,22 @@
       @media (prefers-reduced-motion: reduce){
         *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
       }
+      /* Route grouping choice: explicit scope without changing grouping policy. */
+      .route-group-choice{box-sizing:border-box;width:min(520px,calc(100% - 32px));max-width:none;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);padding:24px;border:1px solid var(--border);border-radius:16px;background:var(--panel);color:var(--text);box-shadow:0 24px 70px rgba(0,0,0,.38);overflow:auto;overflow-wrap:anywhere}
+      .route-group-choice::backdrop{background:rgba(3,10,22,.64)}
+      .route-group-choice h2{margin:0 0 8px;font-size:21px;line-height:1.35;color:var(--heading)}
+      .route-group-choice p{margin:0 0 18px;font-size:14px;line-height:1.55}
+      .group-choice-context{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;padding:12px;background:var(--codeBg);border:1px solid var(--border);border-radius:8px;font-size:13px;margin-bottom:18px}
+      .group-choice-context code{color:var(--heading);overflow-wrap:anywhere;white-space:normal}
+      .group-choice-options{display:grid;gap:10px}
+      .group-choice-options button{display:grid;gap:6px;text-align:left;padding:14px;border-radius:10px;border:1px solid var(--btnBorder);background:var(--btnBg);color:var(--btnText);font:inherit;cursor:pointer;min-height:44px}
+      .group-choice-options strong{font-size:15px;line-height:1.4}
+      .group-choice-options span{font-size:13px;line-height:1.5}
+      .group-choice-options button:hover{border-color:var(--accent)}
+      .group-choice-footer{display:flex;justify-content:flex-end;margin-top:16px}
+      .group-choice-footer button{min-height:44px;padding:8px 16px}
+      .route-group-choice button:focus-visible{outline:2px solid var(--accent,#6aa6ff);outline-offset:3px}
+      @media(max-width:420px){.route-group-choice{padding:16px}.group-choice-context{gap:6px 10px;padding:10px}.group-choice-options button{padding:12px}}
     </style>
     <link rel="stylesheet" href="/status/common.v230-9bcd3b52d554.css" data-dtp-shared-style="v230" />
     <style>
@@ -1237,64 +1253,39 @@
       
       async function showPromotionModeDialog(route, configFile) {
         return new Promise((resolve) => {
-          const overlay = document.createElement('div');
-          overlay.className = 'overlay';
-          overlay.style.zIndex = '4000';
-          
-          const modal = document.createElement('div');
-          modal.className = 'modal';
-          modal.style.maxWidth = '500px';
-          modal.innerHTML = `
-            <h2>🎓 Promote Route</h2>
-            <p style="margin: 12px 0; color: var(--text); opacity: 0.9;">
-              Choose how to group routes for <strong style="color: var(--lnk);">${route}</strong> from <strong>${configFile}</strong>:
-            </p>
-            <div style="display: flex; flex-direction: column; gap: 12px; margin: 20px 0;">
-              <button class="mode-btn" data-mode="children" style="padding: 16px; text-align: left; background: var(--panel); border: 2px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.2s;">
-                <div style="font-weight: 600; margin-bottom: 4px;">📁 Group Child Routes</div>
-                <div style="font-size: 13px; opacity: 0.8;">Groups routes whose paths start with this route (e.g., ${route}admin/, ${route}api/)</div>
-              </button>
-              <button class="mode-btn" data-mode="config" style="padding: 16px; text-align: left; background: var(--panel); border: 2px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.2s;">
-                <div style="font-weight: 600; margin-bottom: 4px;">Group Entire Config File</div>
-                <div style="font-size: 13px; opacity: 0.8;">Groups all routes from ${configFile} under the config file name</div>
-              </button>
+          const previousFocus = document.activeElement;
+          const dialog = document.createElement('dialog');
+          dialog.className = 'route-group-choice';
+          dialog.setAttribute('aria-labelledby', 'route-group-choice-title');
+          dialog.setAttribute('aria-describedby', 'route-group-choice-description');
+          dialog.innerHTML = `
+            <h2 id="route-group-choice-title">Group related routes</h2>
+            <p id="route-group-choice-description">Organize the inventory without changing routing configuration.</p>
+            <div class="group-choice-context"><span>Route</span><code data-route></code><span>Config file</span><code data-config></code></div>
+            <div class="group-choice-options">
+              <button type="button" data-mode="children"><strong>Group child routes</strong><span>Keep this route as the parent of its descendant paths in the same config file.</span></button>
+              <button type="button" data-mode="config"><strong>Group entire config file</strong><span>Collect all routes from this configuration file under its file name.</span></button>
             </div>
-            <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px;">
-              <button class="cancel-btn" style="padding: 8px 16px; background: transparent; border: 1px solid var(--border); border-radius: 6px; cursor: pointer;">Cancel</button>
-            </div>
-          `;
-          
-          overlay.appendChild(modal);
-          document.body.appendChild(overlay);
-          
-          // Add hover effects
-          modal.querySelectorAll('.mode-btn').forEach(btn => {
-            btn.addEventListener('mouseenter', () => {
-              btn.style.borderColor = 'var(--lnk)';
-              btn.style.background = 'rgba(127, 176, 255, 0.1)';
-            });
-            btn.addEventListener('mouseleave', () => {
-              btn.style.borderColor = 'var(--border)';
-              btn.style.background = 'var(--panel)';
-            });
-            btn.addEventListener('click', () => {
-              const mode = btn.dataset.mode;
-              document.body.removeChild(overlay);
-              resolve(mode);
-            });
+            <div class="group-choice-footer"><button type="button" class="btn" data-cancel autofocus>Cancel</button></div>`;
+          dialog.querySelector('[data-route]').textContent = route;
+          dialog.querySelector('[data-config]').textContent = configFile;
+          dialog.querySelectorAll('[data-mode]').forEach(button => {
+            button.addEventListener('click', () => dialog.close(button.dataset.mode));
           });
-          
-          modal.querySelector('.cancel-btn').addEventListener('click', () => {
-            document.body.removeChild(overlay);
-            resolve(null);
+          dialog.querySelector('[data-cancel]').addEventListener('click', () => dialog.close());
+          dialog.addEventListener('click', event => {
+            if (event.target !== dialog) return;
+            const bounds = dialog.getBoundingClientRect();
+            if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
           });
-          
-          overlay.addEventListener('click', (e) => {
-            if (e.target === overlay) {
-              document.body.removeChild(overlay);
-              resolve(null);
-            }
-          });
+          dialog.addEventListener('close', () => {
+            const mode = dialog.returnValue;
+            dialog.remove();
+            if (previousFocus?.isConnected) previousFocus.focus({preventScroll:true});
+            resolve(mode === 'children' || mode === 'config' ? mode : null);
+          }, {once:true});
+          document.body.appendChild(dialog);
+          dialog.showModal();
         });
       }
 
