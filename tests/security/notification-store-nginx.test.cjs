@@ -9,6 +9,7 @@ const http = require('node:http');
 const net = require('node:net');
 const { spawn, spawnSync } = require('node:child_process');
 const crypto = require('node:crypto');
+const { gunzipSync } = require('node:zlib');
 const { writeSecureSessionFile } = require('../../utils/admin-session-security.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
@@ -46,6 +47,7 @@ function call(target, method, options = {}) {
     if (options.cookie) headers.Cookie = options.cookie;
     if (options.origin) headers.Origin = options.origin;
     if (options.ifMatch) headers['If-Match'] = options.ifMatch;
+    if (options.encoding) headers['Accept-Encoding'] = options.encoding;
     if (options.body != null) {
       headers['Content-Type'] = 'application/json';
       headers['Content-Length'] = Buffer.byteLength(options.body);
@@ -55,20 +57,30 @@ function call(target, method, options = {}) {
     }, (response) => {
       const chunks = [];
       response.on('data', (chunk) => chunks.push(chunk));
-      response.on('end', () => resolve({
-        status: response.statusCode,
-        etag: response.headers.etag || null,
-        state: response.headers['x-pierloom-store-state'] || null,
-        location: response.headers.location || null,
-        body: Buffer.concat(chunks).toString('utf8'),
-      }));
+      response.on('end', () => {
+        try {
+          const compressed = response.headers['content-encoding'] === 'gzip';
+          const bytes = Buffer.concat(chunks);
+          resolve({
+            status: response.statusCode,
+            etag: response.headers.etag || null,
+            revision: response.headers['x-pierloom-store-revision'] || null,
+            state: response.headers['x-pierloom-store-state'] || null,
+            location: response.headers.location || null,
+            compressed,
+            body: (compressed ? gunzipSync(bytes) : bytes).toString('utf8'),
+          });
+        } catch (error) {
+          reject(error);
+        }
+      });
     });
     request.on('error', reject);
     request.end(options.body);
   });
 }
 
-test('nginx passes the notification revision through the actual location and still redirects anonymous callers', { timeout: 70000 }, async () => {
+test('nginx preserves the exact notification revision through gzip and redirects anonymous callers', { timeout: 70000 }, async () => {
   const image = spawnSync('docker', ['image', 'inspect', IMAGE], { encoding: 'utf8', timeout: 15000 });
   assert.equal(image.status, 0, 'pinned nginx image must exist');
   const source = fs.readFileSync(path.join(ROOT, 'config/default.conf'), 'utf8');
@@ -106,6 +118,9 @@ test('nginx passes the notification revision through the actual location and sti
   const config = [
     'events { worker_connections 64; }',
     'http {',
+    '  gzip on;',
+    '  gzip_types application/json;',
+    '  gzip_min_length 1000;',
     '  upstream notifications_api_upstream {',
     `    server host.docker.internal:${apiPort};`,
     '  }',
@@ -147,26 +162,37 @@ test('nginx passes the notification revision through the actual location and sti
     assert.equal(ready, true, errors);
     const anonymous = await call(nginxPort, 'GET');
     assert.equal(anonymous.status, 302);
+    assert.equal(anonymous.revision, null);
     assert.match(anonymous.location, /\/admin\/login\?redirect=\/devproxy\/api\/notifications$/);
     const absent = await call(nginxPort, 'GET', { cookie: sessionCookie });
     assert.equal(absent.status, 200);
     assert.equal(absent.state, 'absent');
     assert.equal(absent.etag, '"pierloom-absent"');
+    assert.equal(absent.revision, absent.etag);
     assert.deepEqual(JSON.parse(absent.body), { routes: {} });
+    const sample = { routes: { sample: { notifications: [{ id: 'rule', enabled: true, message: { body: 'text '.repeat(300) } }] } } };
     const created = await call(nginxPort, 'POST', {
       cookie: sessionCookie,
       origin,
-      ifMatch: absent.etag,
-      body: JSON.stringify({ routes: { sample: { notifications: [{ id: 'rule', enabled: true }] } } }),
+      ifMatch: absent.revision,
+      encoding: 'gzip',
+      body: JSON.stringify(sample),
     });
     assert.equal(created.status, 200);
     assert.equal(created.state, 'present');
-    assert.match(created.etag, /^"pierloom-[a-f0-9]{64}"$/);
-    assert.notEqual(created.etag, absent.etag);
+    assert.equal(created.compressed, true);
+    assert.match(created.revision, /^"pierloom-[a-f0-9]{64}"$/);
+    assert.equal(created.etag, 'W/' + created.revision);
+    assert.notEqual(created.revision, absent.revision);
+    const reopened = await call(nginxPort, 'GET', { cookie: sessionCookie, encoding: 'gzip' });
+    assert.equal(reopened.compressed, true);
+    assert.equal(reopened.revision, created.revision);
+    assert.equal(reopened.etag, created.etag);
+    assert.deepEqual(JSON.parse(reopened.body), sample);
     const stale = await call(nginxPort, 'POST', {
       cookie: sessionCookie,
       origin,
-      ifMatch: absent.etag,
+      ifMatch: absent.revision,
       body: JSON.stringify({ routes: {} }),
     });
     assert.equal(stale.status, 412);

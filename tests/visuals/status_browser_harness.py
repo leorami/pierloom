@@ -339,6 +339,8 @@ class StatusBrowser:
                 record["etag"] = headers["ETag"]
             if headers and headers.get("X-Pierloom-Store-State"):
                 record["state"] = headers["X-Pierloom-Store-State"]
+            if headers and headers.get("X-Pierloom-Store-Revision"):
+                record["revision"] = headers["X-Pierloom-Store-Revision"]
             self.traffic.append(record)
             if outcome == "abort":
                 route.abort()
@@ -399,6 +401,7 @@ class StatusBrowser:
                 proxied = {
                     "ETag": response.headers.get("ETag"),
                     "X-Pierloom-Store-State": response.headers.get("X-Pierloom-Store-State"),
+                    "X-Pierloom-Store-Revision": response.headers.get("X-Pierloom-Store-Revision"),
                     "Cache-Control": response.headers.get("Cache-Control"),
                 }
         except urllib.error.HTTPError as error:
@@ -407,11 +410,20 @@ class StatusBrowser:
             proxied = {
                 "ETag": error.headers.get("ETag"),
                 "X-Pierloom-Store-State": error.headers.get("X-Pierloom-Store-State"),
+                "X-Pierloom-Store-Revision": error.headers.get("X-Pierloom-Store-Revision"),
                 "Cache-Control": error.headers.get("Cache-Control"),
             }
         if fault == "bad-receipt":
             finish(200, b'{"routes":{"unrelated":{"notifications":[]}}}')
             return
+        if status == 200 and fault in ("weak-etag", "weak-etag-only"):
+            proxied["ETag"] = "W/" + proxied["ETag"]
+        if fault in ("legacy-etag", "weak-etag-only"):
+            proxied.pop("X-Pierloom-Store-Revision")
+        if status == 200 and fault == "conflicting-revision":
+            proxied["X-Pierloom-Store-Revision"] = '"pierloom-' + ("0" * 64) + '"'
+        if status == 200 and fault == "malformed-revision":
+            proxied["X-Pierloom-Store-Revision"] = "*"
         finish(status, body, proxied)
 
     def _take_hold(self, path: str) -> bool:

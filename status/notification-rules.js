@@ -1,5 +1,5 @@
 /* Revision-bound notification rule editor.
- * A coherent read with an exact ETag is required before a conditional save.
+ * A coherent read with an exact store revision is required before a conditional save.
  * There is no local cache, no automatic retry, and no unconditional fallback.
  * The synchronous writer is single-process; this does not claim multi-process durability.
  */
@@ -261,7 +261,14 @@
         if (type.includes('json')) {
           try { parsed = await response.json(); } catch { parsed = null; }
         }
-        return { status: response.status, state: response.headers.get('x-pierloom-store-state'), tag: response.headers.get('etag'), body: parsed };
+        const httpTag = response.headers.get('etag');
+        const storeTag = response.headers.get('x-pierloom-store-revision');
+        // Old sidecars only send ETag. A weak tag never supplies a revision,
+        // and contradictory strong evidence invalidates the response.
+        const tag = storeTag !== null && httpTag !== null && !httpTag.startsWith('W/') && httpTag !== storeTag
+          ? null
+          : storeTag ?? httpTag;
+        return { status: response.status, state: response.headers.get('x-pierloom-store-state'), tag, body: parsed };
       } catch {
         return { status: 0, state: null, tag: null, body: null };
       }

@@ -143,6 +143,16 @@ function sendJson(res, status, obj, evidence = {}) {
   res.end(body);
 }
 
+function sendStore(res, store, state, revision) {
+  // Compression can weaken the HTTP ETag. If-Match still needs the exact
+  // store revision issued by the sidecar.
+  return sendJson(res, 200, store, {
+    'X-Pierloom-Store-State': state,
+    'X-Pierloom-Store-Revision': revision,
+    ETag: revision,
+  });
+}
+
 function readBody(req) {
   return new Promise((resolve, reject) => {
     let buf = '';
@@ -211,7 +221,7 @@ const server = http.createServer(async (req, res) => {
 
       if (req.method === 'GET') {
         const observed = readStore();
-        return sendJson(res, 200, observed.store, {'X-Pierloom-Store-State': observed.state, ETag: observed.revision});
+        return sendStore(res, observed.store, observed.state, observed.revision);
       }
 
       if (req.method === 'POST') {
@@ -221,7 +231,7 @@ const server = http.createServer(async (req, res) => {
           return sendJson(res, 400, { error: 'Invalid JSON' });
         }
         const stored = writeStore(payload, req.headers['if-match']);
-        return sendJson(res, 200, stored, {'X-Pierloom-Store-State':'present', ETag:storeRevision(serializeStore(stored))});
+        return sendStore(res, stored, 'present', storeRevision(serializeStore(stored)));
       }
 
       res.writeHead(405, { 'Allow': 'GET, POST' });

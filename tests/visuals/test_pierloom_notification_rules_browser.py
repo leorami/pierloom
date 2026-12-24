@@ -134,7 +134,7 @@ class NotificationRulesBrowser(unittest.TestCase):
         return api(port, "POST", payload)
 
     def test_opening_absent_store_does_not_write_or_cache(self):
-        session, page = self.session()
+        session, page = self.session(fault="weak-etag")
         dialog = self.open_rules(page)
         page.wait_for_timeout(400)
         self.assertEqual(len(self.posts(session)), 0)
@@ -184,8 +184,24 @@ class NotificationRulesBrowser(unittest.TestCase):
         self.assertIn("Notification configuration is unavailable.", dialog.inner_text())
         self.assertEqual(len(self.posts(session)), 0)
 
+    def test_exact_revision_is_required_when_etag_is_weak_or_evidence_disagrees(self):
+        session, page = self.session(fault="weak-etag-only")
+        self.seed(session.notifications_port, store())
+        dialog = self.open_rules(page)
+        for fault in ("weak-etag-only", "conflicting-revision", "malformed-revision"):
+            if fault != "weak-etag-only":
+                session.notifications_fault = fault
+                dialog.get_by_role("button", name="Re-read configuration").click()
+            dialog.get_by_text("Notification configuration could not be verified.").wait_for()
+            self.assertTrue(dialog.get_by_role("button", name="Add notification").is_disabled())
+        session.notifications_fault = "legacy-etag"
+        dialog.get_by_role("button", name="Re-read configuration").click()
+        dialog.get_by_role("button", name="Disable", exact=True).wait_for()
+        self.assertTrue(dialog.get_by_role("button", name="Add notification").is_enabled())
+        self.assertEqual(len(self.posts(session)), 0)
+
     def test_disable_waits_for_review_and_sends_one_exact_if_match(self):
-        session, page = self.session()
+        session, page = self.session(fault="weak-etag")
         self.seed(session.notifications_port, store())
         dialog = self.open_rules(page)
         dialog.get_by_role("button", name="Disable", exact=True).click()
@@ -204,6 +220,10 @@ class NotificationRulesBrowser(unittest.TestCase):
         self.assertEqual(len(writes), 1)
         self.assertEqual(writes[0]["status"], 200)
         self.assertRegex(writes[0]["if_match"], r'^"pierloom-[a-f0-9]{64}"$')
+        reads = [item for item in session.traffic if item["method"] == "GET" and "revision" in item]
+        self.assertEqual(reads[-1]["revision"], writes[0]["if_match"])
+        self.assertEqual(reads[-1]["etag"], "W/" + writes[0]["if_match"])
+        self.assertEqual(writes[0]["etag"], "W/" + writes[0]["revision"])
         body = json.loads(writes[0]["body"])
         self.assertEqual(body["unknown"], "keep-root")
         self.assertEqual(body["routes"][KEY]["extra"], "keep-bucket")
@@ -257,13 +277,13 @@ class NotificationRulesBrowser(unittest.TestCase):
         self.assertEqual(len(self.posts(session)), 1)
 
     def test_two_tabs_stale_revision_keeps_the_draft_and_requires_a_new_review(self):
-        first, left = self.session()
+        first, left = self.session(fault="weak-etag")
         port = first.notifications_port
         self.seed(port, store())
         left_dialog = self.open_rules(left)
         left_dialog.get_by_role("button", name="Disable", exact=True).click()
         left_dialog.get_by_role("button", name="Save notification").wait_for(timeout=4000)
-        second, right = self.session(port=port)
+        second, right = self.session(port=port, fault="weak-etag")
         beta = right.locator("#apps article.app-card", has_text="/beta-api/").first
         beta.locator("summary").first.click()
         beta.locator('button[aria-label="Notifications"]').click()
