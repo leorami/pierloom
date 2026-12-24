@@ -160,6 +160,7 @@ const WORKSPACE_SOURCES = Object.freeze([
   ['status/status.html', 'status', 'status.html'],
   ['status/health.html', 'status', 'health.html'],
   ['status/reports.html', 'status', 'reports.html'],
+  ['status/settings.html', 'status', 'settings.html'],
   ['dashboard/public/index.html', 'dashboard', 'index.html'],
 ]);
 
@@ -203,7 +204,7 @@ function workspaceDestinations(root, commit) {
       immutable: true,
       referenced: referenced.has(source),
     }));
-  const extra = ['status/monitoring-settings.js', 'status/notification-rules.js', 'status/intelligent-recovery.js', 'status/calliope-actions.js'].flatMap((component) => (
+  const extra = ['status/monitoring-settings.js', 'status/notification-rules.js', 'status/intelligent-recovery.js', 'status/calliope-actions.js', 'status/settings-page.js'].flatMap((component) => (
     git(root, ['ls-files', '--', component]) === component
       ? [{
         path: component,

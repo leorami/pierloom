@@ -48,7 +48,7 @@ def shoot(page, out: Path, source: str, served: str, width: int, height: int, th
 
 
 def capture_settings(browser, out: Path, source: str, frames: list) -> None:
-    """Real status page, scripted settings replies. No owner endpoint."""
+    """Real Settings page, scripted settings replies. No owner endpoint."""
     from urllib.parse import urlparse
 
     def serve(route, mode: str) -> None:
@@ -89,8 +89,8 @@ def capture_settings(browser, out: Path, source: str, frames: list) -> None:
             serve(route, chosen)
         context.route("**/*", handle)
         page = context.new_page()
-        page.goto(FIXTURE_ORIGIN + "/status/status.html", wait_until="domcontentloaded", timeout=20000)
-        page.locator("#settingsCard > summary").click()
+        page.goto(FIXTURE_ORIGIN + "/status/settings.html", wait_until="domcontentloaded", timeout=20000)
+        page.wait_for_selector("#settingsCard", timeout=8000)
         page.wait_for_function(
             "() => document.querySelector('#monitoringSettingsHost')?.shadowRoot?.querySelector('#autoScanInterval') && !document.querySelector('#monitoringSettingsHost').shadowRoot.querySelector('#autoScanInterval').disabled",
             timeout=8000,
@@ -110,7 +110,7 @@ def capture_settings(browser, out: Path, source: str, frames: list) -> None:
             raise SystemExit(f"settings state {state}")
         page.locator("#monitoringSettingsHost").scroll_into_view_if_needed()
         page.evaluate("(name) => { document.documentElement.dataset.captureName = name }", name)
-        shoot(page, out, source, "/status/status.html", 390, 844, "light", frames)
+        shoot(page, out, source, "/status/settings.html", 390, 844, "light", frames)
         context.close()
 
 
@@ -259,8 +259,10 @@ def main() -> None:
                     raise RuntimeError("login capture missing exact policy script")
                 if session.non_get():
                     raise RuntimeError("login capture unexpectedly submitted credentials")
-            if open_menu:
-                page.locator("button[aria-controls='workspace-nav']").click()
+            if path.startswith("/status/status") or path.startswith("/status/health") or path.startswith("/status/reports") or path.startswith("/dashboard") or path.endswith("settings.html"):
+                page.wait_for_selector("#workspace-nav.workspace-bottom-nav", timeout=8000)
+                if open_menu:
+                    page.locator("#workspace-nav.workspace-bottom-nav a[aria-label='Settings']").wait_for(timeout=8000)
             page.evaluate("(name) => { document.documentElement.dataset.captureName = name }", name)
             shoot(page, out, source, path, width, height, theme, frames)
             session.close_page()
@@ -502,12 +504,11 @@ def main() -> None:
             session.close_page()
             session.create_route_responder = None
 
-        page = session.open("/status/status.html", 390, 844, "light")
+        page = session.open("/status/settings.html", 390, 844, "light")
         page.wait_for_selector("#settingsCard", timeout=8000)
-        page.locator("#settingsCard > summary").click()
         page.locator("#monitoringSettingsHost").scroll_into_view_if_needed(timeout=8000)
         page.evaluate("() => { document.documentElement.dataset.captureName = 'settings-unavailable-compact' }")
-        shoot(page, out, source, "/status/status.html", 390, 844, "light", frames)
+        shoot(page, out, source, "/status/settings.html", 390, 844, "light", frames)
         session.close_page()
         capture_settings(browser, out, source, frames)
         capture_notification_rules(browser, out, source, frames)
