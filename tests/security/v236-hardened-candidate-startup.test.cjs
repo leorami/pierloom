@@ -31,6 +31,7 @@ test('hardened candidate startup, failure diagnostic, and rollback on hosted CI'
   assert.equal(report.loadedClosureMatch, true);
   assert.equal(report.admin.status, 401);
   assert.equal(report.notifications.status, 200);
+  assert.equal(report.notificationsStore.status, 401);
   assert.notEqual(report.admin.status, report.notifications.status);
   assert.equal(report.containerUser, '504:20');
   assert.equal(report.readonlyRootfs, true);

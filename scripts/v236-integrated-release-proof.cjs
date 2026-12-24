@@ -77,6 +77,25 @@ function mkdir(dir, mode) {
   fs.chmodSync(dir, mode);
 }
 
+function httpStatus(port, urlPath) {
+  const http = require('node:http');
+  return new Promise((resolve) => {
+    const req = http.get({ host: '127.0.0.1', port, path: urlPath, timeout: 2000 }, (res) => {
+      res.resume();
+      resolve(res.statusCode);
+    });
+    req.on('timeout', () => { req.destroy(); resolve(null); });
+    req.on('error', () => resolve(null));
+  });
+}
+
+function publishedHostPort(inspectRow, containerPort) {
+  const bindings = inspectRow && inspectRow.NetworkSettings && inspectRow.NetworkSettings.Ports
+    && inspectRow.NetworkSettings.Ports[`${containerPort}/tcp`];
+  const hostPort = Array.isArray(bindings) && bindings[0] && Number(bindings[0].HostPort);
+  return Number.isInteger(hostPort) ? hostPort : null;
+}
+
 function nginxConf() {
   return `events { worker_connections 64; }
 http {
@@ -315,11 +334,15 @@ async function proveIntegratedRelease({ repoRoot } = {}) {
     report.delayedStartup = { elapsedMs: report.admin.elapsedMs };
     const journalText = fs.readFileSync(path.join(privateDir, 'stage.journal'), 'utf8');
     const proxyVerified = forward.find((row) => row.id === 'proxy-verify-public-and-api' && row.outcome === 'ran');
-    if (report.admin.status !== 401 || report.notifications.status !== 200 || !report.closureComparison.ok || !proxyVerified) {
-      report.blocker = `forward incomplete admin=${report.admin.status} notifications=${report.notifications.status} closure=${report.closureComparison.reason || report.closureComparison.ok} proxy=${Boolean(proxyVerified)}`;
+    const candidateId = fs.readFileSync(path.join(privateDir, 'api.cid'), 'utf8').trim();
+    const candidateInspect = JSON.parse(must(['inspect', candidateId]))[0];
+    const notesPort = publishedHostPort(candidateInspect, 3002);
+    const storeStatus = notesPort ? await httpStatus(notesPort, '/devproxy/api/notifications') : null;
+    report.notificationsStore = { status: storeStatus };
+    if (report.admin.status !== 401 || report.notifications.status !== 200 || report.notificationsStore.status !== 401 || !report.closureComparison.ok || !proxyVerified) {
+      report.blocker = `forward incomplete admin=${report.admin.status} notifications=${report.notifications.status} notificationsStore=${report.notificationsStore.status} closure=${report.closureComparison.reason || report.closureComparison.ok} proxy=${Boolean(proxyVerified)}`;
       return report;
     }
-    const candidateId = fs.readFileSync(path.join(privateDir, 'api.cid'), 'utf8').trim();
     const candidate = adapter.inspect(candidateId);
     report.imageId = candidate && candidate.imageId;
     report.failureTarget = 'packet-candidate';
@@ -402,7 +425,7 @@ async function proveIntegratedRelease({ repoRoot } = {}) {
     const after = fs.readFileSync(journalFile, 'utf8');
     if (after !== journalText && report.journalUncertainty.uncertain !== true) report.falseRecovery = true;
     if (before.join() !== liveIds().join()) throw new Error('live runtime identity changed');
-    report.ready = report.failureRemoved && report.retainedRestored && report.candidateAbsent && report.proxyRoute.ok && report.closureComparison.ok && report.closureComparison.count === 64 && report.admin.elapsedMs >= 500 && !report.falseRecovery;
+    report.ready = report.failureRemoved && report.retainedRestored && report.candidateAbsent && report.proxyRoute.ok && report.closureComparison.ok && report.closureComparison.count === 64 && report.admin.elapsedMs >= 500 && report.notificationsStore && report.notificationsStore.status === 401 && !report.falseRecovery;
     return report;
   } finally {
     for (const id of owned) sh(['rm', '-f', id], 20000);

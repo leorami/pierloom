@@ -3,25 +3,35 @@
 
   Purpose
   - Persist per-route notification configuration to ./.artifacts/route-notifications.json
-  - Keep dependencies at zero: this uses Node's built-in HTTP server
+  - Keep dependencies at zero npm packages: Node's built-in HTTP server plus
+    the local admin-session-security helpers
 
   Endpoints
   - GET  /devproxy/api/notifications
   - POST /devproxy/api/notifications
 
   Notes
-  - Authentication is intentionally not handled here. Nginx should proxy this
-    behind the same auth controls as other /devproxy/api/* endpoints.
+  - Authentication IS handled here, using the same admin session as the Config
+    API. Nginx still proxies this behind auth_request; a loopback caller to the
+    sidecar must also present a valid unexpired session.
 */
 
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('node:crypto');
+const {
+  extractAdminSessionToken,
+  readSessionFileState,
+  adminRequestOriginAllowed,
+  normalizeTrustedOrigins,
+  credentialIdentity,
+} = require('./admin-session-security.cjs');
 
 const PORT = Number(process.env.NOTIFICATIONS_API_PORT || 3002);
 const ARTIFACT_DIR = process.env.NOTIFICATIONS_ARTIFACT_DIR || path.join(process.cwd(), '.artifacts');
 const STORE_PATH = process.env.NOTIFICATIONS_STORE_PATH || path.join(ARTIFACT_DIR, 'route-notifications.json');
+const SESSION_FILE = process.env.NOTIFICATIONS_SESSION_FILE || path.join(ARTIFACT_DIR, 'admin-session.json');
 
 function ensureDir(p) {
   fs.mkdirSync(p, { recursive: true });
@@ -148,11 +158,57 @@ function readBody(req) {
   });
 }
 
+function requestAuthMode(req) {
+  const auth = req?.headers?.authorization;
+  if (typeof auth === 'string' && /^Bearer [a-f0-9]{64}$/.test(auth)) return 'bearer';
+  return 'cookie';
+}
+
+function sessionFilePath() {
+  return process.env.NOTIFICATIONS_SESSION_FILE || SESSION_FILE;
+}
+
+function loadSessionState() {
+  // Reload on every request so a Config API login is visible without restart.
+  const password = process.env.ADMIN_PASSWORD;
+  const options = {};
+  if (typeof password === 'string' && password.length) {
+    options.expectedCredentialId = credentialIdentity(password);
+  }
+  return readSessionFileState(sessionFilePath(), Date.now(), options);
+}
+
+function sessionAuthorized(req) {
+  const token = extractAdminSessionToken(req);
+  if (!token) return false;
+  const state = loadSessionState();
+  if (state.revoked) return false;
+  return state.sessions.has(token);
+}
+
+function requireNotificationsAuth(req, res) {
+  if (!sessionAuthorized(req)) {
+    sendJson(res, 401, { error: 'Unauthorized' });
+    return false;
+  }
+  if (req.method === 'POST' && !adminRequestOriginAllowed(req.headers.origin, {
+    trustedOrigins: normalizeTrustedOrigins(process.env.DEVPROXY_TRUSTED_ORIGINS || ''),
+    authMode: requestAuthMode(req),
+    method: req.method,
+  })) {
+    sendJson(res, 403, { error: 'Origin denied' });
+    return false;
+  }
+  return true;
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://127.0.0.1');
 
     if (url.pathname === '/devproxy/api/notifications') {
+      if (!requireNotificationsAuth(req, res)) return;
+
       if (req.method === 'GET') {
         const observed = readStore();
         return sendJson(res, 200, observed.store, {'X-Pierloom-Store-State': observed.state, ETag: observed.revision});

@@ -248,14 +248,16 @@ async function proveHardenedCandidateStartup({ repoRoot } = {}) {
 
     const admin = await poll(report.published.admin, '/admin/check', 401, 20000);
     const notes = await poll(report.published.notifications, '/devproxy/api/notifications/health', 200, 10000);
+    const notesStore = await poll(report.published.notifications, '/devproxy/api/notifications', 401, 10000);
     report.admin = { status: admin.status, elapsedMs: admin.elapsedMs, code: admin.code };
     report.notifications = { status: notes.status, elapsedMs: notes.elapsedMs, code: notes.code };
+    report.notificationsStore = { status: notesStore.status, elapsedMs: notesStore.elapsedMs, code: notesStore.code };
     report.startupElapsedMs = Date.now() - startedAt;
-    if (admin.status !== 401 || notes.status !== 200) {
+    if (admin.status !== 401 || notes.status !== 200 || notesStore.status !== 401) {
       const again = JSON.parse(must(['inspect', created]))[0];
       const state = again.State;
       report.ready = false;
-      report.blocker = `candidate did not become ready admin=${admin.status ?? admin.code} notifications=${notes.status ?? notes.code} container=${state.Status} exit=${state.ExitCode} oom=${state.OOMKilled === true} restart=${Number.isInteger(again.RestartCount) ? again.RestartCount : 'unknown'}`;
+      report.blocker = `candidate did not become ready admin=${admin.status ?? admin.code} notifications=${notes.status ?? notes.code} notificationsStore=${notesStore.status ?? notesStore.code} container=${state.Status} exit=${state.ExitCode} oom=${state.OOMKilled === true} restart=${Number.isInteger(again.RestartCount) ? again.RestartCount : 'unknown'}`;
       return report;
     }
     const hashScript = `
