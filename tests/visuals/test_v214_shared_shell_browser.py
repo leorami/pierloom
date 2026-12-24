@@ -88,7 +88,7 @@ class SharedShellBrowser(unittest.TestCase):
 
     def test_mac_notification_health_probe_stays_local_and_reports_the_bridge_down(self):
         page = self.session.open(PAGES["settings"], 1365, 900, "light")
-        page.wait_for_selector("#notificationsServiceText", timeout=8000)
+        page.wait_for_selector("#settingsCard", timeout=8000)
         page.wait_for_timeout(600)
         probes = [item for item in self.session.traffic if item.get("outcome") == "local-notification-probe"]
         platform = page.evaluate("() => navigator.platform")
