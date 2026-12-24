@@ -64,6 +64,7 @@ function assertUnauthorized(response) {
   assert.equal(response.headers['cache-control'], 'no-store');
   assert.equal(response.headers.etag, undefined);
   assert.equal(response.headers['x-pierloom-store-state'], undefined);
+  assert.equal(response.headers['x-pierloom-store-revision'], undefined);
   assert.deepEqual(JSON.parse(response.body), { error: 'Unauthorized' });
   assert.equal(jsonKeys(response.body).includes('routes'), false);
 }
@@ -129,6 +130,7 @@ test('unauthenticated notifications store access is denied and health stays publ
     const health = await request(port, 'GET', '/devproxy/api/notifications/health');
     assert.equal(health.status, 200);
     assert.deepEqual(JSON.parse(health.body), { ok: true });
+    assert.equal(health.headers['x-pierloom-store-revision'], undefined);
 
     const anonymousGet = await request(port, 'GET', '/devproxy/api/notifications');
     assertUnauthorized(anonymousGet);
@@ -139,6 +141,42 @@ test('unauthenticated notifications store access is denied and health stays publ
     });
     assertUnauthorized(anonymousPost);
     assert.equal(storeDigest(store), before);
+  });
+});
+
+test('authenticated reads and saves expose the same exact store revision independently of the HTTP ETag', { timeout: 20000 }, async (t) => {
+  await withSidecar(t, {}, async ({ port, store, sessionFile }) => {
+    writeSession(sessionFile, TOKEN);
+    const endpoint = '/devproxy/api/notifications';
+    const headers = { Cookie: 'admin_session=' + TOKEN, Origin: TRUSTED_ORIGIN };
+    const absent = await request(port, 'GET', endpoint, { headers });
+    assert.equal(absent.status, 200);
+    assert.equal(absent.headers['x-pierloom-store-revision'], '"pierloom-absent"');
+    assert.equal(absent.headers.etag, absent.headers['x-pierloom-store-revision']);
+
+    const save = (revision, origin = TRUSTED_ORIGIN) => request(port, 'POST', endpoint, {
+      headers: { ...headers, Origin: origin, 'If-Match': revision },
+      body: JSON.stringify({ routes: { sample: { notifications: [{ id: 'rule', enabled: true }] } } }),
+    });
+    const created = await save(absent.headers['x-pierloom-store-revision']);
+    assert.equal(created.status, 200);
+    const revision = created.headers['x-pierloom-store-revision'];
+    assert.equal(revision, '"pierloom-' + storeDigest(store) + '"');
+    assert.equal(created.headers.etag, revision);
+
+    const reopened = await request(port, 'GET', endpoint, { headers });
+    assert.equal(reopened.headers['x-pierloom-store-revision'], revision);
+    assert.deepEqual(JSON.parse(reopened.body), JSON.parse(created.body));
+    for (const [match, origin, status] of [
+      [absent.headers['x-pierloom-store-revision'], TRUSTED_ORIGIN, 412],
+      ['W/' + revision, TRUSTED_ORIGIN, 400],
+      [revision, 'https://foreign.invalid', 403],
+    ]) {
+      const response = await save(match, origin);
+      assert.equal(response.status, status);
+      assert.equal(response.headers['x-pierloom-store-revision'], undefined);
+      assert.equal(revision, '"pierloom-' + storeDigest(store) + '"');
+    }
   });
 });
 
