@@ -9,6 +9,7 @@ const require=createRequire(import.meta.url);
 const {
   safeAdminPasswordMatches,extractAdminSessionToken,adminSessionCookie,
   writeSecureSessionFile,readSecureSessionFile,adminRequestOriginAllowed,
+  credentialIdentity,
 }=require('../../utils/admin-session-security.cjs');
 const secret='distinct-admin-password-'+'a'.repeat(35);
 const token='a'.repeat(64);
@@ -120,7 +121,7 @@ test('actual management API uses the primitives, never unequal raw Buffer compar
  assert.doesNotMatch(server,/crypto\.timingSafeEqual\(\s*Buffer\.from\(password\)/);
  assert.match(server,/adminSessionCookie\(session\.token,\s*\{host:req\.headers\.host\}\)/);
  assert.match(server,/adminSessionCookie\('',\s*\{host:req\.headers\.host,expire:true\}\)/);
- assert.match(server,/writeSecureSessionFile\(SESSION_FILE,activeSessions\)/);
+ assert.match(server,/writeSecureSessionFile\(SESSION_FILE,activeSessions/);
  assert.match(server,/readSecureSessionFile\(SESSION_FILE\)/);
  assert.doesNotMatch(server,/fs\.writeFileSync\(SESSION_FILE,\s*JSON\.stringify/);
  assert.match(server,/fs\.appendFileSync\(ENV_FILE, envLine, \{ encoding:'utf8',mode:0o600 \}\)/);
@@ -128,4 +129,84 @@ test('actual management API uses the primitives, never unequal raw Buffer compar
  assert.match(server,/adminRequestOriginAllowed\(req\.headers\.origin/);
  assert.match(server,/DEVPROXY_TRUSTED_ORIGINS/);
  assert.match(server,/authMode:\s*requestAuthMode\(req\)/);
+});
+
+test('credentialIdentity is a sha256 hex digest and never equals the password',()=>{
+ const identity=credentialIdentity(secret);
+ assert.match(identity,/^[a-f0-9]{64}$/);
+ assert.notEqual(identity,secret);
+ assert.equal(credentialIdentity(secret),identity);
+ assert.notEqual(credentialIdentity(secret+'x'),identity);
+});
+
+test('session file round-trips credentialId without accepting malformed tokens',t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'devproxy003-cred-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const file=path.join(dir,'admin-session.json');
+ const now=Date.now();
+ const identity=credentialIdentity(secret);
+ const entries=new Map([[token,{createdAt:now-1000,expiresAt:now+60000,lastUsed:now}],
+  ['unsafe-key',{createdAt:now,expiresAt:now+60000,lastUsed:now}]]);
+ writeSecureSessionFile(file,entries,identity);
+ const stored=JSON.parse(fs.readFileSync(file,'utf8'));
+ assert.equal(stored.credentialId,identity);
+ assert.equal(stored.sessions[token].createdAt,now-1000);
+ assert.equal(Object.hasOwn(stored.sessions,'unsafe-key'),false);
+ assert.equal(JSON.stringify(stored).includes(secret),false);
+ const recovered=readSecureSessionFile(file,now);
+ assert.equal(recovered.size,1);
+ assert.equal(recovered.has(token),true);
+ assert.equal(recovered.credentialId,identity);
+});
+
+test('legacy session file without credentialId still loads unexpired sessions',t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'devproxy003-legacy-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const file=path.join(dir,'admin-session.json');
+ const now=Date.now();
+ fs.writeFileSync(file,JSON.stringify({
+  sessions:{[token]:{createdAt:now-1000,expiresAt:now+60000,lastUsed:now}},
+  savedAt:new Date(now).toISOString()
+ }));
+ const recovered=readSecureSessionFile(file,now);
+ assert.equal(recovered.has(token),true);
+ assert.equal(recovered.credentialId,undefined);
+});
+
+test('credentialId mismatch is visible on reload so the API can drop every session',t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'devproxy003-mismatch-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const file=path.join(dir,'admin-session.json');
+ const now=Date.now();
+ const previous=credentialIdentity(secret);
+ const current=credentialIdentity(secret+'-rotated');
+ writeSecureSessionFile(file,new Map([[token,{createdAt:now-1000,expiresAt:now+60000,lastUsed:now}]]),previous);
+ const recovered=readSecureSessionFile(file,now);
+ assert.equal(recovered.has(token),true);
+ assert.equal(recovered.credentialId,previous);
+ assert.notEqual(recovered.credentialId,current);
+});
+
+test('management API wires login throttle, 429 pause, and credential-bound session persistence',()=>{
+ const server=fs.readFileSync(new URL('../../utils/proxyConfigAPI.js',import.meta.url),'utf8');
+ assert.match(server,/require\('\.\/admin-login-throttle\.cjs'\)/);
+ assert.match(server,/clientKeyFromRequest\(req\)/);
+ assert.match(server,/retryAfterSeconds/);
+ assert.match(server,/Sign-in paused/);
+ assert.match(server,/send\(res,\s*429,/);
+ assert.match(server,/Retry-After/);
+ assert.match(server,/credentialIdentity\(ADMIN_PASSWORD\)/);
+ assert.match(server,/writeSecureSessionFile\(SESSION_FILE,activeSessions,\s*credentialIdentity\(ADMIN_PASSWORD\)\)/);
+ assert.match(server,/admin-login-throttle\.json/);
+ assert.match(server,/activeSessions\.credentialId/);
+ assert.match(server,/credentialId!==currentCredentialId|credentialId !== currentCredentialId/);
+ const login=server.slice(server.indexOf("POST /admin/login"), server.indexOf("POST /admin/logout"));
+ assert.match(login,/clientKeyFromRequest\(req\)/);
+ assert.doesNotMatch(login,/x-forwarded-for/i);
+ assert.ok(login.indexOf('originDenied')>=0 && login.indexOf('originDenied')<login.indexOf('Sign-in paused'),
+  'Origin CSRF check stays ahead of throttle pause');
+ assert.ok(login.indexOf('Password required')<login.indexOf('safeAdminPasswordMatches'),
+  'missing password stays a 400 before password comparison');
+ assert.ok(login.indexOf('Sign-in paused')<login.indexOf('safeAdminPasswordMatches'),
+  'paused clients are refused before password comparison');
 });

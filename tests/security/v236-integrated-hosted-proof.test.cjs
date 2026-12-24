@@ -31,9 +31,9 @@ test('integrated operator and real closure on hosted CI', { timeout: 300000 }, a
   assert.equal(report.liveAttested, false);
   assert.equal(report.externalIngressProven, false);
   assert.equal(report.ready, true, report.blocker || 'integrated proof was not ready');
-  assert.equal(report.closureRows, 63);
+  assert.equal(report.closureRows, 64);
   assert.equal(report.closureComparison.ok, true);
-  assert.equal(report.closureComparison.count, 63);
+  assert.equal(report.closureComparison.count, 64);
   assert.equal(report.admin.status, 401);
   assert.equal(report.notifications.status, 200);
   assert.ok(report.admin.attempts >= 1);

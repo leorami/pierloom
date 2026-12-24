@@ -26,7 +26,7 @@ test('hardened candidate startup, failure diagnostic, and rollback on hosted CI'
   assert.equal(report.productionChangeAuthorized, false);
   assert.equal(report.liveAttested, false);
   assert.equal(report.ready, true, report.blocker || 'startup was not ready');
-  assert.equal(report.closureFiles, 55);
+  assert.equal(report.closureFiles, 56);
   assert.equal(report.reviewedDocs, 8);
   assert.equal(report.loadedClosureMatch, true);
   assert.equal(report.admin.status, 401);
