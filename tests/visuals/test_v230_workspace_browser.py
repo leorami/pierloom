@@ -13,16 +13,18 @@ from tests.visuals.status_browser_harness import StatusBrowser
 
 ROOT = Path(__file__).resolve().parents[2]
 DESTINATIONS = (
-    ("Applications", "/status"),
+    ("Apps", "/status"),
     ("Health", "/health"),
     ("Reports", "/reports"),
-    ("Routes & configuration", "/dashboard/"),
+    ("Routes", "/dashboard/"),
+    ("Settings", "/status/settings.html"),
 )
 PAGES = (
-    ("/status/status.html", "header", "Applications"),
+    ("/status/status.html", "header", "Apps"),
     ("/status/health.html", "header", "Health"),
     ("/status/reports.html", "header", "Reports"),
-    ("/dashboard/", "dashboard", "Routes & configuration"),
+    ("/dashboard/", "dashboard", "Routes"),
+    ("/status/settings.html", "header", "Settings"),
 )
 WIDTHS = (320, 360, 390, 430)
 
@@ -63,7 +65,8 @@ class WorkspaceExperience(unittest.TestCase):
             self.assertEqual(chosen.count(), 1, path)
             self.assertEqual(chosen.inner_text().strip(), current, path)
             self.assertEqual(page.locator('a', has_text="Connections").count(), 0)
-            self.assertEqual(page.locator('a', has_text="Settings").count(), 0)
+            self.assertEqual(nav.locator('a', has_text="Settings").count(), 1)
+            self.assertEqual(page.locator("#settingsCard").count(), 0 if path != "/status/settings.html" else 1)
 
     def test_one_same_window_new_route_on_applications(self):
         page = self._open("/status/status.html")
@@ -96,58 +99,50 @@ class WorkspaceExperience(unittest.TestCase):
         self.assertEqual(found, ["New route"])
         self.assertEqual(page.locator('body > header a', has_text="Create Route").count(), 0)
 
-    def test_compact_scroll_does_not_leave_the_header_over_content(self):
+    def test_compact_scroll_keeps_the_toolbar_pinned(self):
         for width in WIDTHS:
             page = self._open("/status/health.html", width, 700, "dark")
             overflow = page.evaluate(
                 "() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1"
             )
             self.assertTrue(overflow, width)
-            covered = page.evaluate(
+            pinned = page.evaluate(
                 """() => {
                   const header = document.querySelector('body > header');
-                  const target = document.querySelector('.container');
-                  target.scrollIntoView({block: 'start'});
+                  window.scrollTo(0, 240);
                   const headerBox = header.getBoundingClientRect();
-                  const targetBox = target.getBoundingClientRect();
-                  return targetBox.top < headerBox.bottom - 1
-                    && targetBox.bottom > headerBox.top + 1
+                  return getComputedStyle(header).position === 'sticky'
                     && headerBox.top >= -1
-                    && headerBox.top < 40;
+                    && headerBox.top < 2;
                 }"""
             )
-            self.assertFalse(covered, width)
+            self.assertTrue(pinned, width)
 
-    def test_compact_nav_is_keyboard_reachable_and_does_not_cover_content(self):
+    def test_compact_bottom_nav_is_visible_and_keyboard_reachable(self):
         for width in WIDTHS:
             page = self._open("/status/health.html", width, 700, "dark")
             overflow = page.evaluate(
                 "() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1"
             )
             self.assertTrue(overflow, width)
-            button = page.locator('body > header button[aria-controls="workspace-nav"]')
-            self.assertEqual(button.count(), 1, width)
-            button.focus()
+            self.assertEqual(page.locator('body > header button[aria-controls="workspace-nav"]').count(), 0, width)
+            nav = page.locator("#workspace-nav.workspace-bottom-nav")
+            self.assertTrue(nav.is_visible(), width)
+            link = nav.locator('a[href="/status"]')
+            link.focus()
             self.assertEqual(
-                page.evaluate("() => document.activeElement === document.querySelector('body > header button[aria-controls=\"workspace-nav\"]')"),
+                page.evaluate("() => document.activeElement === document.querySelector('#workspace-nav a[href=\"/status\"]')"),
                 True,
             )
-            page.keyboard.press("Enter")
-            self.assertEqual(page.locator("#workspace-nav").get_attribute("hidden"), None)
-            covered = page.evaluate(
+            box = page.evaluate(
                 """() => {
-                  const header = document.querySelector('body > header');
-                  const target = document.querySelector('.container');
-                  target.scrollIntoView({block: 'start'});
-                  const headerBox = header.getBoundingClientRect();
-                  const targetBox = target.getBoundingClientRect();
-                  return targetBox.top < headerBox.bottom - 1
-                    && targetBox.bottom > headerBox.top + 1
-                    && headerBox.top >= -1
-                    && headerBox.top < 40;
+                  const nav = document.querySelector('#workspace-nav');
+                  const rect = nav.getBoundingClientRect();
+                  return { top: rect.top, bottom: rect.bottom, height: window.innerHeight };
                 }"""
             )
-            self.assertFalse(covered, width)
+            self.assertGreaterEqual(box["bottom"], box["height"] - 2, width)
+            self.assertGreater(box["top"], box["height"] * 0.7, width)
 
     def test_shared_controls_keep_accurate_labels(self):
         page = self._open("/status/health.html", 390, 844, "light")

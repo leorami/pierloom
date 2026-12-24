@@ -6,7 +6,8 @@ Owner direction, 2026-12-23: go Origin-wide with social media component size pra
 
 | Part | Size |
 | --- | --- |
-| Top bar | 52px on every page. The brand mark is 28px. |
+| Top bar | 52px on every page, pinned to the top. The brand mark is 28px. |
+| Bottom nav | Five destinations. Phone targets stay 44px tall. |
 | Buttons, tabs, selects, menu rows | 32px tall, 14px text, 8px radius |
 | Primary action | 36px tall |
 | Icon buttons | 32px, 18px icon |

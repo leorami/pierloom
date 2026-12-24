@@ -169,7 +169,8 @@ class ComponentSizeBrowser(unittest.TestCase):
                 "() => document.getElementById('aiDrawer').classList.contains('collapsed')",
                 timeout=4000,
             )
-            page.locator("#settingsCard > summary").click()
+            self.session.close_page()
+            page = self.session.open("/status/settings.html", width, height, "dark")
             page.wait_for_function(
                 "() => document.querySelector('#monitoringSettingsHost')?.shadowRoot?.querySelector('#autoScanSave')",
                 timeout=8000,

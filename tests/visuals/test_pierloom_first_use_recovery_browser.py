@@ -95,11 +95,8 @@ class FirstUseRecovery(unittest.TestCase):
                 review = page.locator("#applicationRecovery a[href='/dashboard/#create-route']")
                 self.assertEqual(review.inner_text(), "Review a connection")
                 self.assertIn("Connection review does not repair this report.", text)
-                if width >= 900:
-                    self.assertTrue(page.locator("body > header a[href='/status']").is_visible())
-                else:
-                    self.assertTrue(page.locator("body > header .workspace-menu").is_visible())
-                self.assertEqual(page.locator("body > header a[href='/status']").count(), 1)
+                self.assertTrue(page.locator("#workspace-nav a[href='/status']").is_visible())
+                self.assertEqual(page.locator("#workspace-nav a[href='/status']").count(), 1)
                 self.assertTrue(page.locator("#routeFilter").is_enabled())
                 self.assertTrue(page.locator("#sortMode").is_enabled())
                 box = retry.bounding_box()

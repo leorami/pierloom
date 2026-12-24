@@ -95,16 +95,16 @@ test('forbidden legacy heal/reindex network shortcuts stay disabled', () => {
   assert.match(commonJs, /heal:\s*false/);
 });
 
-test('hierarchy: Status overview and routes precede Settings/Auto-Scan progressive disclosure', () => {
+test('hierarchy: Status overview and routes stay on Applications; Settings is its own page', () => {
   const overviewAt = statusHtml.indexOf('id="summaryChips"');
   const appsAt = statusHtml.indexOf('id="appsCard"');
-  const settingsAt = statusHtml.indexOf('id="settingsCard"');
-  const autoScanAt = statusHtml.indexOf('id="monitoringSettingsHost"');
   assert.ok(overviewAt > 0 && appsAt > overviewAt, 'apps after overview');
-  assert.ok(settingsAt > appsAt, 'settings after configured apps');
-  assert.ok(autoScanAt > settingsAt, 'auto-scan inside settings');
-  assert.match(statusHtml, /<(details|section)[^>]*id="settingsCard"|id="settingsCard"[^>]*class="[^"]*settings-disclosure/);
-  assert.match(statusHtml, /settings-disclosure|<details[^>]*id="settingsCard"/);
+  assert.equal(statusHtml.includes('id="settingsCard"'), false);
+  assert.equal(statusHtml.includes('id="monitoringSettingsHost"'), false);
+  const settingsHtml = fs.readFileSync(path.join(ROOT, 'status', 'settings.html'), 'utf8');
+  assert.match(settingsHtml, /id="settingsCard"/);
+  assert.match(settingsHtml, /id="monitoringSettingsHost"/);
+  assert.match(settingsHtml, /id="notificationsSubcard"/);
 });
 
 test('shared Status vs common drawer never contradict idle Local-only label', () => {

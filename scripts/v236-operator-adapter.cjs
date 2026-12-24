@@ -26,7 +26,7 @@ function sameClosure(packetRows, boundRows) {
   const key = (row) => `${row && row.path}\t${row && row.sha256}`;
   const left = (Array.isArray(packetRows) ? packetRows : []).map(key).sort();
   const right = (Array.isArray(boundRows) ? boundRows : []).map(key).sort();
-  return left.length === 61 && left.length === right.length && left.every((value, index) => value === right[index]);
+  return left.length === 63 && left.length === right.length && left.every((value, index) => value === right[index]);
 }
 
 function packetSteps(packet) {

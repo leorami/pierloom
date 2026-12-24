@@ -512,7 +512,7 @@
       .content{max-width:1280px;margin:0 auto;padding:0 16px}
       @media (max-width: 768px){
         #aiDrawer.ai-drawer{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:min(33vh, 420px)}
-        #aiDrawer.ai-drawer.collapsed{transform:translateY(100%)}
+        #aiDrawer.ai-drawer.collapsed{transform:translateY(calc(100% + var(--bottomNavH, 64px) + 24px))}
       }
 
       @media (min-width:1400px){
@@ -659,7 +659,7 @@
         *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
       }
     </style>
-    <link rel="stylesheet" href="/status/common.v230-65eada66dcec.css" data-dtp-shared-style="v230" />
+    <link rel="stylesheet" href="/status/common.v230-9bcd3b52d554.css" data-dtp-shared-style="v230" />
     <style>
       /* Approved Applications experience: evidence-first, stable order, quiet cards. */
       body[data-page="status"] .container{max-width:1380px}
@@ -691,6 +691,19 @@
       body[data-page="status"] .app-clear-filter{flex:0 0 auto}
 
       body[data-page="status"] .application-evidence{font-size:12px;color:var(--muted);margin:0 0 14px;overflow-wrap:anywhere}
+      body[data-page="status"] #localMcpDiscovery{background:var(--panel);border-radius:12px;padding:12px 16px;margin:0 0 12px}
+      body[data-page="status"] #localMcpDiscovery .local-mcp-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+      body[data-page="status"] #localMcpDiscoveryTitle{font-size:16px;margin:0}
+      body[data-page="status"] #localMcpDiscovery p{font-size:13px;color:var(--muted);margin:6px 0 0}
+      body[data-page="status"] #localMcpRefresh{min-height:32px;height:32px;padding:0 12px;font-size:14px}
+      body[data-page="status"] #localMcpList{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+      body[data-page="status"] #localMcpList li{display:grid;gap:2px;font-size:14px}
+      body[data-page="status"] #localMcpList .local-mcp-meta{font-size:13px;color:var(--muted)}
+      body[data-page="status"] #localMcpStatus{font-size:13px;margin:8px 0 0}
+      @media(max-width:899px){
+        body[data-page="status"] #localMcpDiscovery{padding:12px}
+        body[data-page="status"] #localMcpRefresh{min-height:44px;height:44px}
+      }
       /* The observed old nested conflict card occupied the whole first fold.
          Keep warnings, decoded facts and both controls visible, but compact. */
       body[data-page="status"] .overviewCard{background:var(--panel);border-radius:12px;box-shadow:none;padding:10px 14px;margin-bottom:12px}
@@ -802,24 +815,24 @@
     </style>
     <script src="/status/config.js"></script>
     <script src="/status/calliope-actions.js"></script>
-    <script src="/status/common.v230-7ce128696a89.js"></script>
+    <script src="/status/common.v230-1e84234c6ec2.js"></script>
   
     <style data-workspace-grammar>
-      body > header nav[aria-label="Workspace"] a {
+      #workspace-nav a {
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        font-size: 14px;
+        font-size: 12px;
         border-radius: 8px;
         box-shadow: none;
       }
       body > header { box-shadow: none; }
       /* Keep the actual Status drawer inside the viewport, even after resize. */
-      #aiDrawer.ai-drawer{box-sizing:border-box;top:calc(var(--headerH,64px) + 12px);bottom:12px;height:auto;max-height:none}
+      #aiDrawer.ai-drawer{box-sizing:border-box;top:calc(var(--headerH,64px) + 12px);bottom:calc(var(--bottomNavH, 64px) + 12px);height:auto;max-height:none}
       #aiDrawer .ai-content{overflow-y:auto;overflow-x:hidden}
       #aiDrawer .ai-chat{min-height:80px}
       #aiDrawer .ai-header{flex-wrap:wrap;gap:6px}
       @media(max-width:768px){
         #aiDrawer.ai-drawer{left:8px;right:8px;width:auto;border-radius:12px}
-        #aiDrawer.ai-drawer.collapsed{transform:translateY(calc(100% + 24px))}
+        #aiDrawer.ai-drawer.collapsed{transform:translateY(calc(100% + var(--bottomNavH, 64px) + 36px))}
         #aiDrawer .ai-content{padding:8px;gap:6px}
       }
     </style>
@@ -954,6 +967,7 @@
           </div>
           <div id="applicationRecovery" hidden></div>
 
+
           <div class="card hidden" id="conflictCard" data-dismissible="true">
             <div class="card-header-row">
               <div class="header-main">
@@ -1013,52 +1027,20 @@
           </div>
           <p class="application-evidence" id="applicationEvidence" role="status" aria-live="polite">Loading last scan evidence. Not live health.</p>
           <div class="apps" id="apps">Loading…</div>
+          <section id="localMcpDiscovery" aria-labelledby="localMcpDiscoveryTitle">
+            <div class="local-mcp-head">
+              <h2 id="localMcpDiscoveryTitle">Local app reads</h2>
+              <button class="btn" type="button" id="localMcpRefresh">Read now</button>
+            </div>
+            <p>Read-only checks of opted-in apps. This does not change apps, approve writes, or open a remote assistant.</p>
+            <p id="localMcpStatus" role="status">No local read yet.</p>
+            <ul id="localMcpList"></ul>
+          </section>
         </div>
-
-        <!-- Settings Card (progressive disclosure; after primary routes) -->
-        <details class="card settings-disclosure" id="settingsCard">
-          <summary>
-            <div class="card-header-row">
-              <div class="header-main">
-                <span class="icon-badge settings"><i data-lucide="settings" stroke-width="2.5" style="width:18px;height:18px;"></i></span>
-                <div>
-                  <p class="card-title">Settings</p>
-                  <p class="card-subtitle">Notifications, logging, Auto-Scan</p>
-                </div>
-              </div>
-            </div>
-          </summary>
-          
-          <div class="settings-grid">
-            <!-- Notifications Service Sub-card (macOS only) -->
-            <div class="settings-subcard" id="notificationsSubcard" style="display: none;">
-              <h3>
-                <span title="Desktop notifications for route health changes"><i data-lucide="bell" stroke-width="2.5" style="width:20px;height:20px;vertical-align:middle;margin-right:8px"></i>Notifications</span>
-              </h3>
-              <div id="notificationsServiceStatus" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 32px;">
-                <span id="notificationsServiceText" style="flex: 1; font-size: 13px; color: var(--muted);">Checking...</span>
-                <div style="display: flex; gap: 6px; align-items: center;">
-                  <div class="chip" id="notificationsServiceChip" style="cursor: pointer; user-select: none; font-size: 13px; padding: 8px 14px;">
-                    <span>Loading...</span>
-                  </div>
-                  <div class="chip" id="notificationsLogsChip" style="cursor: pointer; user-select: none; display: none; font-size: 13px; padding: 8px 14px;" title="View notification logs">
-                    <span><i data-lucide="file-text" stroke-width="2.5" style="width:16px;height:16px;vertical-align:middle;margin-right:6px"></i>Logs</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="settings-subcard" id="monitoringSettingsMount">
-              <div id="monitoringSettingsHost"></div>
-            </div>
-          </div>
-        </details>
-
 
       </div>
     </div>
 
-    <script src="/status/monitoring-settings.v231-6b5ddbce9f52.js"></script>
     <script src="/status/notification-rules.v233-0f0d27eb8f55.js"></script>
     <script src="/status/vendor/marked.min.js"></script>
     <script src="/status/vendor/purify.min.js"></script>
@@ -1491,6 +1473,7 @@
         const statusText = document.getElementById('notificationsServiceText');
         const serviceChip = document.getElementById('notificationsServiceChip');
         const logsChip = document.getElementById('notificationsLogsChip');
+        if (!subcard || !statusText || !serviceChip || !logsChip) return;
 
         // Only show on macOS
         if (!isMacOS()) {
@@ -2971,6 +2954,46 @@
         appendUnmatchedObservations(observations);
       }
 
+      function escapeLocalMcp(value){
+        return String(value ?? '').replace(/[&<>"']/g, (ch) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      }
+
+      async function readLocalMcpDiscovery(){
+        const statusEl = document.getElementById('localMcpStatus');
+        const listEl = document.getElementById('localMcpList');
+        const button = document.getElementById('localMcpRefresh');
+        if (!statusEl || !listEl) return;
+        if (button) button.disabled = true;
+        statusEl.textContent = 'Reading opted-in apps…';
+        try {
+          const url = window.DTP?.config?.apiPath('apps/mcp-discovery') || '/devproxy/api/apps/mcp-discovery';
+          const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', headers: { 'ngrok-skip-browser-warning':'true' } });
+          if (!response.ok) throw new Error('HTTP '+response.status);
+          const data = await response.json();
+          if (!data || data.ok !== true || data.writes !== false || !Array.isArray(data.apps)) throw new Error('invalid');
+          listEl.innerHTML = data.apps.map((app) => {
+            const name = escapeLocalMcp(app.label || app.id || 'App');
+            const opted = app.optedIn === true ? 'Opted in · read-only' : 'Not opted in';
+            const detail = escapeLocalMcp(app.detail || (app.online ? 'Responded' : 'Did not respond'));
+            const when = app.observedAt ? new Date(app.observedAt) : null;
+            const stamp = when && !Number.isNaN(when.getTime()) ? when.toLocaleString() : '';
+            const failed = app.online === true ? '' : ' Read failed.';
+            return '<li><strong>'+name+'</strong><span class="local-mcp-meta">'+escapeLocalMcp(opted)+'</span><span>'+detail+failed+'</span>'+(stamp ? '<span class="local-mcp-meta">Last read '+escapeLocalMcp(stamp)+'</span>' : '')+'</li>';
+          }).join('');
+          const stamp = data.observedAt ? new Date(data.observedAt) : null;
+          statusEl.textContent = stamp && !Number.isNaN(stamp.getTime())
+            ? 'Last local read '+stamp.toLocaleString()
+            : 'Local read finished.';
+        } catch (error) {
+          statusEl.textContent = 'Could not read the opted-in apps. The rest of Applications is unchanged.';
+        } finally {
+          if (button) button.disabled = false;
+        }
+      }
+
+      const localMcpRefresh = document.getElementById('localMcpRefresh');
+      if (localMcpRefresh) localMcpRefresh.addEventListener('click', () => { readLocalMcpDiscovery(); });
+
       (async function init(){
         preferences = loadPrefs();
         try {
@@ -2985,8 +3008,10 @@
         // block the assistant or the page controls.
         const calliopeReady = initAiAssistant();
         const reading = readRouteReport({ stamped: false });
+        const localReads = readLocalMcpDiscovery();
         try { await calliopeReady; } catch (error) { /* non-fatal */ }
         await reading;
+        try { await localReads; } catch (error) { /* non-fatal */ }
       })().catch(() => { renderRouteReportFailure('transport'); });
 
       async function applyRouteReport(routes, generation){
@@ -5245,7 +5270,6 @@ docker exec dev-proxy nginx -t && docker exec dev-proxy nginx -s reload`;
           else { chatEl.innerHTML = ''; }
         }catch{ /* default: no persisted chat during normal/status tests */ }
         await refreshHealth();
-        initNotificationsServiceCard(); // Initialize notifications service card
         startThoughtsPolling();
         startHealthPolling();
 
@@ -5270,16 +5294,7 @@ docker exec dev-proxy nginx -t && docker exec dev-proxy nginx -s reload`;
 
       // ========================================
       // AUTO-SCAN SETTINGS MANAGEMENT
-      const settingsCard = document.getElementById('settingsCard');
-      if (settingsCard) {
-        settingsCard.addEventListener('toggle', function(){
-          if (!settingsCard.open || settingsCard.dataset.monitoringMounted === '1') return;
-          const host = document.getElementById('monitoringSettingsHost');
-          if (!host || !window.DevProxyMonitoringSettings || !window.DTP || !DTP.config) return;
-          settingsCard.dataset.monitoringMounted = '1';
-          window.DevProxyMonitoringSettings.mount(host, { endpoint: DTP.config.apiPath('settings/auto-scan') });
-        });
-      }
+      // Settings live on /status/settings.html, not at the bottom of Applications.
 
     </script>
   </body>

@@ -343,7 +343,8 @@ class FrontendTruthBrowser(unittest.TestCase):
         state = page.evaluate(
             """() => {
               const header = document.querySelector('body > header');
-              const links = [...header.querySelectorAll('a')].map((link) => ({
+              const nav = document.querySelector('#workspace-nav');
+              const links = [...nav.querySelectorAll('a')].map((link) => ({
                 text: link.textContent.trim(),
                 href: link.getAttribute('href'),
               }));
@@ -358,11 +359,11 @@ class FrontendTruthBrowser(unittest.TestCase):
         )
         self.assertEqual(
             [item["text"] for item in state["links"]],
-            ["Applications", "Health", "Reports", "Routes & configuration"],
+            ["Apps", "Health", "Reports", "Routes", "Settings"],
         )
         self.assertEqual(
             [item["href"] for item in state["links"]],
-            ["/status", "/health", "/reports", "/dashboard/"],
+            ["/status", "/health", "/reports", "/dashboard/", "/status/settings.html"],
         )
         self.assertFalse(state["reload"], state)
         self.assertTrue(state["theme"], state)

@@ -107,7 +107,12 @@ function closureFiles(root, commit = git(root,['rev-parse','HEAD'])) {
     if (files.has(rel)) continue;
     if (!fs.existsSync(file) || !fs.statSync(file).isFile()) throw new Error(`missing entry ${rel}`);
     files.add(rel);
-    const specs = trackedBytes(root,commit,rel).toString('utf8').matchAll(/require\(\s*['"]([^'"]+)['"]\s*\)/g);
+    const source = trackedBytes(root,commit,rel).toString('utf8');
+    const specs = [
+      ...source.matchAll(/require\(\s*['"]([^'"]+)['"]\s*\)/g),
+      ...source.matchAll(/import\(\s*['"]([^'"]+)['"]\s*\)/g),
+      ...source.matchAll(/\bfrom\s+['"](\.[^'"]+)['"]/g),
+    ];
     for (const match of specs) {
       const spec = match[1];
       if (builtin(spec)) continue;

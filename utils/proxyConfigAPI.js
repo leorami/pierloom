@@ -37,6 +37,7 @@ const {classifySecureManagementOperation}=require('./rc2-management-safety-polic
 const {readExistingBundleDiagnostics}=require('./rc2-readonly-bundle-diagnostics.cjs');
 const {createConstrainedLocalHttpAudit,readBoundedAuditBody}=require('./rc2-secure-http-audit.cjs');
 const {listSecureAppsInventory}=require('./rc2-secure-apps-inventory.cjs');
+const {discoverOptedInApps}=require('./local-mcp-discovery.cjs');
 const {scanExistingAppHttpRoutes}=require('./rc2-readonly-app-http-scan.cjs');
 const {runSecureSelfCheck,readSecureSelfCheckRequestBody}=require('./rc2-secure-self-check.cjs');
 const {answerFromLocalProjectDocs,readBoundedLocalQuestionBody}=require('./rc2-local-calliope-evidence.cjs');
@@ -1023,6 +1024,15 @@ async function handle(req, res){
     // RC2_SECURE_APPS_INVENTORY: default remains authenticated, no-network
     // local listing. Explicit ?http=1 adds bounded fixed-host HEAD evidence
     // from EXISTING bundle diagnostics. Never resurrect legacy scanApps.js.
+    // 007: authenticated read-only discovery of opted-in local apps.
+    if (req.method==='GET' && u.pathname===apiPath('apps/mcp-discovery')){
+      try{
+        const discovery=await discoverOptedInApps();
+        return send(res,200,discovery);
+      }catch{
+        return send(res,503,{ok:false,error:'LOCAL_MCP_DISCOVERY_UNAVAILABLE',writes:false,chatgpt:false,apps:[]});
+      }
+    }
     if (req.method==='POST' && u.pathname===apiPath('apps/scan') && inlineHostDockerUnavailable()){
       const inv=listSecureAppsInventory({appsDir:APPS_DIR});
       const {httpStatus,...body}=inv;

@@ -72,7 +72,8 @@ test('v222 documents share one hashed pair and the v215 bytes stay immutable', (
   assert.equal(sha256(fs.readFileSync(path.join(STATUS, 'common.v223-52b33a397593.js'))).slice(0, 12), '52b33a397593');
   assert.equal(sha256(fs.readFileSync(path.join(STATUS, 'common.v222-24eeab798cad.css'))).slice(0, 12), '24eeab798cad');
   assert.equal(sha256(fs.readFileSync(path.join(STATUS, 'common.v222-4ee198ef1ead.js'))).slice(0, 12), '4ee198ef1ead');
-  for (const html of [health, reports, status]) {
+  const settings = read('settings.html');
+  for (const html of [health, reports, status, settings]) {
     assert.match(html, new RegExp(`href="/status/${cssName}" data-dtp-shared-style="v230"`));
     assert.match(html, new RegExp(`src="/status/${jsName}"`));
     assert.doesNotMatch(html, /href="\/status\/common\.css"/);

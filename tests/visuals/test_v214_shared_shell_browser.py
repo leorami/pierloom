@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 HEADER_LIMIT_PX = 128
 NARROW_HEADER_LIMIT_PX = 144
 CONTROL_MIN_PX = 44
-NAV_LABELS = ("Applications", "Health", "Reports", "Routes & configuration")
+NAV_LABELS = ("Apps", "Health", "Reports", "Routes", "Settings")
 ICON_TOOLS = ("reloadConfigs", "viewToggle", "themeToggle")
 WIDTHS = (320, 360, 390, 430)
 
@@ -87,8 +87,8 @@ class SharedShellBrowser(unittest.TestCase):
         self.assertEqual(self.session.external(), [])
 
     def test_mac_notification_health_probe_stays_local_and_reports_the_bridge_down(self):
-        page = self.session.open(PAGES["status"], 1365, 900, "light")
-        self._wait_status(page)
+        page = self.session.open(PAGES["settings"], 1365, 900, "light")
+        page.wait_for_selector("#notificationsServiceText", timeout=8000)
         page.wait_for_timeout(600)
         probes = [item for item in self.session.traffic if item.get("outcome") == "local-notification-probe"]
         platform = page.evaluate("() => navigator.platform")
@@ -182,6 +182,10 @@ class SharedShellBrowser(unittest.TestCase):
         page.keyboard.press("Escape")
         page.wait_for_function(
             "() => document.getElementById('aiDrawer').classList.contains('collapsed')",
+            timeout=3000,
+        )
+        page.wait_for_function(
+            "() => document.getElementById('aiDrawer').getBoundingClientRect().top >= window.innerHeight - 1",
             timeout=3000,
         )
         self.assertEqual(page.evaluate("() => document.activeElement.id"), "calliopeOpen")
@@ -309,14 +313,17 @@ class SharedShellBrowser(unittest.TestCase):
     def test_dashboard_header_keeps_its_destinations(self):
         html = (ROOT / "dashboard" / "public" / "index.html").read_text(encoding="utf-8")
         header = html[html.index("<header>"):html.index("</header>")]
+        nav = html[html.index('id="workspace-nav"'):html.index('document.body.classList.add')]
         for label in NAV_LABELS:
-            self.assertIn(label, header)
-        self.assertIn('href="/status"', header)
-        self.assertIn('href="/health"', header)
-        self.assertIn('href="/reports"', header)
-        self.assertIn('href="/dashboard/"', header)
+            self.assertIn(label, nav)
+        self.assertIn('href="/status"', nav)
+        self.assertIn('href="/health"', nav)
+        self.assertIn('href="/reports"', nav)
+        self.assertIn('href="/dashboard/"', nav)
+        self.assertIn('href="/status/settings.html"', nav)
         self.assertIn('id="themeToggle"', header)
         self.assertNotIn("attachHeader", header)
+        self.assertNotIn("workspace-menu", header)
 
     def _assert_refresh_is_single_flight(self, page, predicate):
         self.session.traffic.clear()
@@ -468,21 +475,16 @@ _FIT_JS = """({limit, min}) => {
   if (!brand || brand.scrollWidth > brand.clientWidth + 1 || getComputedStyle(brand).textOverflow === 'ellipsis') {
     problems.push({kind: 'brand'});
   }
-  const labels = [...header.querySelectorAll('nav a')].map((link) => link.textContent.trim());
-  if (labels.join('|') !== 'Applications|Health|Reports|Routes & configuration') {
+  const nav = document.querySelector('#workspace-nav');
+  const labels = [...(nav ? nav.querySelectorAll('a') : [])].map((link) => link.textContent.trim());
+  if (labels.join('|') !== 'Apps|Health|Reports|Routes|Settings') {
     problems.push({kind: 'labels', labels});
   }
-  const nav = header.querySelector('nav');
-  const navHidden = !!(nav && nav.hidden);
-  if (navHidden) {
-    const menu = header.querySelector('.workspace-menu');
-    const rect = menu ? menu.getBoundingClientRect() : {width: 0, height: 0, left: -1, right: 9999};
-    if (!menu || rect.width < min - 0.5 || rect.height < min - 0.5 || rect.left < -1 || rect.right > window.innerWidth + 1) {
-      problems.push({kind: 'menu', width: Math.round(rect.width || 0)});
-    }
+  const navRect = nav ? nav.getBoundingClientRect() : {top: 0, bottom: 0, left: 0, right: 0};
+  if (!nav || navRect.bottom < window.innerHeight - 2 || navRect.top < window.innerHeight * 0.7) {
+    problems.push({kind: 'bottom-nav', top: Math.round(navRect.top), bottom: Math.round(navRect.bottom)});
   }
-  const navRect = nav.getBoundingClientRect();
-  for (const link of navHidden ? [] : header.querySelectorAll('nav a')) {
+  for (const link of nav ? nav.querySelectorAll('a') : []) {
     const rect = link.getBoundingClientRect();
     if (rect.width < 8 || rect.left < -1 || rect.right > window.innerWidth + 1
       || rect.left < navRect.left - 1 || rect.right > navRect.right + 1
