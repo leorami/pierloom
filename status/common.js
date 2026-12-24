@@ -659,50 +659,83 @@
     }, 4000);
   }
 
+  let dialogSequence = 0;
   function showDialog(options = {}) {
     return new Promise((resolve) => {
+      const previousFocus = document.activeElement;
       const overlay = document.createElement('div');
       overlay.className = 'dialog-overlay';
-      
       const modal = document.createElement('div');
       modal.className = 'dialog-modal';
-      
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      const id = `dtp-dialog-${++dialogSequence}`;
       const title = document.createElement('h2');
+      title.id = `${id}-title`;
       title.textContent = options.title || 'Confirm';
+      modal.setAttribute('aria-labelledby', title.id);
       modal.appendChild(title);
-      
       const msg = document.createElement('p');
+      msg.id = `${id}-message`;
       msg.textContent = options.message || '';
+      if (msg.textContent) modal.setAttribute('aria-describedby', msg.id);
       modal.appendChild(msg);
-      
       const footer = document.createElement('div');
       footer.className = 'dialog-footer';
-      
-      if (options.type === 'confirm') {
-        const cancelBtn = document.createElement('button');
+      const isConfirm = options.type === 'confirm';
+      let cancelBtn;
+      const okBtn = document.createElement('button');
+      const isTopmost = () => Array.from(document.querySelectorAll('.dialog-overlay')).at(-1) === overlay;
+      const initialFocus = () => (cancelBtn || okBtn).focus();
+      let closed = false;
+      function finish(value) {
+        if (closed) return;
+        closed = true;
+        document.removeEventListener('keydown', onKey, true);
+        document.removeEventListener('focusin', onFocus, true);
+        const wasTopmost = isTopmost();
+        overlay.remove();
+        if (wasTopmost && previousFocus && previousFocus.isConnected) previousFocus.focus();
+        resolve(value);
+      }
+      function onKey(event) {
+        if (!isTopmost()) return;
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
+          finish(!isConfirm);
+        } else if (event.key === 'Tab') {
+          const first = cancelBtn || okBtn;
+          const last = okBtn;
+          const active = document.activeElement;
+          if (!modal.contains(active) || (event.shiftKey ? active === first : active === last)) {
+            event.preventDefault();
+            (event.shiftKey ? last : first).focus();
+          }
+        }
+      }
+      function onFocus(event) {
+        if (isTopmost() && !modal.contains(event.target)) initialFocus();
+      }
+      if (isConfirm) {
+        cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
         cancelBtn.className = 'dialog-btn-cancel';
         cancelBtn.textContent = options.cancelText || 'Cancel';
-        cancelBtn.onclick = () => {
-          overlay.remove();
-          resolve(false);
-        };
+        cancelBtn.onclick = () => finish(false);
         footer.appendChild(cancelBtn);
       }
-      
-      const okBtn = document.createElement('button');
+      okBtn.type = 'button';
       okBtn.className = 'dialog-btn-ok';
       okBtn.textContent = options.okText || 'OK';
-      okBtn.onclick = () => {
-        overlay.remove();
-        resolve(true);
-      };
+      okBtn.onclick = () => finish(true);
       footer.appendChild(okBtn);
-      
       modal.appendChild(footer);
       overlay.appendChild(modal);
       document.body.appendChild(overlay);
-      
-      okBtn.focus();
+      document.addEventListener('keydown', onKey, true);
+      document.addEventListener('focusin', onFocus, true);
+      initialFocus();
     });
   }
 
