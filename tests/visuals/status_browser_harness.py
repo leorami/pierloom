@@ -25,6 +25,7 @@ PAGES = {
     "status": "/status/status.html",
     "health": "/status/health.html",
     "reports": "/status/reports.html",
+    "settings": "/status/settings.html",
 }
 
 
@@ -646,6 +647,25 @@ class StatusBrowser:
             return "application/json", self._reports_body(query)
         if path.startswith("/devproxy/api/reports/read"):
             return "application/json", self._report_read_body(query)
+        if path == "/devproxy/api/settings/auto-scan":
+            return "application/json", _json({
+                "ok": True,
+                "settings": {"enabled": False, "intervalSeconds": 30},
+            })
+        if path == "/devproxy/api/apps/mcp-discovery":
+            return "application/json", _json({
+                "ok": True,
+                "mode": "LOCAL_MCP_READ_ONLY",
+                "writes": False,
+                "chatgpt": False,
+                "shell": False,
+                "publicMcp": False,
+                "observedAt": "2026-12-24T00:00:00.000Z",
+                "apps": [
+                    {"id": "wizardmaker", "label": "Wizardmaker", "optedIn": True, "access": "read-only", "online": True, "httpStatus": 200, "observedAt": "2026-12-24T00:00:00.000Z", "detail": "Wizardmaker responded"},
+                    {"id": "encast", "label": "Encast", "optedIn": True, "access": "read-only", "online": False, "httpStatus": None, "observedAt": "2026-12-24T00:00:00.000Z", "detail": "Encast did not respond"},
+                ],
+            })
         if path.startswith("/devproxy/api/"):
             return "application/json", _json({"ok": True})
         return None

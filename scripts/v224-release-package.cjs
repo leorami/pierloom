@@ -107,7 +107,12 @@ function closureFiles(root, commit = git(root,['rev-parse','HEAD'])) {
     if (files.has(rel)) continue;
     if (!fs.existsSync(file) || !fs.statSync(file).isFile()) throw new Error(`missing entry ${rel}`);
     files.add(rel);
-    const specs = trackedBytes(root,commit,rel).toString('utf8').matchAll(/require\(\s*['"]([^'"]+)['"]\s*\)/g);
+    const source = trackedBytes(root,commit,rel).toString('utf8');
+    const specs = [
+      ...source.matchAll(/require\(\s*['"]([^'"]+)['"]\s*\)/g),
+      ...source.matchAll(/import\(\s*['"]([^'"]+)['"]\s*\)/g),
+      ...source.matchAll(/\bfrom\s+['"](\.[^'"]+)['"]/g),
+    ];
     for (const match of specs) {
       const spec = match[1];
       if (builtin(spec)) continue;
@@ -155,6 +160,7 @@ const WORKSPACE_SOURCES = Object.freeze([
   ['status/status.html', 'status', 'status.html'],
   ['status/health.html', 'status', 'health.html'],
   ['status/reports.html', 'status', 'reports.html'],
+  ['status/settings.html', 'status', 'settings.html'],
   ['dashboard/public/index.html', 'dashboard', 'index.html'],
 ]);
 
@@ -198,7 +204,7 @@ function workspaceDestinations(root, commit) {
       immutable: true,
       referenced: referenced.has(source),
     }));
-  const extra = ['status/monitoring-settings.js', 'status/notification-rules.js', 'status/intelligent-recovery.js', 'status/calliope-actions.js'].flatMap((component) => (
+  const extra = ['status/monitoring-settings.js', 'status/notification-rules.js', 'status/intelligent-recovery.js', 'status/calliope-actions.js', 'status/settings-page.js'].flatMap((component) => (
     git(root, ['ls-files', '--', component]) === component
       ? [{
         path: component,

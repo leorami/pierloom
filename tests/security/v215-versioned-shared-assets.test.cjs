@@ -108,6 +108,11 @@ test('the three documents name one shared css and js, and the names are their ha
     assert.doesNotMatch(html, /href="\/status\/common\.css"/);
     assert.doesNotMatch(html, /src="\/status\/common\.js"/);
   }
+  const settings = fs.readFileSync(path.join(STATUS, 'settings.html'), 'utf8');
+  assert.match(settings, new RegExp(`href="/status/${release.cssName}" data-dtp-shared-style="v230"`));
+  assert.match(settings, new RegExp(`src="/status/${release.jsName}"`));
+  assert.doesNotMatch(settings, /href="\/status\/common\.css"/);
+  assert.doesNotMatch(settings, /src="\/status\/common\.js"/);
 });
 
 test('each install boundary can stop and roll back without touching old shared assets', () => {

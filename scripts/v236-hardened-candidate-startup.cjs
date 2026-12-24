@@ -154,7 +154,7 @@ async function proveHardenedCandidateStartup({ repoRoot } = {}) {
     const pkgStage = path.join(root, 'pkg');
     mkdir(pkgStage, 0o700);
     const { manifest } = stagePackage(repoRoot, pkgStage);
-    if (manifest.closure.length !== 53 || manifest.reviewedDocs.length !== 8) {
+    if (manifest.closure.length !== 55 || manifest.reviewedDocs.length !== 8) {
       throw new Error(`closure shape ${manifest.closure.length}+${manifest.reviewedDocs.length}`);
     }
     const appRoot = path.join(root, 'app');

@@ -82,6 +82,7 @@ These endpoints are all prefixed with `PROXY_API_BASE_PATH` (default: `/devproxy
 
 **Configuration Management:**
 - `POST /devproxy/api/apps/install` - Install app configuration
+- `GET /devproxy/api/apps/mcp-discovery` - Read-only status of opted-in local apps (Wizardmaker, Encast). No writes, ChatGPT, or public MCP.
 - `POST /devproxy/api/overrides/promote` - Promote to override
 - `GET /devproxy/api/config/:file` - Get config file
 - `POST /devproxy/api/config/:file` - Update config file

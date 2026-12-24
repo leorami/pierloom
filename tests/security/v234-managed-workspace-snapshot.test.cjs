@@ -21,7 +21,7 @@ function page(marker, asset) {
 function writeDocs(root, marker, asset) {
   fs.mkdirSync(path.join(root, 'status', 'assets'), { recursive: true });
   fs.mkdirSync(path.join(root, 'dashboard'), { recursive: true });
-  for (const [name, label] of [['index.html', 'index'], ['login.html', 'login'], ['status.html', 'status'], ['health.html', 'health'], ['reports.html', 'reports']]) {
+  for (const [name, label] of [['index.html', 'index'], ['login.html', 'login'], ['status.html', 'status'], ['health.html', 'health'], ['reports.html', 'reports'], ['settings.html', 'settings']]) {
     fs.writeFileSync(path.join(root, 'status', name), page(`${marker}-${label}`, asset));
   }
   fs.writeFileSync(path.join(root, 'dashboard', 'index.html'), page(`${marker}-dashboard`, asset));

@@ -20,6 +20,7 @@ const DOCUMENTS = Object.freeze([
   ['status', 'status.html'],
   ['status', 'health.html'],
   ['status', 'reports.html'],
+  ['status', 'settings.html'],
   ['dashboard', 'index.html'],
 ]);
 const HASHED = /^(?:common|monitoring-settings|notification-rules)\.v[0-9]+-[0-9a-f]{12}\.(?:css|js)$/;
@@ -1222,6 +1223,7 @@ function writePages(root, marker, asset) {
     'status/status.html': page(`${marker}-status`, asset),
     'status/health.html': page(`${marker}-health`, asset),
     'status/reports.html': page(`${marker}-reports`, asset),
+    'status/settings.html': page(`${marker}-settings`, asset),
     'dashboard/index.html': page(`${marker}-dashboard`, asset),
   };
   for (const [rel, body] of Object.entries(docs)) fs.writeFileSync(path.join(root, rel), body);

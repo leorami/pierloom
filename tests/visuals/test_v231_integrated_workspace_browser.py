@@ -34,18 +34,19 @@ class IntegratedWorkspace(unittest.TestCase):
     def tearDown(self):
         self.session.close_page()
 
-    def test_settings_mounts_once_and_does_not_read_before_the_person_opens_it(self):
+    def test_settings_lives_on_its_own_page_and_mounts_monitoring_there(self):
         page = self.session.open("/status/status.html", 390, 844, "light")
-        page.wait_for_selector("#settingsCard", timeout=8000)
-        self.assertEqual(page.locator("#monitoringSettingsHost").count(), 1)
-        self.assertIsNone(page.evaluate("() => document.querySelector('#autoScanEnabled')"))
-        self.assertIsNone(page.evaluate("() => document.querySelector('#autoScanInterval')"))
-        self.assertNotIn("loadAutoScanSettings", Path(ROOT, "status/status.html").read_text(encoding="utf-8"))
+        page.wait_for_selector(".app-card", timeout=8000)
+        self.assertEqual(page.locator("#settingsCard").count(), 0)
+        self.assertEqual(page.locator("#monitoringSettingsHost").count(), 0)
         early = [item for item in self.session.traffic if "settings/auto-scan" in item["path"]]
         self.assertEqual(early, [])
-        page.locator("#settingsCard > summary").click()
+        page = self.session.open("/status/settings.html", 390, 844, "light")
+        page.wait_for_selector("#settingsCard", timeout=8000)
+        self.assertEqual(page.locator("#monitoringSettingsHost").count(), 1)
+        self.assertNotIn("loadAutoScanSettings", Path(ROOT, "status/settings.html").read_text(encoding="utf-8"))
         page.wait_for_function(
-            "() => document.querySelector('#monitoringSettingsHost')?.shadowRoot?.querySelector('#autoScanRead')",
+            "() => document.querySelector('#monitoringSettingsHost')?.shadowRoot?.querySelector('#autoScanSave')",
             timeout=8000,
         )
         for width, height in ((320, 640), (390, 844)):
@@ -53,13 +54,12 @@ class IntegratedWorkspace(unittest.TestCase):
             boxes = page.evaluate(
                 """() => {
                   const root = document.querySelector('#monitoringSettingsHost').shadowRoot;
-                  const retry = root.querySelector('#autoScanRead').getBoundingClientRect();
+                  const save = root.querySelector('#autoScanSave').getBoundingClientRect();
                   const field = root.querySelector('#autoScanInterval').getBoundingClientRect();
-                  return { retry: retry.bottom, field: field.top, disabled: root.querySelector('#autoScanInterval').disabled };
+                  return { save: save.bottom, field: field.top, disabled: false };
                 }"""
             )
-            self.assertTrue(boxes["disabled"], width)
-            self.assertLess(boxes["retry"], boxes["field"], width)
+            self.assertGreater(boxes["save"], boxes["field"], width)
 
     def test_reports_selection_is_explicit_and_comparison_stays_truthful(self):
         page = self.session.open("/status/reports.html", 1365, 900, "light", ready="header", reports="pair")
@@ -233,7 +233,7 @@ class IntegratedWorkspace(unittest.TestCase):
             "() => document.body.innerText.includes('Reported conflict count')",
             timeout=8000,
         )
-        self.assertTrue(page.locator("#workspace-nav").is_hidden())
+        self.assertTrue(page.locator("#workspace-nav.workspace-bottom-nav").is_visible())
         layout = page.evaluate(
             """() => {
               const card = document.querySelector('.app-card');

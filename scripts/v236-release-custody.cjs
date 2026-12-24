@@ -142,7 +142,7 @@ function verifyReleaseCustody({
   if (!manifest || manifestDigest(manifest) !== manifest.digest || fresh.digest !== manifest.digest) return fail('manifest binding mismatch');
   if (manifest.sourceCommit !== sourceCommit || fresh.sourceCommit !== sourceCommit) return fail('source binding mismatch');
   if (manifest.sourceTree !== sourceTree || fresh.sourceTree !== sourceTree) return fail('source binding mismatch');
-  if (!Array.isArray(manifest.closure) || manifest.closure.length !== 53) return fail('manifest binding shape');
+  if (!Array.isArray(manifest.closure) || manifest.closure.length !== 55) return fail('manifest binding shape');
   if (!Array.isArray(manifest.reviewedDocs) || manifest.reviewedDocs.length !== 8) return fail('manifest binding shape');
   for (const entry of [...manifest.closure, ...manifest.reviewedDocs]) {
     const file = path.join(stageDir, 'api-source', entry.path);

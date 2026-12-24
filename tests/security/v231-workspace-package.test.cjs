@@ -19,6 +19,8 @@ const REQUIRED = [
   'status/status.html',
   'status/health.html',
   'status/reports.html',
+  'status/settings.html',
+  'status/settings-page.js',
   'dashboard/public/index.html',
 ];
 
@@ -45,7 +47,7 @@ test('the workspace package lists distinct serving paths and every referenced im
   assert.equal(changed.status, 0);
   const product = hasBaseline
     ? /\.(html|css|js)$/
-    : /^(?:status\/(?:index|login|status|health|reports)\.html|dashboard\/public\/index\.html|status\/(?:common|monitoring-settings|notification-rules)\.v[0-9]+-[0-9a-f]{12}\.(?:css|js)|status\/notification-rules\.js|status\/intelligent-recovery\.js)$/;
+    : /^(?:status\/(?:index|login|status|health|reports|settings)\.html|dashboard\/public\/index\.html|status\/(?:common|monitoring-settings|notification-rules)\.v[0-9]+-[0-9a-f]{12}\.(?:css|js)|status\/(?:notification-rules|intelligent-recovery|settings-page)\.js)$/;
   for (const rel of changed.stdout.split('\n').filter((name) => product.test(name))) {
     assert.equal(paths.includes(rel) || paths.includes(rel.replace(/^dashboard\/public\//, 'dashboard/')), true, rel);
   }
@@ -66,6 +68,7 @@ test('staging keeps status and dashboard index files apart and maps the inverse 
       'status/status.html',
       'status/health.html',
       'status/reports.html',
+      'status/settings.html',
       'dashboard/public/index.html',
     ]);
     assert.equal(staged.inverse.legacy.id, 'legacy-v216-three-document');

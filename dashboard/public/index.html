@@ -75,9 +75,9 @@
         background: var(--headerBg);
         border-bottom: 1px solid var(--border);
         padding: 12px 20px;
-        position: static;
-        top: auto;
-        z-index: 100;
+        position: sticky;
+        top: 0;
+        z-index: 1000;
         box-shadow: none;
       }
       header .btn,
@@ -89,15 +89,46 @@
       }
       header .btn:hover,
       header .tab:hover { transform: none; box-shadow: none; }
-      .workspace-menu { display: none !important; }
+      body.has-bottom-nav { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+      .workspace-bottom-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1100;
+        display: flex;
+        justify-content: space-around;
+        align-items: stretch;
+        gap: 4px;
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+        background: var(--headerBg);
+        border-top: 1px solid var(--border);
+        box-shadow: 0 -8px 24px rgba(0,0,0,.18);
+      }
+      .workspace-bottom-link {
+        flex: 1 1 0;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        text-decoration: none;
+        color: var(--muted);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        border-radius: 8px;
+        padding: 8px 6px;
+        box-shadow: none;
+      }
+      .workspace-bottom-link.active,
+      .workspace-bottom-link[aria-current="page"] {
+        color: var(--text);
+        background: color-mix(in srgb, var(--accent, #5b8cff) 18%, transparent);
+      }
       @media (max-width: 899px) {
-        .header-row { display: grid !important; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; }
-        h1 { grid-column: 1; grid-row: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
-        .header-actions { display: contents !important; }
-        .workspace-menu:not([hidden]) { display: inline-flex !important; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; grid-column: 2; grid-row: 1; }
-        #themeToggle { grid-column: 3; grid-row: 1; }
-        #workspace-nav:not([hidden]) { display: flex !important; flex-wrap: wrap; gap: 8px; grid-column: 1 / -1; grid-row: 2; }
-        #workspace-nav[hidden] { display: none !important; }
+        .header-row { display: flex !important; align-items: center; justify-content: space-between; gap: 8px; }
+        h1 { min-width: 0; overflow: hidden; white-space: nowrap; }
         header .divider { display: none !important; }
       }
       
@@ -1070,9 +1101,9 @@
     </script>
   
     <style data-workspace-grammar>
-      body > header nav[aria-label="Workspace"] a {
+      #workspace-nav a {
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        font-size: 14px;
+        font-size: 12px;
         border-radius: 8px;
         box-shadow: none;
       }
@@ -1113,38 +1144,18 @@
           <span class="brand">pierloom</span>
         </h1>
         <div class="header-actions">
-          <button type="button" class="action btn workspace-menu" aria-controls="workspace-nav" aria-expanded="false">Menu</button>
-          <nav class="header-nav" id="workspace-nav" aria-label="Workspace">
-            <a class="tab btn" href="/status">Applications</a>
-            <a class="tab btn" href="/health">Health</a>
-            <a class="tab btn" href="/reports">Reports</a>
-            <a class="tab btn active" href="/dashboard/" aria-current="page">Routes & configuration</a>
-          </nav>
-          <span class="divider" aria-hidden="true"></span>
           <button class="action btn" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">Theme</button>
         </div>
       </div>
     </header>
-    <script>
-      (function(){
-        var menu = document.querySelector('body > header .workspace-menu');
-        var nav = document.getElementById('workspace-nav');
-        if (!menu || !nav || !window.matchMedia) return;
-        var compact = window.matchMedia('(max-width: 899px)');
-        function apply(){
-          if (!compact.matches) { menu.hidden = true; nav.hidden = false; return; }
-          menu.hidden = false;
-          if (menu.getAttribute('aria-expanded') !== 'true') nav.hidden = true;
-        }
-        menu.addEventListener('click', function(){
-          var open = nav.hidden;
-          nav.hidden = !open;
-          menu.setAttribute('aria-expanded', open ? 'true' : 'false');
-        });
-        if (compact.addEventListener) compact.addEventListener('change', apply);
-        apply();
-      })();
-    </script>
+    <nav class="workspace-bottom-nav" id="workspace-nav" aria-label="Workspace">
+      <a class="workspace-bottom-link" href="/status" aria-label="Applications">Apps</a>
+      <a class="workspace-bottom-link" href="/health" aria-label="Health">Health</a>
+      <a class="workspace-bottom-link" href="/reports" aria-label="Reports">Reports</a>
+      <a class="workspace-bottom-link active" href="/dashboard/" aria-label="Routes & configuration" aria-current="page">Routes</a>
+      <a class="workspace-bottom-link" href="/status/settings.html" aria-label="Settings">Settings</a>
+    </nav>
+    <script>document.body.classList.add('has-bottom-nav');</script>
 
     <div class="container">
       <div class="tools-grid">

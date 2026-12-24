@@ -54,8 +54,10 @@ def main() -> None:
                 page.wait_for_selector("[data-report-catalog='populated']", timeout=8000)
             if reports == "empty" and "reports" in path:
                 page.wait_for_selector("[data-report-catalog='empty']", timeout=8000)
-            if open_menu:
-                page.locator("button[aria-controls='workspace-nav']").click()
+            if path.startswith("/status/") or path.startswith("/dashboard"):
+                page.wait_for_selector("#workspace-nav.workspace-bottom-nav", timeout=8000)
+                if open_menu:
+                    page.locator("#workspace-nav.workspace-bottom-nav a[aria-label='Settings']").wait_for(timeout=8000)
             target = out / f"{name}.png"
             page.screenshot(path=str(target), full_page=False)
             data = target.read_bytes()

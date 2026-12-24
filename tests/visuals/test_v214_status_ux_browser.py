@@ -14,7 +14,7 @@ from tests.visuals.status_browser_harness import PAGES, StatusBrowser
 ROOT = Path(__file__).resolve().parents[2]
 HEADER_LIMIT_PX = 128
 CONTROL_MIN_PX = 44
-NAV_LABELS = ("Applications", "Health", "Reports", "Routes & configuration")
+NAV_LABELS = ("Apps", "Health", "Reports", "Routes", "Settings")
 TOOL_IDS = ("reloadConfigs", "viewToggle", "themeToggle", "calliopeOpen")
 
 
@@ -111,7 +111,7 @@ class StatusUxBrowser(unittest.TestCase):
                     )
                     self.assertFalse(page.evaluate(_HORIZONTAL_SCROLL_JS), f"{name} {width} {theme}")
                     labels = page.evaluate(
-                        """() => [...document.querySelectorAll('body > header nav a')]
+                        """() => [...document.querySelectorAll('#workspace-nav a')]
                           .map((link) => link.textContent.trim())"""
                     )
                     self.assertEqual(tuple(labels), NAV_LABELS, f"{name} {width} {theme}")
@@ -130,22 +130,23 @@ class StatusUxBrowser(unittest.TestCase):
             """() => {
               const header = document.querySelector('body > header');
               const brand = header.querySelector('h1');
-              const nav = header.querySelector('.header-nav');
+              const nav = document.querySelector('#workspace-nav');
               const tools = header.querySelector('.header-tools');
               const title = document.querySelector('#conflictCard .card-title');
               const action = document.querySelector('#conflictFixBtn');
               return {
                 headerHeight: header.getBoundingClientRect().height,
                 brandTop: brand.getBoundingClientRect().top,
-                navTop: nav.getBoundingClientRect().top,
+                navBottom: nav.getBoundingClientRect().bottom,
                 toolsTop: tools.getBoundingClientRect().top,
                 titleTop: title.getBoundingClientRect().top,
                 actionTop: action.getBoundingClientRect().top,
+                viewH: window.innerHeight,
               };
             }"""
         )
         self.assertLessEqual(layout["headerHeight"], 96, layout)
-        self.assertLess(abs(layout["brandTop"] - layout["navTop"]), 20, layout)
+        self.assertGreaterEqual(layout["navBottom"], layout["viewH"] - 2, layout)
         self.assertLess(abs(layout["brandTop"] - layout["toolsTop"]), 20, layout)
         self.assertLess(abs(layout["titleTop"] - layout["actionTop"]), 24, layout)
 
@@ -190,11 +191,8 @@ _HORIZONTAL_SCROLL_JS = (
 
 _CONTROLS_IN_VIEW_JS = """({min}) => {
   const problems = [];
-  const nav = document.querySelector('#workspace-nav');
-  const navHidden = !!(nav && nav.hidden);
   const controls = [
-    ...(navHidden ? [] : document.querySelectorAll('body > header nav a')),
-    ...(navHidden ? document.querySelectorAll('body > header .workspace-menu') : []),
+    ...document.querySelectorAll('#workspace-nav a'),
     ...document.querySelectorAll('body > header .header-tools button'),
   ];
   for (const control of controls) {
