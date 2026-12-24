@@ -538,6 +538,11 @@ cmd_test_unit() {
   fi
 
   if [ $test_result -eq 0 ]; then
+    run_test_with_progress "Notifications API session isolation (ephemeral port, temp store)" \
+      "node --test '$ROOT_DIR/tests/security/notifications-api-isolation.test.mjs'" || test_result=1
+  fi
+
+  if [ $test_result -eq 0 ]; then
     run_test_with_progress "Admin login throttle (test-owned temporary files)" \
       "node --test '$ROOT_DIR/tests/security/admin-login-throttle.test.mjs'" || test_result=1
   fi

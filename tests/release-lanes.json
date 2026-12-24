@@ -34,6 +34,7 @@
       "tests/security/notification-bridge-status-thirdparty-script-trust.test.cjs",
       "tests/security/notification-rule-review.test.cjs",
       "tests/security/notification-store-read.test.mjs",
+      "tests/security/notifications-api-isolation.test.mjs",
       "tests/security/p0-restoration-evidence.test.cjs",
       "tests/security/dev-proxy-mcp-app-policy.test.mjs",
       "tests/security/dev-proxy-mcp.test.mjs",

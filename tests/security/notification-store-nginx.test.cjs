@@ -8,6 +8,8 @@ const path = require('node:path');
 const http = require('node:http');
 const net = require('node:net');
 const { spawn, spawnSync } = require('node:child_process');
+const crypto = require('node:crypto');
+const { writeSecureSessionFile } = require('../../utils/admin-session-security.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const IMAGE = 'nginx:1.26.3-alpine';
@@ -42,6 +44,7 @@ function call(target, method, options = {}) {
   return new Promise((resolve, reject) => {
     const headers = {};
     if (options.cookie) headers.Cookie = options.cookie;
+    if (options.origin) headers.Origin = options.origin;
     if (options.ifMatch) headers['If-Match'] = options.ifMatch;
     if (options.body != null) {
       headers['Content-Type'] = 'application/json';
@@ -77,9 +80,26 @@ test('nginx passes the notification revision through the actual location and sti
   const nginxPort = await port();
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'pierloom-nginx-notifications-'));
   const store = path.join(directory, 'route-notifications.json');
+  const sessionFile = path.join(directory, 'admin-session.json');
+  const token = crypto.randomBytes(32).toString('hex');
+  const now = Date.now();
+  writeSecureSessionFile(sessionFile, new Map([[token, { createdAt: now - 1000, expiresAt: now + 60_000, lastUsed: now }]]));
+  const origin = `http://127.0.0.1:${nginxPort}`;
+  const sessionCookie = `owner=1; admin_session=${token}`;
   const api = spawn(process.execPath, ['utils/notificationsAPI.js'], {
     cwd: ROOT,
-    env: { ...process.env, NOTIFICATIONS_API_PORT: String(apiPort), NOTIFICATIONS_STORE_PATH: store, NOTIFICATIONS_ARTIFACT_DIR: directory },
+    env: (() => {
+      const env = {
+        ...process.env,
+        NOTIFICATIONS_API_PORT: String(apiPort),
+        NOTIFICATIONS_STORE_PATH: store,
+        NOTIFICATIONS_ARTIFACT_DIR: directory,
+        NOTIFICATIONS_SESSION_FILE: sessionFile,
+        DEVPROXY_TRUSTED_ORIGINS: origin,
+      };
+      delete env.ADMIN_PASSWORD;
+      return env;
+    })(),
     stdio: 'ignore',
   });
   const name = `pierloom-notifications-nginx-${process.pid}`;
@@ -128,13 +148,14 @@ test('nginx passes the notification revision through the actual location and sti
     const anonymous = await call(nginxPort, 'GET');
     assert.equal(anonymous.status, 302);
     assert.match(anonymous.location, /\/admin\/login\?redirect=\/devproxy\/api\/notifications$/);
-    const absent = await call(nginxPort, 'GET', { cookie: 'owner=1' });
+    const absent = await call(nginxPort, 'GET', { cookie: sessionCookie });
     assert.equal(absent.status, 200);
     assert.equal(absent.state, 'absent');
     assert.equal(absent.etag, '"pierloom-absent"');
     assert.deepEqual(JSON.parse(absent.body), { routes: {} });
     const created = await call(nginxPort, 'POST', {
-      cookie: 'owner=1',
+      cookie: sessionCookie,
+      origin,
       ifMatch: absent.etag,
       body: JSON.stringify({ routes: { sample: { notifications: [{ id: 'rule', enabled: true }] } } }),
     });
@@ -143,13 +164,15 @@ test('nginx passes the notification revision through the actual location and sti
     assert.match(created.etag, /^"pierloom-[a-f0-9]{64}"$/);
     assert.notEqual(created.etag, absent.etag);
     const stale = await call(nginxPort, 'POST', {
-      cookie: 'owner=1',
+      cookie: sessionCookie,
+      origin,
       ifMatch: absent.etag,
       body: JSON.stringify({ routes: {} }),
     });
     assert.equal(stale.status, 412);
     const malformed = await call(nginxPort, 'POST', {
-      cookie: 'owner=1',
+      cookie: sessionCookie,
+      origin,
       ifMatch: '*',
       body: JSON.stringify({ routes: {} }),
     });

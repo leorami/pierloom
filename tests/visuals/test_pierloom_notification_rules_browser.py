@@ -12,7 +12,11 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from tests.visuals.status_browser_harness import StatusBrowser
+from tests.visuals.status_browser_harness import (
+    FIXTURE_NOTIFICATIONS_SESSION,
+    FIXTURE_ORIGIN,
+    StatusBrowser,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 ROUTE = "/alpha-web/"
@@ -55,7 +59,10 @@ def store(alpha_enabled=True, include_alpha=True):
 
 def api(port, method, payload=None, if_match=None):
     data = None if payload is None else json.dumps(payload).encode("utf-8")
-    headers = {}
+    headers = {
+        "Cookie": "admin_session=" + FIXTURE_NOTIFICATIONS_SESSION,
+        "Origin": FIXTURE_ORIGIN,
+    }
     if payload is not None:
         headers["Content-Type"] = "application/json"
     if if_match:

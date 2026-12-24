@@ -36,6 +36,7 @@ test('integrated operator and real closure on hosted CI', { timeout: 300000 }, a
   assert.equal(report.closureComparison.count, 64);
   assert.equal(report.admin.status, 401);
   assert.equal(report.notifications.status, 200);
+  assert.equal(report.notificationsStore.status, 401);
   assert.ok(report.admin.attempts >= 1);
   assert.ok(report.delayedStartup.elapsedMs >= 500);
   assert.equal(report.failureDiagnostic.exitCode, 7);

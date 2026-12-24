@@ -19,6 +19,8 @@ from urllib.parse import parse_qs, urlparse
 
 FIXTURE_HOST = "devproxy-fixture.invalid"
 FIXTURE_ORIGIN = f"https://{FIXTURE_HOST}"
+# Disposable sidecar session for intercepted Status notification reads/writes.
+FIXTURE_NOTIFICATIONS_SESSION = "a" * 64
 FIXTURE_PATH = Path(__file__).resolve().parent / "fixtures" / "v214_status_synthetic.json"
 
 PAGES = {
@@ -242,10 +244,33 @@ class StatusBrowser:
         probe.close()
         directory = tempfile.TemporaryDirectory(prefix="pierloom-notifications-")
         store = Path(directory.name) / "route-notifications.json"
+        session_file = Path(directory.name) / "admin-session.json"
+        now_ms = int(time.time() * 1000)
+        session_file.write_text(
+            json.dumps(
+                {
+                    "sessions": {
+                        FIXTURE_NOTIFICATIONS_SESSION: {
+                            "createdAt": now_ms - 1000,
+                            "expiresAt": now_ms + 60 * 60 * 1000,
+                            "lastUsed": now_ms,
+                        }
+                    },
+                    "savedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                },
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        session_file.chmod(0o600)
         env = os.environ.copy()
         env["NOTIFICATIONS_API_PORT"] = str(port)
         env["NOTIFICATIONS_ARTIFACT_DIR"] = directory.name
         env["NOTIFICATIONS_STORE_PATH"] = str(store)
+        env["NOTIFICATIONS_SESSION_FILE"] = str(session_file)
+        env["DEVPROXY_TRUSTED_ORIGINS"] = FIXTURE_ORIGIN
+        env.pop("ADMIN_PASSWORD", None)
         proc = subprocess.Popen(
             [node, "utils/notificationsAPI.js"],
             cwd=self.repo,
@@ -353,7 +378,10 @@ class StatusBrowser:
             finish(200, b'{"routes":{}}')
             return
         payload = request.post_data.encode("utf-8") if request.method == "POST" and request.post_data else None
-        headers = {}
+        headers = {
+            "Cookie": "admin_session=" + FIXTURE_NOTIFICATIONS_SESSION,
+            "Origin": request.headers.get("origin") or FIXTURE_ORIGIN,
+        }
         if request.method == "POST":
             headers["Content-Type"] = request.headers.get("content-type") or "application/json"
             if request.headers.get("if-match"):
