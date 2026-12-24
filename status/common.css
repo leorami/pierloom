@@ -891,3 +891,30 @@ select:focus-visible {
     transition: none !important;
   }
 }
+
+/* Shared appearance controls: stable labels and explicit selected state. */
+.shared-status-header .header-preference {
+  min-height: 44px;
+  box-sizing: border-box;
+  white-space: normal;
+  gap: 6px;
+  font-size: 13px;
+}
+.shared-status-header .header-preference svg { flex-shrink: 0; }
+.shared-status-header .header-preference[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.shared-status-header .header-preference[aria-pressed="true"]::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.shared-status-header .header-preference:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 1240px) {
+  .shared-status-header .header-row { flex-wrap: wrap; gap: 10px; }
+  .shared-status-header .header-actions { min-width: 0; }
+}
