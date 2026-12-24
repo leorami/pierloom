@@ -45,7 +45,8 @@ const {explainLocalCalliopeCapability}=require('./rc2-local-calliope-observe-exp
 const {createCalliopeAskRuntime}=require('./calliope-owner-session-runtime.cjs');
 const {readRouteReport,groundRouteQuestion}=require('./calliope-route-report-grounding.cjs');
 const {createMinimalPublicCalliopeHealth,publicCalliopeHealthCacheHeaders}=require('./rc2-public-calliope-health-privacy.cjs');
-const {safeAdminPasswordMatches,extractAdminSessionToken,adminSessionCookie,writeSecureSessionFile,readSecureSessionFile,adminRequestOriginAllowed,normalizeTrustedOrigins} = require('./admin-session-security.cjs');
+const {safeAdminPasswordMatches,extractAdminSessionToken,adminSessionCookie,writeSecureSessionFile,readSecureSessionFile,readSessionFileState,adminRequestOriginAllowed,normalizeTrustedOrigins,credentialIdentity} = require('./admin-session-security.cjs');
+const {createLoginThrottle,createAdminLoginThrottle,clientKeyFromRequest,retryAfterSeconds,pausedLoginPayload} = require('./admin-login-throttle.cjs');
 const TRUSTED_ORIGINS = normalizeTrustedOrigins(process.env.DEVPROXY_TRUSTED_ORIGINS || '');
 // No network request occurs until an authenticated owner starts a bounded audit.
 const rc2SafeLocalAudit=createConstrainedLocalHttpAudit({trustedOrigins:TRUSTED_ORIGINS});
@@ -74,6 +75,7 @@ const OVERRIDES_DIR = path.join(ROOT, 'overrides');
 const CONFLICTS_FILE = path.join(ROOT, '.artifacts', 'override-conflicts.json');
 const ENV_FILE = path.join(ROOT, '.env');
 const SESSION_FILE = path.join(ARTIFACTS_DIR, 'admin-session.json');
+const LOGIN_THROTTLE_FILE = path.join(ARTIFACTS_DIR, 'admin-login-throttle.json');
 const AUTO_SCAN_SETTINGS_FILE = path.join(ARTIFACTS_DIR, 'auto-scan-settings.json');
 const ROUTE_PROMOTIONS_FILE = path.join(ARTIFACTS_DIR, 'route-promotions.json');
 const {createProductionRouteMutationService} = require('./production-route-mutation.cjs');
@@ -267,13 +269,23 @@ function loadSessions() {
   // Never follow a session-file symlink; discard malformed, expired and
   // noncanonical tokens. Repair overly broad legacy file permissions.
   activeSessions=readSecureSessionFile(SESSION_FILE);
+  const sessionState=readSessionFileState(SESSION_FILE, Date.now(), {expectedCredentialId:credentialIdentity(ADMIN_PASSWORD)});
+  const currentCredentialId=credentialIdentity(ADMIN_PASSWORD);
+  // A bound session file from a previous ADMIN_PASSWORD must not survive rotation.
+  // Legacy files without credentialId keep unexpired sessions and bind on next save.
+  if(sessionState.revoked || (typeof activeSessions.credentialId==='string' && activeSessions.credentialId!==currentCredentialId)){
+    activeSessions=new Map();
+    saveSessions();
+    console.log('[AUTH] Dropped sessions after admin credential change');
+    return;
+  }
   console.log(`[AUTH] Loaded ${activeSessions.size} active sessions`);
 }
 
 function saveSessions() {
   try {
     // Atomic 0600 replacement, never a world-readable direct JSON write.
-    writeSecureSessionFile(SESSION_FILE,activeSessions);
+    writeSecureSessionFile(SESSION_FILE,activeSessions, credentialIdentity(ADMIN_PASSWORD));
   } catch(e) {
     console.error('[AUTH] Failed to save session state:',e.message);
   }
@@ -346,6 +358,16 @@ function requireAuth(req, res, u) {
     res.end('Redirecting to login...');
   }
   return false;
+}
+
+const adminLoginThrottle=createLoginThrottle({file:LOGIN_THROTTLE_FILE});
+
+function sendLoginPaused(res, status){
+  const payload=pausedLoginPayload(status);
+  payload.error='Sign-in paused';
+  const retry=Number.isSafeInteger(payload.retryAfterSeconds)?payload.retryAfterSeconds:retryAfterSeconds(payload.pausedUntil);
+  payload.retryAfterSeconds=retry;
+  return send(res, 429, payload, { 'Retry-After': String(retry) });
 }
 
 // Load sessions on startup
@@ -841,16 +863,30 @@ async function handle(req, res){
       if (!password) {
         return send(res, 400, { error: 'Password required' });
       }
+
+      const clientKey=clientKeyFromRequest(req);
+      const paused=adminLoginThrottle.inspect(clientKey);
+      if (paused.paused) {
+        // Do not compare the password while this client is paused.
+        // Sign-in paused
+        return sendLoginPaused(res, paused);
+      }
       
       // Hash to equal-sized digests before timing-safe comparison, so malformed
       // or wrong-length inputs are ordinary 401 responses, never HTTP 500.
       const isValid = safeAdminPasswordMatches(password,ADMIN_PASSWORD);
       
       if (!isValid) {
+        const afterFailure=adminLoginThrottle.recordFailure(clientKey);
         // Add small delay to prevent brute force
         await new Promise(resolve => setTimeout(resolve, 1000));
+        if (afterFailure.paused) {
+          return sendLoginPaused(res, afterFailure);
+        }
         return send(res, 401, { error: 'Invalid password' });
       }
+
+      adminLoginThrottle.recordSuccess(clientKey);
       
       // Create session
       const session = createSession();

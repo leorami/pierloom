@@ -6,6 +6,16 @@ const path=require('node:path');
 const MAX_PASSWORD_BYTES=4096;
 const SESSION_LIFETIME_MS=7*24*60*60*1000;
 const TOKEN_PATTERN=/^[a-f0-9]{64}$/;
+const CREDENTIAL_ID_PATTERN=/^[a-f0-9]{64}$/;
+const CREDENTIAL_ID_PREFIX='pierloom-admin-credential-v1:';
+
+function credentialIdentity(password){
+  if(typeof password!=='string'||!password.length)return '';
+  return crypto.createHash('sha256').update(CREDENTIAL_ID_PREFIX+password,'utf8').digest('hex');
+}
+function sanitizedCredentialId(value){
+  return typeof value==='string'&&CREDENTIAL_ID_PATTERN.test(value)?value:undefined;
+}
 
 function safeAdminPasswordMatches(candidate,expected){
   if(typeof candidate!=='string'||typeof expected!=='string'||!expected.length) return false;
@@ -125,14 +135,17 @@ function sanitizedSessionEntries(data,now=Date.now()){
   }
   return output;
 }
-function writeSecureSessionFile(file,entries){
+function writeSecureSessionFile(file,entries,credentialId){
   if(!(entries instanceof Map))throw new TypeError('Expected session map');
   fs.mkdirSync(path.dirname(file),{recursive:true});
   const temp=file+'.tmp-'+process.pid+'-'+crypto.randomBytes(8).toString('hex');
-  const record=JSON.stringify({
+  const payload={
     sessions:Object.fromEntries(sanitizedSessionEntries(Object.fromEntries(entries),Date.now())),
     savedAt:new Date().toISOString()
-  },null,2);
+  };
+  const bound=sanitizedCredentialId(credentialId)||sanitizedCredentialId(entries.credentialId);
+  if(bound)payload.credentialId=bound;
+  const record=JSON.stringify(payload,null,2);
   try{
     fs.writeFileSync(temp,record,{encoding:'utf8',flag:'wx',mode:0o600});
     fs.renameSync(temp,file);
@@ -142,13 +155,24 @@ function writeSecureSessionFile(file,entries){
     throw e;
   }
 }
-function readSecureSessionFile(file,now=Date.now()){
+function readSessionFileState(file,now=Date.now(),options={}){
+  const empty={sessions:new Map(),credentialId:null,revoked:false};
   try{
     const st=fs.lstatSync(file);
-    if(!st.isFile())return new Map(); // no symlink following
+    if(!st.isFile())return empty; // no symlink following
     if(st.mode&0o077)fs.chmodSync(file,0o600);
     const value=JSON.parse(fs.readFileSync(file,'utf8'));
-    return sanitizedSessionEntries(value?.sessions,now);
-  }catch{return new Map();}
+    const sessions=sanitizedSessionEntries(value?.sessions,now);
+    const credentialId=sanitizedCredentialId(value?.credentialId)||null;
+    const expected=sanitizedCredentialId(options?.expectedCredentialId);
+    if(credentialId&&expected&&credentialId!==expected){
+      return {sessions:new Map(),credentialId,revoked:true};
+    }
+    if(credentialId)sessions.credentialId=credentialId;
+    return {sessions,credentialId,revoked:false};
+  }catch{return empty;}
 }
-module.exports={safeAdminPasswordMatches,extractAdminSessionToken,adminSessionCookie,writeSecureSessionFile,readSecureSessionFile,isLoopbackHostname,adminRequestOriginAllowed,normalizeTrustedOrigins,headerHostname,headerPort};
+function readSecureSessionFile(file,now=Date.now()){
+  return readSessionFileState(file,now).sessions;
+}
+module.exports={safeAdminPasswordMatches,extractAdminSessionToken,adminSessionCookie,writeSecureSessionFile,readSecureSessionFile,readSessionFileState,credentialIdentity,isLoopbackHostname,adminRequestOriginAllowed,normalizeTrustedOrigins,headerHostname,headerPort};

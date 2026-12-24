@@ -23,7 +23,7 @@
       -webkit-font-smoothing:antialiased;display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
     h1,h2,p {margin:0}
     a {color:var(--accent);text-underline-offset:3px}
-    a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible {
+    a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,#error:focus-visible {
       outline:3px solid var(--accent);outline-offset:3px
     }
     .wrap {width:min(1136px,100% - 64px);margin-inline:auto}
@@ -54,7 +54,7 @@
     .btn:hover:not(:disabled) {filter:brightness(.94)}
     .btn:disabled {opacity:.65;cursor:default}
     .error {margin-top:17px;padding:12px 14px;border:1px solid var(--error-line);border-radius:10px;
-      background:var(--error-bg);color:var(--error);font-size:14px;overflow-wrap:anywhere}
+      background:var(--error-bg);color:var(--error);font-size:14px;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
     [hidden] {display:none!important}
     details {border-top:1px solid var(--line);margin-top:22px;padding-top:7px}
     summary {cursor:pointer;min-height:36px;display:flex;align-items:center;justify-content:space-between;gap:10px;
@@ -132,6 +132,8 @@
     const progress = document.getElementById('loginProgress');
     let submitting = false;
     let attempted = false;
+    let paused = false;
+    let pauseTimer = 0;
     const urlParams = new URLSearchParams(window.location.search);
     const policyReady = !!window.DevProxyRedirectPolicy &&
       typeof window.DevProxyRedirectPolicy.safeLoginRedirect === 'function';
@@ -152,15 +154,76 @@
     function busy(value) {
       submitting = value;
       form.setAttribute('aria-busy', String(value));
-      submitBtn.disabled = value || !policyReady;
+      submitBtn.disabled = value || !policyReady || paused;
+      passwordInput.disabled = !policyReady || paused;
       passwordInput.readOnly = value;
       btnText.textContent = value ? 'Signing in…' : 'Sign in';
       progress.textContent = value ? 'Signing in.' : '';
     }
-    passwordInput.addEventListener('input', clearError);
+    function waitSecondsFromPause(data, response) {
+      if (data && data.retryAfterSeconds != null && data.retryAfterSeconds !== '') {
+        const fromJson = Number(data.retryAfterSeconds);
+        if (Number.isFinite(fromJson) && fromJson > 0) return fromJson;
+      }
+      const header = response && response.headers ? response.headers.get('Retry-After') : null;
+      if (!header) return null;
+      const value = String(header).trim();
+      if (/^[0-9]+$/.test(value)) {
+        const fromHeader = Number(value);
+        return fromHeader > 0 ? fromHeader : null;
+      }
+      const when = Date.parse(value);
+      if (!Number.isFinite(when)) return null;
+      const remaining = (when - Date.now()) / 1000;
+      return remaining > 0 ? remaining : null;
+    }
+    function pauseWaitLabel(seconds) {
+      if (!Number.isFinite(seconds) || seconds <= 0) return '';
+      const whole = Math.max(1, Math.ceil(seconds));
+      if (whole < 60) return whole === 1 ? '1 second' : whole + ' seconds';
+      const minutes = Math.ceil(whole / 60);
+      return minutes === 1 ? '1 minute' : minutes + ' minutes';
+    }
+    function pauseCopy(seconds) {
+      const wait = pauseWaitLabel(seconds);
+      return wait
+        ? 'Sign-in is paused. Try again in ' + wait + '.'
+        : 'Sign-in is paused. Try again later.';
+    }
+    function endPause() {
+      pauseTimer = 0;
+      if (!paused) return;
+      paused = false;
+      const restoreFocus = document.activeElement === errorDiv
+        || document.activeElement === document.body
+        || document.activeElement === passwordInput
+        || document.activeElement === submitBtn;
+      clearError();
+      errorDiv.removeAttribute('tabindex');
+      if (policyReady && !submitting) {
+        passwordInput.disabled = false;
+        submitBtn.disabled = false;
+        if (restoreFocus) passwordInput.focus();
+      }
+    }
+    function beginPause(data, response) {
+      const seconds = waitSecondsFromPause(data, response);
+      paused = true;
+      if (pauseTimer) {
+        clearTimeout(pauseTimer);
+        pauseTimer = 0;
+      }
+      passwordInput.disabled = true;
+      submitBtn.disabled = true;
+      showError(pauseCopy(seconds));
+      errorDiv.setAttribute('tabindex', '-1');
+      errorDiv.focus();
+      if (seconds) pauseTimer = window.setTimeout(endPause, Math.ceil(seconds) * 1000);
+    }
+    passwordInput.addEventListener('input', () => { if (!paused) clearError(); });
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (!policyReady || submitting) return;
+      if (!policyReady || submitting || paused) return;
       const password = passwordInput.value;
       if (!password) {
         showError('Please enter your admin password.', true);
@@ -177,7 +240,12 @@
           body: JSON.stringify({ password }),
           credentials: 'same-origin'
         });
-        const data = await response.json();
+        let data = {};
+        try {
+          data = await response.json();
+        } catch (parseError) {
+          if (response.status !== 429) throw parseError;
+        }
         if (response.ok && data && data.ok === true) {
           btnText.textContent = 'Opening workspace…';
           progress.textContent = 'Signed in. Opening workspace.';
@@ -188,8 +256,10 @@
         passwordInput.value = '';
         busy(false);
         if (response.status === 429) {
-          showError('Too many attempts. Please try again later.');
-        } else if (response.status === 403) {
+          beginPause(data, response);
+          return;
+        }
+        if (response.status === 403) {
           showError('Sign-in request blocked. Open the trusted proxy address and try again.');
         } else if (response.status === 401 || response.ok) {
           showError('Password not accepted. Check your admin password and try again.', true);
