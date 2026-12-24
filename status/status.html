@@ -3595,7 +3595,9 @@
         const newRoute = await window.DTP.showPrompt({
           title: 'Rename Route',
           message: `Rename route ${route} in ${configFile} to:`,
-          value: route
+          value: route,
+          inputLabel: 'New route path',
+          okText: 'Rename route'
         });
         if (newRoute && newRoute !== route) {
           renameRouteInConfig(route, newRoute, configFile);
