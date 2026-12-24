@@ -60,7 +60,7 @@ test('release custody binds packet source and manifest to independent checkout a
     assert.match(bound.sourceCommit, /^[a-f0-9]{40}$/);
     assert.match(bound.sourceTree, /^[a-f0-9]{40}$/);
     assert.match(bound.manifestDigest, /^[a-f0-9]{64}$/);
-    assert.equal(bound.closureRows, 55);
+    assert.equal(bound.closureRows, 56);
     assert.equal(bound.reviewedDocs, 8);
     assert.equal(bound.manifestDigest === bound.packetEcho, false);
     const wrong = verifyReleaseCustody({
