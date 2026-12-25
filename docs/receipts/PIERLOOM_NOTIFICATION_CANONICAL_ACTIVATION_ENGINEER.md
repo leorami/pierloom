@@ -2,17 +2,17 @@
 
 Engineer-I continuation of `docs/handoffs/PIERLOOM_NOTIFICATION_CANONICAL_ACTIVATION.md`. This is authorized canonical-runtime evidence for CTO-I review. It is not a merge, production deployment, public release, or owner acceptance.
 
-The current public copy omits owner-host paths, operational identifiers, store contents, route names, and original pixels. Qualification findings and remaining holds are preserved.
+The current public copy omits owner-host paths, operational identifiers, store contents, route names, credentials, original pixels, and raw `If-Match` values. Qualification findings and remaining holds are preserved.
 
 ## Lifecycle
 
 No coordination issue or pull request exists for this assignment. GitHub records therefore have no STARTED, RETURNED, or STOPPED comment for this cycle. This receipt is the terminal Engineer-I return. The observed lifecycle is RETURNED and STOPPED for CTO-I review. Owner UAT stays held.
 
-Open designer and experience pull requests, including #477, were left unchanged. Protected `main` remained `bbafc01892c44fc507fbe5703a5b1ba9ecda8762`. This continuation began at pinned `cto/pierloom-notifications-canonical-activation-20261224@3d60edd99f0361f91f15985886689d5e95654a91`. CTO code commit remains `2589c311c645ba1d2fd3e2e8e1d880f277ff4c0d`.
+Open designer and experience pull requests, including #477, were left unchanged. Protected `main` remained `bbafc01892c44fc507fbe5703a5b1ba9ecda8762`. This continuation began at pinned `cto/pierloom-notifications-canonical-activation-20261224@8bdf002d2e1d9aee6cae4435f15f98e4a831bc87`. CTO code commit remains `2589c311c645ba1d2fd3e2e8e1d880f277ff4c0d`. No primary engineer assignment was executing on a separate branch.
 
 The owner checkout and its pre-existing uncommitted work were preserved. Work ran in an isolated checkout. The already running product revision was reused. This cycle did not restage, reswitch, or start a second runtime.
 
-The owner authorized provisioning one inert test rule if none was available. That authorization was used. Production delivery rules were not edited.
+Production delivery rules were not edited. The existing disabled inert test rule was reused. No new rule was provisioned.
 
 ## Source identity
 
@@ -20,7 +20,7 @@ The owner authorized provisioning one inert test rule if none was available. Tha
 | --- | --- |
 | Repository | `leorami/pierloom` (id `1049333078`) |
 | Branch | `cto/pierloom-notifications-canonical-activation-20261224` |
-| Assignment pin | `3d60edd99f0361f91f15985886689d5e95654a91` |
+| Assignment pin | `8bdf002d2e1d9aee6cae4435f15f98e4a831bc87` |
 | Activated product revision | `bbafc01892c44fc507fbe5703a5b1ba9ecda8762` |
 | Activated product tree | `1ae4f680dba692a3252dd71539819152b96a096b` |
 | This receipt | the later commit that adds only this file |
@@ -41,8 +41,8 @@ Authorized app: `http://127.0.0.1:8080/status`.
 | `SOURCE_CURRENT` | true. Loaded sidecar, served HTML, and served immutable JS still match the activated product revision. |
 | `SINGLE_RUNTIME` | true. One `dev-proxy` on loopback 8080/443 and one `dev-proxy-config-api`. |
 | `NO_SHADOW_APPS` | true. This continuation started no second product UI or sidecar. |
-| `REAL_APP_VERIFIED` | true. The signed-in Applications journey provisioned one inert rule, made one reviewed save, reloaded and reopened to confirm persistence, restored only the changed field from a fresh revision, and reopened to confirm restoration. |
-| `OWNER_WORK_PRESERVED` | true. Owner checkout, routes, credentials, production notification rules, tunnel, and historic rollback assets were not modified. The live store changed only by the authorized inert rule and the later restored field. |
+| `REAL_APP_VERIFIED` | true. The signed-in Applications journey opened the existing disabled test rule, made one reviewed save, reloaded and reopened to confirm persistence, restored only the changed field from a fresh revision, and reopened to confirm restoration. Both reviewed `If-Match` values were retained privately. |
+| `OWNER_WORK_PRESERVED` | true. Owner checkout, routes, credentials, production notification rules, tunnel, and historic rollback assets were not modified. The live store changed only by the authorized save-and-restore pair on the existing disabled test rule. |
 
 This continuation verified the running revision in place. Immediate inverse holds from the earlier activation remain stopped and available on the owner host.
 
@@ -65,13 +65,20 @@ Anonymous `/status` returned 302 to `/admin/login`. Anonymous sidecar GET return
 
 ## Signed-in journey
 
-A private inventory before any write found five enabled production delivery rules and zero disabled rules. No inert rule was available, so one inert rule was provisioned through the signed-in review boundary. The create wizard stores a new rule as enabled, so a second reviewed save disabled that rule before the proof edit. The notification engine was not running, the bridge was not listening, and Test was not used.
+A private inventory before any write found five enabled production delivery rules and one disabled inert test rule whose changed field was already restored. The notification engine was not used, and Test was not used.
 
-After the inert rule was disabled, one reviewed save changed only the authorized test field. The save returned 200 and persisted across reload and reopen. Restoration then used a fresh verified revision. The restore POST returned 200 with `If-Match` equal to that reviewed revision. Reload and reopen confirmed the original field and the disabled state. Production rules remained five and enabled. The inert rule remains present and disabled.
+The earlier proof-save request trace was not retained. Nginx access logs do not record `If-Match`. The earlier proof script ended before writing its report. Restore equality had been observed, but the raw reviewed values were not kept. Direct observation therefore required repeating only the authorized save-and-restore pair on that existing disabled test rule.
 
-Live notification POSTs in this continuation: 4, all 200. Opening and reopening sent 0 POSTs. No notification was sent.
+Opening the dialog sent 0 POSTs. One reviewed save changed only the authorized test field. That POST returned 200. The sent `If-Match` equalled the reviewed GET revision. Reload and reopen confirmed persistence, and the rule remained disabled. Restoration then used a fresh verified revision. That restore POST returned 200. The sent `If-Match` equalled the new reviewed GET revision. Reload and reopen confirmed the original field and the disabled state. Production rules remained five and enabled. The inert rule remains present and disabled.
 
-The proof-save `If-Match` header was not retained after that browser wait ended. The restore POST was observed with the exact reviewed `If-Match`. The signed-in review client sends `If-Match` on every save.
+Both reviewed `If-Match` values were retained on the approved private reviewer channel. Their SHA-256 values, which are not the raw headers, are:
+
+| Save | Status | `If-Match` equals reviewed GET | `If-Match` SHA-256 |
+| --- | --- | --- | --- |
+| Proof save | 200 | true | `7b3561eadf8a4442d22c7c2e41483951a737177387f7b3dd6ae9a83e121a7bd9` |
+| Restore save | 200 | true | `a4103e7f5c98fcf501c5527d1f6544f2472d1730bb1ac9f486eb83492cf1a87b` |
+
+The two reviewed revisions differed, as expected after the proof save. Live notification POSTs in this continuation: 2, both 200. Opening and reopening sent 0 POSTs. No notification was sent.
 
 ## QA-I
 
@@ -99,9 +106,9 @@ Those isolated checks cover anonymous 401, Origin denial, gzip revision preserva
 
 ## Designer-I and Experience-I
 
-The already-delivered desktop, mobile, and compact originals were retrieved from the owner's private agent store. Retrieval matched the recorded SHA-256 values. Restored-journey desktop and mobile originals were captured from the same running revision and delivered on that same private path. The originals were not committed, not posted to the public repository, and not shown in this receipt.
+Approved private reviewer access was enabled on the owner's personal agent store. The existing eight canonical originals were left in place, indexed, and retrieved with matching SHA-256 values. The same originals and retrieval index were also placed on the current agent store so Designer-I and CTO-I can inspect them without a public upload. Origin namespaces remained empty, so no Origin byte transport was used. The originals were not committed, not posted to the public repository, and not shown in this receipt.
 
-The restored dialog showed the disabled rule, Enable, Edit, Test, and Recycle. Add notification and Close stayed reachable. Visual acceptance stays held until Designer-I and CTO-I record firsthand judgment of the private originals.
+Pair-restored desktop and mobile frames from this observation were captured from the same running revision and delivered on that same private path. The restored dialog showed the disabled rule, Enable, Edit, Test, and Recycle. Add notification and Close stayed reachable. Visual acceptance stays held until Designer-I and CTO-I record firsthand judgment of the private originals.
 
 ## Canonical pixels
 
@@ -115,14 +122,16 @@ The restored dialog showed the disabled rule, Enable, Edit, Test, and Recycle. A
 | canonical-compact-light-populated.png | `37837f277819bebe5dffa78e225d482fadf89491e8d8585ed7e864f543ca3cf4` | owner-private |
 | canonical-desktop-inert-restored.png | `515c2e6f7eb75760bc45cd39e6a82ae0168d713c4d065742945e335f508f158b` | owner-private |
 | canonical-mobile-inert-restored.png | `ae3188271fde03045acf32119d553b75815713b6cdb6f529109cc8a1edd41611` | owner-private |
+| canonical-desktop-pair-restored.png | `515c2e6f7eb75760bc45cd39e6a82ae0168d713c4d065742945e335f508f158b` | owner-private |
+| canonical-mobile-pair-restored.png | `aa80428d0ce5c1f66824e5049802b016cd56ed15637a2b14eb4e94fefbe994a7` | owner-private |
 
 ## Remaining blocks
 
-1. **Visual acceptance held.** Private originals were retrieved and delivered for Designer-I and CTO-I review. Firsthand visual judgment is still required.
+1. **Visual acceptance held.** Approved private reviewer access is enabled for the existing canonical originals. Firsthand Designer-I and CTO-I judgment is still required.
 2. **Owner UAT held** pending CTO-I review.
 
 ## Mutations and preservation
 
-This continuation reused the already activated canonical runtime and did not replace containers. Immediate inverse holds remain stopped and available. Production delivery rules were not edited. One authorized inert rule remains disabled after the changed field was restored. The authorized session was used without printing credentials. No merge, deploy, credential change, or owner UAT request follows from this receipt.
+This continuation reused the already activated canonical runtime and did not replace containers. Immediate inverse holds remain stopped and available. Production delivery rules were not edited. The existing authorized inert rule remains disabled after the changed field was restored. The authorized session was used without printing credentials. No merge, deploy, credential change, or owner UAT request follows from this receipt.
 
 Stop for CTO-I review.
