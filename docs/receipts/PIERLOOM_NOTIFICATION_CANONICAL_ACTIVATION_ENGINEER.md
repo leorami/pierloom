@@ -4,6 +4,16 @@ Engineer-I continuation of `docs/handoffs/PIERLOOM_NOTIFICATION_CANONICAL_ACTIVA
 
 The current public copy omits owner-host paths, operational identifiers, store contents, route names, and original pixels. Qualification findings and remaining holds are preserved.
 
+## Reviewer-access continuation
+
+**Disposition: BLOCKED.** Branch start was `8bdf002d2e1d9aee6cae4435f15f98e4a831bc87`. The prior owner-host receipt attested the running product at `bbafc01892c44fc507fbe5703a5b1ba9ecda8762`. This review independently matched the committed sidecar, HTML, and immutable renderer hashes to that receipt. The canonical owner runtime was unreachable from this executor, so its current process, mount, and health were not re-attested here.
+
+- **Private originals:** The prior receipt records delivery to the owner's private agent store. The current workspace and connected file stores yielded no matching originals. No authenticated reviewer connection to the private store was available. Automatic browser approval rejected the attempted origin because it was not established as an approved transport. No reviewer grant was applied and no private pixels were retrieved or published. Designer-I and CTO-I visual acceptance stays held.
+- **Proof-save trace:** No retained proof-save request trace was recovered through accessible sources. The prior receipt still supports the observed restoration `If-Match` only. Source confirms the client binds requests to the reviewed revision, but cannot attest a past request. The handoff requires direct proof-save observation, so that gate stays open.
+- **Preservation:** This continuation sent no notification-rule writes or test notifications and made no runtime, routing, credential, or rollback changes. No second runtime was started. The prior receipt records the restored test rule as disabled and its inverse assets as available.
+
+The exact dependency is the approved private agent-store reviewer connection, plus authorized owner-host browser evidence access if the existing trace cannot be recovered there. If direct proof remains necessary after recovery is exhausted, the allowed write scope is the two reviewed requests on the existing disabled test rule, with both reviewed revisions and their matching request headers retained privately. Stop for CTO-I review. Owner UAT remains held.
+
 ## Lifecycle
 
 No coordination issue or pull request exists for this assignment. GitHub records therefore have no STARTED, RETURNED, or STOPPED comment for this cycle. This receipt is the terminal Engineer-I return. The observed lifecycle is RETURNED and STOPPED for CTO-I review. Owner UAT stays held.
