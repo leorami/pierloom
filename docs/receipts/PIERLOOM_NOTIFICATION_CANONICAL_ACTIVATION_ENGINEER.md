@@ -131,8 +131,8 @@ Pair-restored desktop and mobile frames from this observation were captured from
 
 ## Remaining blocks
 
-1. **Visual acceptance held.** The Codex reviewers have firsthand evidence for the live desktop controls and review interaction. Full-dialog review against the original canonical desktop capture and firsthand review of the canonical mobile and compact originals remain open.
-2. **Owner UAT held** pending CTO-I review.
+1. **Visual acceptance held (`BLOCKED_VISIBLE_PIXEL_TRANSPORT`).** The live desktop dialog has been inspected in light and dark. The 390px phone and applicable 320px compact canonical frames remain unavailable for firsthand review. Complete the frozen responsive checks using the private originals or fresh captures from the same running revision. Use the existing read-only route-bell journey to confirm any missing rendered recovery state.
+2. **Formal owner UAT recording and assignment closeout held** pending the remaining firsthand review. The owner decision is recorded below.
 
 ## Mutations and preservation
 
@@ -142,6 +142,12 @@ This continuation reused the already activated canonical runtime and did not rep
 
 CTO-I reached the authenticated Applications page through the approved sign-in route and observed the served immutable asset `notification-rules.v234-e1ab00e828e1.js`, consistent with owner-host product revision `bbafc01892c44fc507fbe5703a5b1ba9ecda8762`. At a 1363 × 936 CSS-pixel viewport, the normal route-bell entry displayed a disabled rule and visible Add, Close, Enable, Edit, Test, and Recycle controls. Opening Edit and reviewing an unsaved draft placed focus on **Keep editing**. Escape canceled review, and Close dismissed the dialog. The reviewer did not confirm a save or send a notification.
 
-Designer-I independently inspected both fresh canonical desktop control crops and confirmed legible labels and usable presentation. The crops cover control groups, so full-dialog visual judgment remains pending. The private full desktop JPEG remains in the authorized review workspace. The new browser captures supplement the owner-host originals. The session could not retrieve those originals or inspect the canonical mobile and compact captures. Retain `BLOCKED_VISIBLE_PIXEL_TRANSPORT` for that remaining evidence, preserve the existing runtime, and keep owner UAT held.
+CTO-I and Designer-I independently inspected fresh, full canonical desktop captures in dark and light from the authenticated Applications page. The populated dialog fit the viewport in each theme, the disabled state was visible, and the six controls were legible and unobstructed. The browser appearance was restored to its prior setting. Original images stayed in the private review workspace. The capture digests are `47282ae866e88526e785d52402be18adc2418c33b11b89c155a5ae8067c560bf` (dark) and `4514cc9abbd8712e8ff7621e2b949bc78aa950dcb3ddc9a7140bca8449ef9dc2` (light). These live frames supplement the prior owner-host originals.
+
+## Owner decision and closeout checkpoint — December 26, 2026
+
+The owner explicitly approved and accepted the completed plan. The acceptance applies to the frozen notification activation scope running at product revision `bbafc01892c44fc507fbe5703a5b1ba9ecda8762`, with prior handoff receipt head `6ecf0b2a55335edd712a11b22cd16f92ec0ede23` verified locally and on the remote. The receipt and handoff changes after the original product review were documentation only. Hosted CI, targeted checks, and the owner-host save, reopen and restore receipt support the engineering result. The remaining design evidence gate keeps formal closeout and OWNER UAT PASS pending. The active assignment and roadmap state stay open at this checkpoint.
+
+The conditional save and fresh-revision restore proved that a reviewed edit survives reopen without enabling delivery. The immediate inverse preserved the rollback path. The significant process improvement is to preflight private evidence access at the frozen viewport widths before qualification, with a direct reviewer-readable evidence index. A repeat rule edit adds no value while the existing engineering evidence and product tree hold. PR #492 is already merged. PR #477 remains deferred. Any further merge, production deployment, or public release needs its own authorization.
 
 Stop for CTO-I review.
