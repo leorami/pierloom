@@ -5,6 +5,12 @@ All notable changes to Dev Tunnel Proxy will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Reviewed notification-rule saves preserve the exact store revision through proxy compression. A stale or uncertain save requires a fresh read and review. The change passed local canonical qualification and owner acceptance. [Closeout evidence](docs/receipts/PIERLOOM_NOTIFICATION_CANONICAL_ACTIVATION_ENGINEER.md)
+
 ## [1.1.0] - 2026-01-01
 
 ### Added

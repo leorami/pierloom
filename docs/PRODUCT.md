@@ -168,6 +168,7 @@ https://your-team.ngrok.app/
 - Diagnose with Calliope
 - Reload configurations
 - Export route data
+- Open notification rules from an application’s route bell. Review changes before saving and re-read the rules if the save result is uncertain. See the [notification activation closeout](receipts/PIERLOOM_NOTIFICATION_CANONICAL_ACTIVATION_ENGINEER.md).
 
 **Theme Support**
 - Light and dark modes

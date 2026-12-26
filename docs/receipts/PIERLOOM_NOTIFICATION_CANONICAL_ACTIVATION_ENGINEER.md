@@ -131,8 +131,7 @@ Pair-restored desktop and mobile frames from this observation were captured from
 
 ## Remaining blocks
 
-1. **Visual acceptance held (`BLOCKED_VISIBLE_PIXEL_TRANSPORT`).** The live desktop dialog has been inspected in light and dark. The 390px phone and applicable 320px compact canonical frames remain unavailable for firsthand review. Complete the frozen responsive checks using the private originals or fresh captures from the same running revision. Use the existing read-only route-bell journey to confirm any missing rendered recovery state.
-2. **Formal owner UAT recording and assignment closeout held** pending the remaining firsthand review. The owner decision is recorded below.
+These gates were open at the prior checkpoint. The responsive evidence was recovered and both gates are closed in the COO-I closeout below.
 
 ## Mutations and preservation
 
@@ -150,4 +149,14 @@ The owner explicitly approved and accepted the completed plan. The acceptance ap
 
 The conditional save and fresh-revision restore proved that a reviewed edit survives reopen without enabling delivery. The immediate inverse preserved the rollback path. The significant process improvement is to preflight private evidence access at the frozen viewport widths before qualification, with a direct reviewer-readable evidence index. A repeat rule edit adds no value while the existing engineering evidence and product tree hold. PR #492 is already merged. PR #477 remains deferred. Any further merge, production deployment, or public release needs its own authorization.
 
-Stop for CTO-I review.
+## COO-I closeout — December 26, 2026
+
+**ACCEPTED · OWNER UAT PASS.** Leo’s explicit acceptance in Pierloom 41 applies to the frozen notification activation scope at `bbafc01892c44fc507fbe5703a5b1ba9ecda8762` (tree `1ae4f680dba692a3252dd71539819152b96a096b`). This records the owner decision after closing the evidence hold. No repeat owner test or rule write was required. The assignment is closed.
+
+- **Runtime and source.** The local Status entry returned the expected sign-in redirect. Docker showed one loopback proxy and its configuration API. Read-only SHA-256 measurements from the running containers matched the sidecar, Status HTML, and immutable notification script in the plan. The dedicated remote branch was reconciled at `240dfce0a2c30cf24cc0c1ecca0b8e23539f5dd8`. Changes from the accepted product to the closeout branch are documentation only.
+- **CTO-I and Designer-I.** Both independently viewed the matching private originals in light and dark at 390 × 844 and 320 × 720, plus the restored 390 × 844 view. The dialog and actions remained legible and inside the viewport. At 320px the header and Add label wrap, and Recycle moves to its own row without obscuring any action. The restored phone frame showed the rule disabled and Enable, Edit, Test, Recycle, Add, and Close visible. QA-I matched the five originals to the recorded hashes. The previously verified desktop focus and Escape behavior still applies. No original pixels or private capture locators are included here.
+- **QA-I.** All 22 [hosted checks](https://github.com/leorami/pierloom/actions/runs/51661910408) passed at PR #492 head `e445027a70cf04f0907ce51837004a9b2d857625`, which has the exact accepted tree. Browser and nginx fixtures cover narrow recovery controls, stale revisions, unreadable receipts, and no automatic write retry. The private canonical trace confirms the reviewed save persisted and was restored with a fresh revision. Canonical responsive inspection used populated or restored states. Recovery fault handling was exercised in isolated fixtures. No notification was sent.
+
+**Retrospective.** Conditional save and restore proved the operator journey while preserving rollback. For future visible work, test reviewer access to every required private viewport before qualification.
+
+**Disposition.** PR #492 is merged. PR #477 remains deferred. Draft #493 is separate and remains open. There is no coordination issue for this assignment. The next actionable review is to reconcile #493 with the living sizing canon and qualify it against the accepted product as a separate cycle. Merge, deployment, and public release require separate authorization.
