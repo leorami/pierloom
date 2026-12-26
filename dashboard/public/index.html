@@ -306,7 +306,8 @@
       }
       
       button {
-        padding: 10px 16px;
+        min-height: 36px;
+        padding: 5px 12px;
         border: 1px solid var(--btnBorder);
         border-radius: 8px;
         background: var(--btnBg);
@@ -318,6 +319,12 @@
         font-family: inherit;
       }
       
+      @media (any-pointer: coarse) {
+        button {
+          min-height: 44px;
+        }
+      }
+
       button:hover:not(:disabled) {
         background: var(--btnBgHover);
         transform: translateY(-1px);
