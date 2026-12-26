@@ -159,6 +159,7 @@ class StatusBrowser:
         ready: str = "header",
         extra_init: str = "",
         install_clock: bool = False,
+        has_touch: bool = False,
     ):
         self.close_page()
         self.traffic = []
@@ -174,6 +175,7 @@ class StatusBrowser:
         self.context = self.browser.new_context(
             viewport={"width": width, "height": height},
             device_scale_factor=1,
+            has_touch=has_touch,
             color_scheme=theme,
             locale="en-US",
             timezone_id="UTC",

@@ -22,6 +22,7 @@ Owner direction, 2026-12-23: go Origin-wide with social media component size pra
 
 - Desktop: a control is at least 32px tall.
 - Phone and tablet (899px and narrower): the tappable area is at least 44px. The painted control may be smaller when that 44px area is still the target.
+- Dashboard action controls also use 44px targets when any available pointer is coarse, including wider touch-capable displays. Header reflow and phone input text sizing still follow the width breakpoint.
 - A row that holds a checkbox or radio is as tall as its tappable area.
 - WCAG 2.2 AA asks for 24px. This scale stays above that.
 
