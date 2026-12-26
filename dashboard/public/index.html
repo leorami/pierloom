@@ -306,8 +306,7 @@
       }
       
       button {
-        min-height: 36px;
-        padding: 5px 12px;
+        padding: 10px 16px;
         border: 1px solid var(--btnBorder);
         border-radius: 8px;
         background: var(--btnBg);
@@ -319,12 +318,6 @@
         font-family: inherit;
       }
       
-      @media (any-pointer: coarse) {
-        button {
-          min-height: 44px;
-        }
-      }
-
       button:hover:not(:disabled) {
         background: var(--btnBgHover);
         transform: translateY(-1px);
@@ -1136,9 +1129,12 @@
       @media (max-width:899px) {
         body > header { height:auto; min-height:var(--size-bar); padding:4px 12px; }
         body > header .btn, body > header .tab, .workspace-menu:not([hidden]) { height:var(--size-touch); }
-        button, .btn, button.primary, .dialog-footer button, #routeModal button, #routeModal .project-entry-actions button, #routeModal .project-proposal-actions button, #routeModal .connection-checklist-foot button, #routeModal .preset-impact-actions button, #routeModal .route-advanced summary, #routeModal .project-address-action, #routeModal #routeAuthorizationJump { min-height:var(--size-touch); }
         input[type=text], input[type=number], input[type=url], input[type=file], input:not([type]), select, textarea, #routeModal #routeProjectFile { min-height:var(--size-touch); font-size:16px; }
         .checkbox-row, #routeModal .checkbox-row { min-height:var(--size-touch); }
+      }
+      @media (max-width:899px), (any-pointer: coarse) {
+        button, .btn, button.primary, .dialog-footer button, #routeModal button, #routeModal .project-entry-actions button, #routeModal .project-proposal-actions button, #routeModal .connection-checklist-foot button, #routeModal .preset-impact-actions button, #routeModal .route-advanced summary, #routeModal .project-address-action, #routeModal #routeAuthorizationJump { min-height:var(--size-touch); }
+        body > header .btn, body > header .tab, .workspace-menu:not([hidden]) { min-height:var(--size-touch); }
         .toast .toast-dismiss, .modal-close { width:var(--size-touch); height:var(--size-touch); flex-basis:var(--size-touch); }
       }
     </style>
