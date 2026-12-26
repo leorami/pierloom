@@ -131,11 +131,17 @@ Pair-restored desktop and mobile frames from this observation were captured from
 
 ## Remaining blocks
 
-1. **Visual acceptance held.** Approved private reviewer access is enabled for the existing canonical originals. Firsthand Designer-I and CTO-I judgment is still required.
+1. **Visual acceptance held.** The Codex reviewers have firsthand evidence for the live desktop controls and review interaction. Full-dialog review against the original canonical desktop capture and firsthand review of the canonical mobile and compact originals remain open.
 2. **Owner UAT held** pending CTO-I review.
 
 ## Mutations and preservation
 
 This continuation reused the already activated canonical runtime and did not replace containers. Immediate inverse holds remain stopped and available. Production delivery rules were not edited. The existing authorized inert rule remains disabled after the changed field was restored. The authorized session was used without printing credentials. No merge, deploy, credential change, or owner UAT request follows from this receipt.
+
+## Codex firsthand desktop check — December 26, 2026
+
+CTO-I reached the authenticated Applications page through the approved sign-in route and observed the served immutable asset `notification-rules.v234-e1ab00e828e1.js`, consistent with owner-host product revision `bbafc01892c44fc507fbe5703a5b1ba9ecda8762`. At a 1363 × 936 CSS-pixel viewport, the normal route-bell entry displayed a disabled rule and visible Add, Close, Enable, Edit, Test, and Recycle controls. Opening Edit and reviewing an unsaved draft placed focus on **Keep editing**. Escape canceled review, and Close dismissed the dialog. The reviewer did not confirm a save or send a notification.
+
+Designer-I independently inspected both fresh canonical desktop control crops and confirmed legible labels and usable presentation. The crops cover control groups, so full-dialog visual judgment remains pending. The private full desktop JPEG remains in the authorized review workspace. The new browser captures supplement the owner-host originals. The session could not retrieve those originals or inspect the canonical mobile and compact captures. Retain `BLOCKED_VISIBLE_PIXEL_TRANSPORT` for that remaining evidence, preserve the existing runtime, and keep owner UAT held.
 
 Stop for CTO-I review.
