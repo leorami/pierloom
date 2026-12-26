@@ -1119,19 +1119,22 @@
       body > header img[alt="Pierloom logo"] { height:28px !important; }
       body > header .btn, body > header .tab { height:var(--size-control); padding:0 10px; font-size:14px; display:inline-flex; align-items:center; }
       button, .btn { min-height:var(--size-control); padding:5px 12px; font-size:14px; }
-      button.primary { min-height:var(--size-primary); }
       input[type=text], input[type=number], input[type=url], input:not([type]), select, textarea { min-height:var(--size-input); padding:6px 10px; box-sizing:border-box; }
       .modal-header h2 { font-size:18px; }
-      .modal-close { width:var(--size-control); height:var(--size-control); min-height:var(--size-control); padding:0; }
+      .modal-close { flex:0 0 var(--size-control); width:var(--size-control); height:var(--size-control); min-height:var(--size-control); padding:0; }
       .dialog-footer button, #routeModal button, #routeModal .route-advanced summary { min-height:var(--size-control); }
+      button.primary, #routeModal button.primary { min-height:var(--size-primary); }
       #routeModal .project-intake-icon { width:32px; height:32px; flex-basis:32px; border-radius:9px; }
       .toast .toast-dismiss { flex-basis:var(--size-control); width:var(--size-control); height:var(--size-control); font-size:20px; }
       @media (max-width:899px) {
         body > header { height:auto; min-height:var(--size-bar); padding:4px 12px; }
         body > header .btn, body > header .tab, .workspace-menu:not([hidden]) { height:var(--size-touch); }
-        button, .btn, button.primary, .dialog-footer button, #routeModal button, #routeModal .project-entry-actions button, #routeModal .project-proposal-actions button, #routeModal .connection-checklist-foot button, #routeModal .preset-impact-actions button, #routeModal .route-advanced summary, #routeModal .project-address-action, #routeModal #routeAuthorizationJump { min-height:var(--size-touch); }
         input[type=text], input[type=number], input[type=url], input[type=file], input:not([type]), select, textarea, #routeModal #routeProjectFile { min-height:var(--size-touch); font-size:16px; }
         .checkbox-row, #routeModal .checkbox-row { min-height:var(--size-touch); }
+      }
+      @media (max-width:899px), (any-pointer: coarse) {
+        button, .btn, button.primary, .dialog-footer button, #routeModal button, #routeModal button.primary, #routeModal .project-entry-actions button, #routeModal .project-proposal-actions button, #routeModal .connection-checklist-foot button, #routeModal .preset-impact-actions button, #routeModal .route-advanced summary, #routeModal .project-address-action, #routeModal #routeAuthorizationJump { min-height:var(--size-touch); }
+        body > header .btn, body > header .tab, .workspace-menu:not([hidden]) { min-height:var(--size-touch); }
         .toast .toast-dismiss, .modal-close { width:var(--size-touch); height:var(--size-touch); flex-basis:var(--size-touch); }
       }
     </style>
@@ -1286,7 +1289,7 @@
           <span>Results</span>
           <span id="statusBadge" class="status-badge idle">Idle</span>
         </h2>
-        <button id="btnExplain" type="button" hidden style="min-height:32px;margin-bottom:10px">Ask Calliope why</button>
+        <button id="btnExplain" type="button" hidden style="margin-bottom:10px">Ask Calliope why</button>
         <div id="routeDoctor" class="info-box" role="status" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:10px" hidden></div>
         <div id="output" class="result-content empty">
           <div style="font-size:16px;font-weight:600;margin-bottom:8px">Ready to use tools</div>
