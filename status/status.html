@@ -591,7 +591,8 @@
       }
       :root[data-theme="light"] #summaryChips .conflict-review, :root[data-theme="light"] #workspaceScanMeta .conflict-review{color:#991b1b;background:#fef2f2;border-color:#b91c1c}
       .conflict-review:hover{text-decoration:underline;text-underline-offset:3px}
-      .conflict-review:focus-visible,#conflictCardTitle:focus-visible{outline:2px solid var(--accent,#6aa6ff);outline-offset:3px}
+      .conflict-review:focus-visible,#conflictCardTitle:focus-visible,#workspaceEvidenceTitle:focus-visible{outline:2px solid var(--accent,#6aa6ff);outline-offset:3px}
+      #workspaceEvidenceTitle{scroll-margin-top:calc(var(--headerH,64px) + 16px);width:fit-content;max-width:100%}
       #conflictCardTitle{scroll-margin-top:calc(var(--headerH,64px) + 16px);margin:0;width:fit-content;max-width:100%}
       .route-checks{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
       .route-check{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 8px;position:relative;max-width:100%;min-width:0;padding:6px 9px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:12px;line-height:1.4;box-sizing:border-box;overflow-wrap:anywhere}
@@ -708,6 +709,7 @@
       /* The observed old nested conflict card occupied the whole first fold.
          Keep warnings, decoded facts and both controls visible, but compact. */
       body[data-page="status"] .overviewCard{background:var(--panel);border-radius:12px;box-shadow:none;padding:10px 14px;margin-bottom:12px}
+      body[data-page="status"] .content #headerRefreshStatus:not(:empty){margin:0 0 6px;padding:4px 8px}
       body[data-page="status"] .overviewCard .card-header-row{margin-bottom:8px}
       @media(min-width:900px){
         body[data-page="status"] .overviewCard{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 12px}
@@ -839,7 +841,16 @@
     </style>
   </head>
   <body data-page="status">
-    <script>window.addEventListener('DOMContentLoaded', function(){ try{ window.DTP && DTP.attachHeader && DTP.attachHeader('status'); }catch{} try{ window.DTP && DTP.initTheme && DTP.initTheme(); }catch{} });</script>
+    <script>
+      window.addEventListener('DOMContentLoaded', function(){
+        try { window.DTP && DTP.attachHeader && DTP.attachHeader('status'); } catch {}
+        // Keep the refresh announcement in flow so it cannot cover the focused evidence.
+        const announcement = document.getElementById('headerRefreshStatus');
+        const evidence = document.querySelector('.overviewCard');
+        if (announcement && evidence) evidence.before(announcement);
+        try { window.DTP && DTP.initTheme && DTP.initTheme(); } catch {}
+      });
+    </script>
     <header>
       <div class="header-row">
         <h1>
@@ -872,7 +883,7 @@
             <div class="header-main">
               <span class="icon-badge status"><i data-lucide="activity" stroke-width="2.5" style="width:18px;height:18px;"></i></span>
               <div>
-                <p class="card-title">Workspace evidence</p>
+                <h2 class="card-title" id="workspaceEvidenceTitle" tabindex="-1">Workspace evidence</h2>
                 <p class="card-subtitle">Last scan only; not live health. Open Health for the separate proxy observation.</p>
               </div>
             </div>
@@ -3094,26 +3105,32 @@
         const conflictCount = Number(conf.totalConflicts);
         const hasCount = Number.isSafeInteger(conflictCount) && conflictCount > 0;
         const hasWarnings = Array.isArray(routes.nginxWarnings) && routes.nginxWarnings.length > 0;
-        // Re-reading the report renders again; keep a single review control.
-        document.getElementById('reviewRouteConflicts')?.remove();
+        const reviewButton = document.getElementById('reviewRouteConflicts');
         if (hasCount || hasWarnings) {
-          const c = document.createElement('button');
-          c.type = 'button';
-          c.id = 'reviewRouteConflicts';
-          c.className = 'chip err conflict-review';
-          c.textContent = hasCount ? 'Review ' + conflictCount + ' route ' + (conflictCount === 1 ? 'conflict' : 'conflicts') : 'Review route warnings';
-          c.setAttribute('aria-controls', 'conflictCard');
-          c.onclick = () => {
-            const el = document.getElementById('conflictCard');
-            const heading = document.getElementById('conflictCardTitle');
-            if (!el || !heading) return;
-            el.classList.remove('hidden');
-            if (heading.focus) heading.focus({ preventScroll: true });
-            const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            heading.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
-          };
-          const visibleSummary = document.getElementById('summaryChips') || summaryWrap;
-          visibleSummary.appendChild(c);
+          // Keep the existing action in the DOM so re-reading cannot drop keyboard focus.
+          const button = reviewButton || document.createElement('button');
+          button.textContent = hasCount ? 'Review ' + conflictCount + ' route ' + (conflictCount === 1 ? 'conflict' : 'conflicts') : 'Review route warnings';
+          if (!reviewButton) {
+            button.type = 'button';
+            button.id = 'reviewRouteConflicts';
+            button.className = 'chip err conflict-review';
+            button.setAttribute('aria-controls', 'conflictCard');
+            button.onclick = () => {
+              const card = document.getElementById('conflictCard');
+              const heading = document.getElementById('conflictCardTitle');
+              if (!card || !heading) return;
+              card.classList.remove('hidden');
+              heading.focus({ preventScroll: true });
+              const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+              heading.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+            };
+            document.getElementById('summaryChips').appendChild(button);
+          }
+        } else if (reviewButton) {
+          if (document.activeElement === reviewButton) {
+            document.getElementById('workspaceEvidenceTitle').focus();
+          }
+          reviewButton.remove();
         }
 
         // Group by source file from metadata (data-driven)

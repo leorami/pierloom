@@ -21,6 +21,8 @@
 | **010** | **Origin Governance and CI** | Projects receive versioned Origin standard changes by scoped reviewable PRs and deterministic CI gates; no silent merge. | protocol lock, provenance, test scopes, no git without authority, branch protections/review, safe E2E, exact SHAs. | Read-only origin comparison now; executable adoption at a noninterfering boundary. |
 | **011** | **Unified Owner Dashboard** | One coherent interface for active apps, routes, tunnel status, safety posture, pending approvals and operation results. | accessible desktop/mobile visuals, genuine data/stale indicators, owner workflows, no sensitive logs. | trustworthy API from 003–009. |
 
+The compact Dashboard controls are active at the accepted revision, with physical touch still open in the activation receipt. The next Applications accessibility slice covers [focus during route-conflict report re-read](../receipts/PIERLOOM_CONFLICT_REREAD_FOCUS.md), part of the unified workspace experience.
+
 ## Sequencing decision
 
 Recommended executable order: **002 → 003 → 004 → 005 → 006**, while **010** may advance as *read-only* governance research and deterministic test design in an isolated lane. Once base trust is demonstrably satisfied, **007 → 008 → 009**, and then owner-facing **011**. If 002 live exposure is confirmed, prepare a short owner decision on safe containment/rotation before implementing other feature work. Do not claim remote GPT readiness from local-only unit tests.
