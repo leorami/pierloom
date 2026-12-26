@@ -38,3 +38,5 @@ Owner direction, 2026-12-23: go Origin-wide with social media component size pra
 2. Change the rules that set sizes. Do not add a second rule on top of an old one.
 3. Keep the tappable area at 44px on phones, even when the painted control is smaller.
 4. Measure the running pages at desktop and phone widths before calling it done.
+
+The [canonical activation receipt](../receipts/PIERLOOM_COMPACT_ACTION_CANONICAL_ACTIVATION.md) records the verified Dashboard sizes and hardware coverage.
