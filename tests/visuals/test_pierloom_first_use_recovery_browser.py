@@ -106,6 +106,60 @@ class FirstUseRecovery(unittest.TestCase):
                 self.assert_quiet()
                 self.session.close_page()
 
+    def test_conflict_review_focus_survives_report_reread(self):
+        for width, height, theme in ((1365, 900, "light"), (320, 640, "dark")):
+            with self.subTest(width=width):
+                page = self.open(width=width, height=height, theme=theme)
+                review = page.locator("#reviewRouteConflicts")
+                review.wait_for()
+                refresh = page.locator("body > header #reloadConfigs")
+                status = page.locator("#headerRefreshStatus")
+
+                def reread(report, focus, code=200):
+                    self.session.hold_once.append("/routes.json")
+                    with page.expect_request(lambda request: "/routes.json?_t=" in request.url):
+                        refresh.click()
+                    focus.focus()
+                    self.assertEqual(
+                        self.session.release_held("/routes.json", body=json.dumps(report).encode(), status=code),
+                        1,
+                    )
+                    page.wait_for_function(
+                        """() => !document.getElementById('headerRefreshStatus').textContent
+                          .startsWith('Reading the last scan report')"""
+                    )
+
+                report = routes_document(self.session.fixture, "ambiguous")
+                report["nginxConflicts"] = {"totalConflicts": 0}
+                report["nginxWarnings"] = ["Synthetic warning"]
+                reread(report, review)
+                self.assertEqual(review.inner_text(), "Review route warnings")
+                self.assertEqual(page.evaluate("document.activeElement.id"), "reviewRouteConflicts")
+                self.assertEqual(review.count(), 1)
+
+                reread({}, review, code=503)
+                self.assertEqual(status.inner_text(), "Could not re-read. Nothing was changed.")
+                self.assertEqual(page.locator("#applicationEvidence").get_attribute("data-report-state"), "prior")
+                self.assertEqual(page.evaluate("document.activeElement.id"), "reviewRouteConflicts")
+
+                report["nginxWarnings"] = []
+                reread(report, review)
+                self.assertEqual(review.count(), 0)
+                self.assertEqual(page.evaluate("document.activeElement.id"), "workspaceEvidenceTitle")
+                self.assertTrue(page.locator("#workspaceEvidenceTitle").evaluate("""heading => {
+                    const box = heading.getBoundingClientRect();
+                    return heading.contains(document.elementFromPoint(
+                        box.x + box.width / 2, box.y + box.height / 2
+                    ));
+                }"""))
+
+                report["nginxConflicts"] = {"totalConflicts": 2}
+                reread(report, page.locator("#routeFilter"))
+                self.assertEqual(review.count(), 1)
+                self.assertEqual(page.evaluate("document.activeElement.id"), "routeFilter")
+                self.assert_quiet()
+                self.session.close_page()
+
     def test_valid_empty_is_not_zero_and_offers_connection_review(self):
         for width, height, theme in ((1365, 900, "light"), (1365, 900, "dark"), (390, 844, "light"), (320, 640, "dark")):
             page = self.open("empty", width, height, theme)
