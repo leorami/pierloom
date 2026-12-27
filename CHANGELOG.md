@@ -5,6 +5,12 @@ All notable changes to Dev Tunnel Proxy will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Applications keeps keyboard focus on the conflict-review action during report rereads and moves focus to Workspace evidence if that action disappears. [Canonical acceptance](docs/receipts/PIERLOOM_CONFLICT_REREAD_FOCUS_ACTIVATION.md)
+
 ## [1.1.0] - 2026-01-01
 
 ### Added

@@ -1,6 +1,6 @@
 # Applications conflict reread focus · canonical activation
 
-December 27, 2026 UTC · Codex COO-I · **Merged, active and verified on canonical Pierloom. Owner UAT pending.**
+December 27, 2026 UTC · Codex COO-I · **Merged, active and verified on canonical Pierloom. OWNER UAT PASS.**
 
 [PR #494](https://github.com/leorami/pierloom/pull/494) merged the explicitly authorized head `300c001f32e376289be4a19905ddc4af9deb403b` as `9eb3d606e363330b81c7b300685a8470713c50a8`. Both identify tree `93b85cec38908419209429fd1d7b5b20b6d86c95`. All 22 [hosted checks](https://github.com/leorami/pierloom/actions/runs/52069659497) passed. See the [independent qualification receipt](PIERLOOM_CONFLICT_REREAD_FOCUS.md).
 
@@ -9,4 +9,8 @@ December 27, 2026 UTC · Codex COO-I · **Merged, active and verified on canonic
 - **Controlled failure and removal.** Browser-only report responses exercised a 503, the disappearance of the focused action, and an unrelated focused filter against the same served application. The failed read retained prior evidence and focus. Removal moved focus to the unobscured Workspace evidence heading. The filter kept its focus when the action returned. Original cropped fallback captures were visually inspected and kept in private custody. Their SHA-256 values are `4d4c59b0d07ab1f5dd246f605124b31666cb24ecd2626568fbb859c2d6f78921` at 1365px and `4164f1ba94673c2242910375cb645430e83ab3d85bbeb729ea136900c65273cf` at 320px.
 - **Health and rollback.** The first switch passed the browser journey, then the final probe hit nginx's unchanged shared rate limit. The automatic inverse restored the prior proxy and exact bytes. On retry with paced probes, canonical health, login, and anonymous-access checks passed. The immediate preimage remains pinned to the retained stopped proxy and read-only Status mount. Nginx validation passed and the privately recorded inverse remains available.
 
-Engineering verification is complete for the scoped live keyboard journey. Stop before owner UAT.
+## Owner acceptance and closeout
+
+Leo explicitly approved and accepted the Applications focus fix on canonical Pierloom. **OWNER UAT PASS** applies to merge `9eb3d606e363330b81c7b300685a8470713c50a8` and the exact Status bytes above. A fresh authenticated read and keyboard-triggered report reread passed, public health returned 200, and the previous proxy remained stopped and available. Acceptance covers live keyboard continuity and the browser-controlled failure and removal cases recorded above.
+
+PR #494 is merged and this assignment is closed. The previous proxy and preimage stay in custody. Pace authentication probes after browser runs so verification respects the existing shared rate limit. Owner acceptance is scoped to this activation and does not extend to a different candidate or release.
