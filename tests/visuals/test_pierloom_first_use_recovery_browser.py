@@ -271,6 +271,62 @@ class FirstUseRecovery(unittest.TestCase):
         self.assertTrue(gets[0]["query"].startswith("_t="), gets[0])
         self.assert_quiet()
 
+    def test_successful_retry_clears_failure_and_keeps_focus_in_applications(self):
+        cases = (
+            (1365, 900, "light", False, False),
+            (320, 640, "dark", True, False),
+            (390, 844, "light", False, True),
+        )
+        for width, height, theme, empty, move_focus in cases:
+            with self.subTest(width=width, empty=empty, move_focus=move_focus):
+                page = self.open("http-503", width, height, theme)
+                self.settle(page)
+                retry = page.get_by_role("button", name="Retry reading the last scan report")
+                evidence = page.locator("#applicationEvidence")
+                self.assertEqual(evidence.get_attribute("data-report-state"), "cold")
+                self.session.traffic.clear()
+                self.session.hold_once.append("/routes.json")
+                with page.expect_request(lambda request: "/routes.json?_t=" in request.url):
+                    retry.press("Enter")
+                self.assertEqual(page.evaluate("document.activeElement.id"), "retryRouteReport")
+                if move_focus:
+                    page.locator("#routeFilter").focus()
+
+                report = routes_document(self.session.fixture, "ambiguous")
+                if empty:
+                    report.update(summary={}, metadata={}, nginxWarnings=[], nginxConflicts={})
+                self.assertEqual(
+                    self.session.release_held("/routes.json", body=json.dumps(report).encode()),
+                    1,
+                )
+                page.wait_for_function(
+                    """() => document.getElementById('headerRefreshStatus').textContent
+                      .startsWith('Last scan report interpreted')"""
+                )
+                expected_focus = "routeFilter" if move_focus else "applicationsTitle"
+                self.assertEqual(page.evaluate("document.activeElement.id"), expected_focus)
+                if not move_focus:
+                    heading = page.get_by_role("heading", name="Applications", exact=True)
+                    self.assertTrue(heading.evaluate("""heading => {
+                        const box = heading.getBoundingClientRect();
+                        return heading.contains(document.elementFromPoint(
+                            box.x + box.width / 2, box.y + box.height / 2
+                        ));
+                    }"""))
+                self.assertIsNone(evidence.get_attribute("data-report-state"))
+                self.assertNotIn("unavailable", self.recovery_text(page))
+                self.assertEqual(retry.count(), 0)
+                recovery = page.locator("#applicationRecovery")
+                self.assertEqual(recovery.get_by_role("link", name="Review a connection").count(), int(empty))
+                if empty:
+                    self.assertIn("This does not mean no applications are configured.", recovery.inner_text())
+                else:
+                    self.assertIn("alpha-web", page.locator("#apps").inner_text().lower())
+                self.assertEqual(len(self.session.stamped_route_reads()), 1)
+                self.assertEqual(page.evaluate("performance.getEntriesByType('navigation').length"), 1)
+                self.assert_quiet()
+                self.session.close_page()
+
     def test_pending_read_is_shared_and_a_late_response_cannot_replace_a_newer_one(self):
         page = self.open("report", hold=("/routes.json",), clock=True)
         page.wait_for_function(

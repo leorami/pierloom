@@ -591,8 +591,8 @@
       }
       :root[data-theme="light"] #summaryChips .conflict-review, :root[data-theme="light"] #workspaceScanMeta .conflict-review{color:#991b1b;background:#fef2f2;border-color:#b91c1c}
       .conflict-review:hover{text-decoration:underline;text-underline-offset:3px}
-      .conflict-review:focus-visible,#conflictCardTitle:focus-visible,#workspaceEvidenceTitle:focus-visible{outline:2px solid var(--accent,#6aa6ff);outline-offset:3px}
-      #workspaceEvidenceTitle{scroll-margin-top:calc(var(--headerH,64px) + 16px);width:fit-content;max-width:100%}
+      .conflict-review:focus-visible,#conflictCardTitle:focus-visible,#workspaceEvidenceTitle:focus-visible,#applicationsTitle:focus-visible{outline:2px solid var(--accent,#6aa6ff);outline-offset:3px}
+      #workspaceEvidenceTitle,#applicationsTitle{scroll-margin-top:calc(var(--headerH,64px) + 16px);width:fit-content;max-width:100%}
       #conflictCardTitle{scroll-margin-top:calc(var(--headerH,64px) + 16px);margin:0;width:fit-content;max-width:100%}
       .route-checks{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
       .route-check{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 8px;position:relative;max-width:100%;min-width:0;padding:6px 9px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:12px;line-height:1.4;box-sizing:border-box;overflow-wrap:anywhere}
@@ -969,7 +969,7 @@
             <div class="header-main">
               <span class="icon-badge apps"><i data-lucide="boxes" stroke-width="2.5" style="width:18px;height:18px;"></i></span>
               <div>
-                <p class="card-title">Applications</p>
+                <h2 class="card-title" id="applicationsTitle" tabindex="-1">Applications</h2>
                 <p class="card-subtitle">See what responded, what needs attention and the routes behind each application.</p>
               </div>
             </div>
@@ -2930,6 +2930,10 @@
         const observations = unmatchedObservations(report);
         const owned = Object.keys(report.metadata).length;
         const slot = document.getElementById('applicationRecovery');
+        if (slot) {
+          slot.hidden = true;
+          slot.replaceChildren();
+        }
         if (owned === 0) {
           document.querySelectorAll('#summaryChips [data-app-metric]').forEach(node => node.remove());
           const apps = document.getElementById('apps');
@@ -2958,10 +2962,6 @@
             slot.append(note, reviewConnectionLink());
           }
           return;
-        }
-        if (slot) {
-          slot.hidden = true;
-          slot.textContent = '';
         }
         appendUnmatchedObservations(observations);
       }
@@ -3187,7 +3187,10 @@
 
           await rebuildApps();
           if (generation !== routeReportGeneration || routesData !== routes) return;
+          const restoreRetryFocus = document.activeElement?.id === 'retryRouteReport';
           presentRecordedInventory(routes);
+          document.getElementById('applicationEvidence')?.removeAttribute('data-report-state');
+          if (restoreRetryFocus) document.getElementById('applicationsTitle').focus();
           appliedRouteReport = { report: routes, label: scanTimeLabel(routes) };
           setTimeout(() => applyMasonryLayout(), 100);
       }
