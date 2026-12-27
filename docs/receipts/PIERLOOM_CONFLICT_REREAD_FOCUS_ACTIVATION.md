@@ -1,0 +1,12 @@
+# Applications conflict reread focus · canonical activation
+
+December 27, 2026 UTC · Codex COO-I · **Merged, active and verified on canonical Pierloom. Owner UAT pending.**
+
+[PR #494](https://github.com/leorami/pierloom/pull/494) merged the explicitly authorized head `300c001f32e376289be4a19905ddc4af9deb403b` as `9eb3d606e363330b81c7b300685a8470713c50a8`. Both identify tree `93b85cec38908419209429fd1d7b5b20b6d86c95`. All 22 [hosted checks](https://github.com/leorami/pierloom/actions/runs/52069659497) passed. See the [independent qualification receipt](PIERLOOM_CONFLICT_REREAD_FOCUS.md).
+
+- **Live source.** Authenticated Status serves SHA-256 `e413afbb8122d848c81697d7e5b7144dbaa9ea6badbaf5fcfde7898fabaad44e`. Its immediate preimage matched SHA-256 `b44ab31b351694fd47c51ad491816e47722f66fc2c80effc2222dbc3dd1119f9`. The new read-only mount retained the existing Status assets byte for byte except the merged HTML. The Dashboard hash, notification sidecar, API instance, and other running containers were preserved.
+- **Live keyboard journey.** On canonical signed-in Status at 1365px and 320px, Enter triggered a real last-scan report GET. With the real response pending, focus moved to Review and stayed on that same action after the response. Pressing Enter then opened and focused the conflict detail. No product writes were made.
+- **Controlled failure and removal.** Browser-only report responses exercised a 503, the disappearance of the focused action, and an unrelated focused filter against the same served application. The failed read retained prior evidence and focus. Removal moved focus to the unobscured Workspace evidence heading. The filter kept its focus when the action returned. Original cropped fallback captures were visually inspected and kept in private custody. Their SHA-256 values are `4d4c59b0d07ab1f5dd246f605124b31666cb24ecd2626568fbb859c2d6f78921` at 1365px and `4164f1ba94673c2242910375cb645430e83ab3d85bbeb729ea136900c65273cf` at 320px.
+- **Health and rollback.** The first switch passed the browser journey, then the final probe hit nginx's unchanged shared rate limit. The automatic inverse restored the prior proxy and exact bytes. On retry with paced probes, canonical health, login, and anonymous-access checks passed. The immediate preimage remains pinned to the retained stopped proxy and read-only Status mount. Nginx validation passed and the privately recorded inverse remains available.
+
+Engineering verification is complete for the scoped live keyboard journey. Stop before owner UAT.
