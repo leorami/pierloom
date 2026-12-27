@@ -14,3 +14,9 @@ All 34 First Use Recovery, Frontend Truth, and Integrated Workspace browser test
 | Valid-empty compact dark at 320px | `b19e952f665d69147e72731fb45804c59ae3a7c840bab2c446b9039ccc6dae25` |
 
 Candidate Status HTML SHA-256 `d7dafe8774d89c0f02e1dde1e3e8b5247b92a848e7c74258a1e2827144fb6be0`. Canonical Pierloom remains on the accepted conflict-focus revision. Review, merge, activation, and owner UAT for this follow-on are separate gates.
+
+## Owner acceptance and source closeout
+
+Leo approved and accepted the completed Retry plan. This binds to the independently verified source commit `ad65a510af726818ee5757263c0789414bc07294` and the populated, valid-empty, and keyboard recovery cases above. The source assignment is closed. **OWNER UAT PASS remains pending** because canonical Status still serves the preceding conflict-focus revision `9eb3d606e363330b81c7b300685a8470713c50a8` with a different HTML digest. Canonical health and the retained rollback were freshly checked. There is no Retry PR or coordination issue to close. The related #474 remains open for disposition after integration.
+
+The delayed-response test caught both lost keyboard focus and stale failure state. Preserve the three-case regression for future report changes. Production or public release remains separately gated. Merge, activation, and source-matched live verification are required before the Retry owner UAT result can be recorded.
