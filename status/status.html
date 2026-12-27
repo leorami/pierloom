@@ -748,6 +748,15 @@
         body[data-page="status"] #applicationRecovery{margin:8px 0 12px}
         body[data-page="status"] #applicationRecovery :is(button,a.btn){min-height:32px;margin:0 8px 8px 0}
       }
+      .app.config-route-identity .route-name{display:flex;align-items:flex-start;min-width:0}
+      .app.config-route-identity .route-name svg{flex-shrink:0}
+      .config-route-path{min-width:0;overflow-wrap:anywhere;user-select:text;cursor:text;color:var(--heading)}
+      .route-path-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;padding:0 8px 8px}
+      .route-path-copy-status:not(:empty){color:var(--text);font-size:13px;overflow-wrap:anywhere}
+      .route-path-manual{width:100%;min-width:0;box-sizing:border-box;background:var(--panel);color:var(--text)}
+      .route-path-manual[hidden]{display:none}
+      .route-path-tools :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+      @media(max-width:899px){body[data-page="status"] .route-path-tools .btn{min-height:44px}}
       body[data-page="status"] .app-secondary-controls{margin:0}
       body[data-page="status"] .app-secondary-controls>summary{min-height:32px;display:flex;align-items:center;gap:8px;cursor:pointer}
       body[data-page="status"] .app-secondary-controls>summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin-inline:3px}
@@ -1949,7 +1958,8 @@
         });
       }
 
-      function createRouteCard(item, targetsArr, routes, meta, promotions = {}) {
+      let routePathSequence = 0;
+      function createRouteCard(item, targetsArr, routes, meta, promotions = {}, { showExactPath = false } = {}) {
         const app = document.createElement('div');
         app.className = 'app';
         const route = item.route;
@@ -1969,7 +1979,16 @@
         routeIcon.style.marginRight = '6px';
         routeIcon.style.opacity = '0.7';
         routeName.appendChild(routeIcon);
-        routeName.appendChild(document.createTextNode(displayRoute));
+        if (showExactPath) {
+          app.classList.add('config-route-identity');
+          const path = document.createElement('code');
+          path.className = 'config-route-path';
+          path.id = 'config-route-path-' + (++routePathSequence);
+          path.textContent = route;
+          routeName.appendChild(path);
+        } else {
+          routeName.appendChild(document.createTextNode(displayRoute));
+        }
         titleSection.appendChild(routeName);
         header.appendChild(titleSection);
         
@@ -2101,6 +2120,57 @@
         
         // Append elements
         app.appendChild(header);
+        if (showExactPath) {
+          const tools = document.createElement('div');
+          tools.className = 'route-path-tools';
+          const copy = document.createElement('button');
+          copy.type = 'button';
+          copy.className = 'btn';
+          copy.textContent = 'Copy route path';
+          copy.setAttribute('aria-describedby', routeName.querySelector('code').id);
+          const manual = document.createElement('input');
+          manual.className = 'route-path-manual';
+          manual.type = 'text';
+          manual.readOnly = true;
+          manual.hidden = true;
+          manual.value = route;
+          manual.setAttribute('aria-label', 'Route path');
+          for (const control of [copy, manual]) {
+            control.addEventListener('focus', () => requestAnimationFrame(() => {
+              if (document.activeElement !== control) return;
+              if (control === manual) manual.select();
+              const toolbar = document.querySelector('#appsCard .appsHeader');
+              const header = document.querySelector('body > header');
+              const nav = document.getElementById('workspace-nav');
+              const top = Math.max(header?.getBoundingClientRect().bottom || 0,
+                toolbar?.getBoundingClientRect().bottom || 0) + 8;
+              const bottom = (nav?.getBoundingClientRect().top || window.innerHeight) - 8;
+              const box = control.getBoundingClientRect();
+              if (box.top < top) window.scrollBy(0, box.top - top);
+              else if (box.bottom > bottom) window.scrollBy(0, box.bottom - bottom);
+            }));
+          }
+          const feedback = document.createElement('span');
+          feedback.className = 'route-path-copy-status';
+          feedback.setAttribute('role', 'status');
+          copy.addEventListener('click', async () => {
+            if (copy.getAttribute('aria-busy') === 'true') return;
+            copy.setAttribute('aria-busy', 'true');
+            feedback.textContent = '';
+            try {
+              await navigator.clipboard.writeText(route);
+              manual.hidden = true;
+              feedback.textContent = 'Route path copied.';
+            } catch {
+              manual.hidden = false;
+              feedback.textContent = 'Copy unavailable. Select the route path to copy it.';
+            } finally {
+              copy.removeAttribute('aria-busy');
+            }
+          });
+          tools.append(copy, feedback, manual);
+          app.appendChild(tools);
+        }
         app.appendChild(chipsSection);
         
         // Store reference to the app element for adding badge row later
@@ -2574,7 +2644,7 @@
             routesContainer.className = 'config-routes-container';
             
             grouped[source].forEach(item => {
-              const app = createRouteCard(item, targetsArr, routes, meta, promotions);
+              const app = createRouteCard(item, targetsArr, routes, meta, promotions, { showExactPath: true });
               routesContainer.appendChild(app);
             });
             

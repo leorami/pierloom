@@ -6,7 +6,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-from tests.visuals.status_browser_harness import StatusBrowser
+from tests.visuals.status_browser_harness import StatusBrowser, load_fixture
 
 ROOT = Path(__file__).resolve().parents[2]
 PAGES = (
@@ -33,6 +33,86 @@ class IntegratedWorkspace(unittest.TestCase):
 
     def tearDown(self):
         self.session.close_page()
+
+    def test_config_cards_copy_exact_paths_without_invoking_other_actions(self):
+        paths = ("/", "/api", "/api/", "/diagnose", "/" + "longsegment" * 12 + "/")
+        for width, height, theme in ((1365, 900, "light"), (320, 640, "dark")):
+            with self.subTest(width=width):
+                fixture = load_fixture()
+                template = fixture["routes"][0]
+                fixture["routes"] = [
+                    {**template, "path": path, "sourceFile": "synthetic-copy.conf"}
+                    for path in paths
+                ]
+                self.session = StatusBrowser(ROOT, self.browser, fixture=fixture)
+                page = self.session.open(
+                    "/status/status.html", width, height, theme,
+                    extra_init="""window.copyRequests = [];
+                        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+                            writeText: async path => {
+                                window.copyRequests.push(path);
+                                if (window.denyCopy) throw new DOMException('Denied', 'NotAllowedError');
+                                if (window.holdCopy) await new Promise(resolve => { window.finishCopy = resolve; });
+                            }
+                        }});""",
+                )
+                page.wait_for_selector(".app-card")
+                page.get_by_text("Sort and group", exact=True).click()
+                page.get_by_label("View", exact=True).select_option("config")
+                cards = page.locator("#apps .config-group-card .config-routes-container > .app")
+                page.wait_for_function("() => document.querySelectorAll('.config-routes-container > .app').length === 5")
+                self.assertEqual(page.evaluate("window.copyRequests"), [])
+                page.evaluate("window.__calliopeEnabled = true")
+                for path in paths:
+                    card = cards.filter(has=page.get_by_text(path, exact=True))
+                    self.assertEqual(card.count(), 1, path)
+                    self.assertEqual(card.locator("code.config-route-path").evaluate(
+                        "el => getComputedStyle(el).overflowWrap"
+                    ), "anywhere")
+                    self.assertEqual(card.get_by_role("button", name="Notifications", exact=True).count(), 1)
+                    button = card.get_by_role("button", name="Copy route path", exact=True)
+                    self.assertTrue(card.get_by_role("textbox", name="Route path", exact=True).is_hidden())
+                    self.assertGreaterEqual(button.bounding_box()["height"], 44 if width == 320 else 32)
+                    button.press("Enter" if width > 320 else "Space")
+                    self.assertEqual(card.get_by_role("status").inner_text(), "Route path copied.")
+                self.assertEqual(page.evaluate("window.copyRequests"), list(paths))
+
+                path_copy = cards.filter(has=page.get_by_text("/api", exact=True)).get_by_role(
+                    "button", name="Copy route path", exact=True,
+                )
+                page.evaluate("window.holdCopy = true")
+                path_copy.press("Enter")
+                path_copy.press("Enter")
+                self.assertEqual(page.evaluate("window.copyRequests"), [*paths, "/api"])
+                self.assertEqual(path_copy.get_attribute("aria-busy"), "true")
+                page.evaluate("window.holdCopy = false; window.finishCopy()")
+                page.wait_for_function("() => !document.activeElement.hasAttribute('aria-busy')")
+
+                denied = cards.filter(has=page.get_by_text("/api/", exact=True))
+                copy = denied.get_by_role("button", name="Copy route path", exact=True)
+                page.evaluate("window.denyCopy = true")
+                copy.press("Enter")
+                self.assertEqual(denied.get_by_role("status").inner_text(), "Copy unavailable. Select the route path to copy it.")
+                self.assertTrue(copy.evaluate("button => document.activeElement === button"))
+                page.keyboard.press("Tab")
+                manual = denied.get_by_role("textbox", name="Route path", exact=True)
+                self.assertEqual(manual.input_value(), "/api/")
+                self.assertTrue(manual.evaluate("el => el === document.activeElement"))
+                page.wait_for_function("""() => {
+                    const field = document.activeElement;
+                    const box = field.getBoundingClientRect();
+                    return field.selectionStart === 0 && field.selectionEnd === field.value.length
+                      && document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === field;
+                }""")
+                page.evaluate("Object.defineProperty(navigator, 'clipboard', {value: undefined})")
+                copy.press("Enter")
+                self.assertEqual(denied.get_by_role("status").inner_text(), "Copy unavailable. Select the route path to copy it.")
+                self.assertEqual(page.evaluate("window.copyRequests"), [*paths, "/api", "/api/"])
+                self.assertEqual(page.evaluate("document.documentElement.scrollWidth - innerWidth"), 0)
+                self.assertEqual(len(page.context.pages), 1)
+                self.assertEqual(self.session.non_get(), [])
+                self.assertEqual(self.session.external(), [])
+                self.session.close_page()
 
     def test_settings_lives_on_its_own_page_and_mounts_monitoring_there(self):
         page = self.session.open("/status/status.html", 390, 844, "light")
