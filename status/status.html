@@ -750,6 +750,19 @@
       }
       .app.config-route-identity .route-name{display:flex;align-items:flex-start;min-width:0}
       .app.config-route-identity .route-name svg{flex-shrink:0}
+      .route-group-choice{box-sizing:border-box;width:min(520px,calc(100% - 32px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:24px;border:1px solid var(--border);border-radius:16px;background:var(--panel);color:var(--text);overflow:auto;overflow-wrap:anywhere}
+      .route-group-choice::backdrop{background:rgba(3,10,22,.64)}
+      .route-group-choice h2{margin:0 0 8px;color:var(--heading);font-size:20px}
+      .route-group-choice p{margin:0 0 16px;line-height:1.5}
+      .route-group-context{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0 0 16px;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--codeBg)}
+      .route-group-context dd{margin:0;min-width:0}
+      .route-group-context code{white-space:normal;overflow-wrap:anywhere}
+      .route-group-options{display:grid;gap:10px}
+      .route-group-options .btn{display:grid;gap:4px;min-height:44px;width:100%;padding:10px 12px;text-align:left;white-space:normal}
+      .route-group-options span{font-size:13px;font-weight:400;line-height:1.5}
+      .route-group-footer{display:flex;justify-content:flex-end;margin-top:16px}
+      .route-group-choice button:focus{outline:2px solid var(--accent,var(--lnk,#6aa6ff));outline-offset:2px}
+      @media(max-width:899px){.route-group-choice{padding:16px}.route-group-footer .btn{min-height:44px}}
       .config-route-path{min-width:0;overflow-wrap:anywhere;user-select:text;cursor:text;color:var(--heading)}
       .route-path-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;padding:0 8px 8px}
       .route-path-copy-status:not(:empty){color:var(--text);font-size:13px;overflow-wrap:anywhere}
@@ -1231,91 +1244,90 @@
         }
       }
       
-      async function togglePromotion(route, configFile, mode = null) {
-        const promotions = await loadPromotions();
-        if (!promotions[configFile]) promotions[configFile] = {};
-        
-        if (promotions[configFile][route]) {
-          // Demote: remove from promotions
-          delete promotions[configFile][route];
-          // Clean up empty config entries
-          if (Object.keys(promotions[configFile]).length === 0) {
-            delete promotions[configFile];
-          }
-        } else {
-          // Promote: add to promotions with mode
-          // If mode is not specified, show a dialog to choose
-          if (!mode) {
-            mode = await showPromotionModeDialog(route, configFile);
-            if (!mode) return; // User cancelled
-          }
-          promotions[configFile][route] = { mode: mode };
-        }
-        
-        await savePromotions(promotions);
-        rebuildApps(); // Refresh the UI
+      function findPromotionAction(route, source) {
+        return [...document.querySelectorAll('#apps [data-promotion-action]')].find(button =>
+          button.dataset.route === route && button.dataset.source === source
+        );
       }
-      
-      async function showPromotionModeDialog(route, configFile) {
-        return new Promise((resolve) => {
-          const overlay = document.createElement('div');
-          overlay.className = 'overlay';
-          overlay.style.zIndex = '4000';
-          
-          const modal = document.createElement('div');
-          modal.className = 'modal';
-          modal.style.maxWidth = '500px';
-          modal.innerHTML = `
-            <h2>🎓 Promote Route</h2>
-            <p style="margin: 12px 0; color: var(--text); opacity: 0.9;">
-              Choose how to group routes for <strong style="color: var(--lnk);">${route}</strong> from <strong>${configFile}</strong>:
-            </p>
-            <div style="display: flex; flex-direction: column; gap: 12px; margin: 20px 0;">
-              <button class="mode-btn" data-mode="children" style="padding: 16px; text-align: left; background: var(--panel); border: 2px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.2s;">
-                <div style="font-weight: 600; margin-bottom: 4px;">📁 Group Child Routes</div>
-                <div style="font-size: 13px; opacity: 0.8;">Groups routes whose paths start with this route (e.g., ${route}admin/, ${route}api/)</div>
-              </button>
-              <button class="mode-btn" data-mode="config" style="padding: 16px; text-align: left; background: var(--panel); border: 2px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.2s;">
-                <div style="font-weight: 600; margin-bottom: 4px;">Group Entire Config File</div>
-                <div style="font-size: 13px; opacity: 0.8;">Groups all routes from ${configFile} under the config file name</div>
-              </button>
-            </div>
-            <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px;">
-              <button class="cancel-btn" style="padding: 8px 16px; background: transparent; border: 1px solid var(--border); border-radius: 6px; cursor: pointer;">Cancel</button>
-            </div>
-          `;
-          
-          overlay.appendChild(modal);
-          document.body.appendChild(overlay);
-          
-          // Add hover effects
-          modal.querySelectorAll('.mode-btn').forEach(btn => {
-            btn.addEventListener('mouseenter', () => {
-              btn.style.borderColor = 'var(--lnk)';
-              btn.style.background = 'rgba(127, 176, 255, 0.1)';
-            });
-            btn.addEventListener('mouseleave', () => {
-              btn.style.borderColor = 'var(--border)';
-              btn.style.background = 'var(--panel)';
-            });
-            btn.addEventListener('click', () => {
-              const mode = btn.dataset.mode;
-              document.body.removeChild(overlay);
-              resolve(mode);
-            });
-          });
-          
-          modal.querySelector('.cancel-btn').addEventListener('click', () => {
-            document.body.removeChild(overlay);
-            resolve(null);
-          });
-          
-          overlay.addEventListener('click', (e) => {
-            if (e.target === overlay) {
-              document.body.removeChild(overlay);
-              resolve(null);
+
+      let promotionPending = false;
+      async function togglePromotion(route, configFile, opener) {
+        if (promotionPending) return;
+        promotionPending = true;
+        try {
+          const promotions = await loadPromotions();
+          if (!opener.isConnected) return;
+          if (!promotions[configFile]) promotions[configFile] = {};
+
+          if (promotions[configFile][route]) {
+            delete promotions[configFile][route];
+            if (Object.keys(promotions[configFile]).length === 0) delete promotions[configFile];
+          } else {
+            const mode = await showPromotionModeDialog(route, configFile, opener);
+            if (!mode) return;
+            promotions[configFile][route] = { mode };
+          }
+
+          await savePromotions(promotions);
+          await rebuildApps();
+        } finally {
+          promotionPending = false;
+        }
+      }
+
+      function showPromotionModeDialog(route, configFile, opener) {
+        return new Promise(resolve => {
+          const dialog = document.createElement('dialog');
+          dialog.className = 'route-group-choice';
+          dialog.setAttribute('aria-labelledby', 'route-group-choice-title');
+          dialog.setAttribute('aria-describedby', 'route-group-choice-description');
+          dialog.innerHTML = `
+            <h2 id="route-group-choice-title">Group related routes</h2>
+            <p id="route-group-choice-description">Save a grouping preference for the inventory. Routing configuration stays the same.</p>
+            <dl class="route-group-context">
+              <dt>Route</dt><dd><code data-group-route></code></dd>
+              <dt>Config file</dt><dd><code data-group-config></code></dd>
+            </dl>
+            <form method="dialog">
+              <div class="route-group-options">
+                <button class="btn" value="children" aria-labelledby="route-group-children" aria-describedby="route-group-children-help">
+                  <strong id="route-group-children">Group child routes</strong>
+                  <span id="route-group-children-help">Keep this route as the parent of its descendant paths in the same config file.</span>
+                </button>
+                <button class="btn" value="config" aria-labelledby="route-group-config" aria-describedby="route-group-config-help">
+                  <strong id="route-group-config">Group entire config file</strong>
+                  <span id="route-group-config-help">Collect all routes from this config file under its file name.</span>
+                </button>
+              </div>
+              <div class="route-group-footer"><button class="btn" value="" autofocus>Cancel</button></div>
+            </form>`;
+          dialog.querySelector('[data-group-route]').textContent = route;
+          dialog.querySelector('[data-group-config]').textContent = configFile;
+          dialog.addEventListener('click', event => {
+            if (event.target !== dialog) return;
+            const box = dialog.getBoundingClientRect();
+            if (event.clientX < box.left || event.clientX > box.right ||
+                event.clientY < box.top || event.clientY > box.bottom) {
+              event.preventDefault();
+              dialog.close();
             }
           });
+          dialog.addEventListener('cancel', event => {
+            event.preventDefault();
+            dialog.close();
+          });
+          dialog.addEventListener('close', () => {
+            const { returnValue } = dialog;
+            dialog.remove();
+            const restore = () => {
+              const action = opener.isConnected ? opener : findPromotionAction(route, configFile);
+              action?.focus({ preventScroll: true });
+            };
+            restore();
+            resolve(returnValue === 'children' || returnValue === 'config' ? returnValue : null);
+          }, { once: true });
+          document.body.appendChild(dialog);
+          dialog.showModal();
         });
       }
 
@@ -1951,10 +1963,13 @@
           // Reorder: short cards first tend to pack better with CSS Grid dense
           cardHeights.sort((a, b) => a.height - b.height);
           
-          // Reattach in sorted order
-          cardHeights.forEach(item => {
-            appsEl.appendChild(item.element);
-          });
+          if (cardHeights.every(({ element }, index) => element === cards[index])) return;
+          const focused = document.activeElement;
+          const focusInCards = appsEl.contains(focused);
+          cardHeights.forEach(({ element }) => appsEl.appendChild(element));
+          if (focusInCards && document.activeElement === document.body) {
+            focused.focus({ preventScroll: true });
+          }
         });
       }
 
@@ -2044,10 +2059,11 @@
           innerHTML: '',
           dataset: { route, source }
         });
+        promoteBtn.dataset.promotionAction = '';
         promoteBtn.appendChild(createIcon(isPromoted ? 'chevron-down' : 'graduation-cap', 16));
         promoteBtn.addEventListener('click', (e) => {
           e.preventDefault(); e.stopPropagation();
-          togglePromotion(route, source);
+          togglePromotion(route, source, promoteBtn);
         });
         actionContainer.appendChild(promoteBtn);
         
@@ -2467,6 +2483,8 @@
           ? (promotedRoots || loadPromotionsLocal())
           : await loadPromotions();
         if (serial !== applicationRebuildSerial || routes !== routesData) return;
+        const focusedPromotion = document.activeElement?.matches('#apps [data-promotion-action]')
+          ? document.activeElement.dataset : null;
         appsEl.textContent = '';
         delete appsEl.dataset.layout;
         const evidence = document.getElementById('applicationEvidence');
@@ -2826,6 +2844,10 @@
           });
         }
         
+        if (focusedPromotion && document.activeElement === document.body) {
+          findPromotionAction(focusedPromotion.route, focusedPromotion.source)?.focus();
+        }
+
         // Refresh Lucide icons after rebuilding
         refreshIcons();
       }

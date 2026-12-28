@@ -25,6 +25,8 @@ The compact Dashboard controls are active at the accepted revision, with physica
 
 The unified workspace tracks [exact route identity in Config files](../receipts/PIERLOOM_CONFIG_ROUTE_PATH_COPY.md) as a qualified source contribution. The accepted Retry correction remains on its own review branch pending integration.
 
+Exact route paths are active and owner acceptance is recorded. The [keyboard-safe route grouping choice](../receipts/PIERLOOM_ROUTE_GROUPING_CHOICE.md) is qualified for the unified workspace, with canonical activation pending.
+
 ## Sequencing decision
 
 Recommended executable order: **002 → 003 → 004 → 005 → 006**, while **010** may advance as *read-only* governance research and deterministic test design in an isolated lane. Once base trust is demonstrably satisfied, **007 → 008 → 009**, and then owner-facing **011**. If 002 live exposure is confirmed, prepare a short owner decision on safe containment/rotation before implementing other feature work. Do not claim remote GPT readiness from local-only unit tests.
