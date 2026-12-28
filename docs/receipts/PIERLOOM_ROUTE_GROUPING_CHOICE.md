@@ -29,3 +29,18 @@ The Chromium regression reproduced silence for both HTTP 403 and transport failu
 Candidate Status SHA-256 `f55f9428df2d470aeb8b3bf3fdf005342663939f14bec0da81a7cc55359a0f22`. Canonical health returned HTTP 200 and live Status matched #496 at `19ba7c32845c7eff3c0daaa6a180a7f81eed5f47e5554c85e41a447b8efb14ba`. Rollback `dev-proxy-hold-496-78ba780` was present and stopped. Canonical application data and preferences were not exercised through writes.
 
 The next assignment is release consideration of this exact dedicated-branch revision. Opening a release PR, merge, canonical activation, and owner UAT remain separate gates. Disposition the overlapping #475 contribution during integration review.
+
+## Owner-rejected compact layout and correction
+
+The owner rejected the compact dark visual at `2fe0f3b3195668385954d987652b20c55244834e`. The earlier warning-only check allowed the expanded toolbar to obscure route identity. That revision has no compact visual signoff. The corrected layout keeps search and shell navigation pinned while detail, view and sort controls scroll in flow. Config-file routes use quieter panels and controls, with 44 × 44 CSS-pixel action targets. Keyboard recovery keeps the exact route, focused action and complete warning visible together.
+
+The new failure checks were red at 320px for obscured route identity and at 390px for a 32px-wide Promote target. All 37 adjacent Chromium tests passed on the correction. QA-I independently passed Copy and both grouping cases. Designer-I inspected both complete compact recovery frames and the chooser, and COO-I inspected the original captures. The 390px chooser and interrupted save were exercised with Chromium touch emulation. No physical-device or canonical candidate qualification was performed.
+
+| Corrected fixture | SHA-256 |
+| --- | --- |
+| 320px dark, keyboard recovery | `eedfe5e0aff3478aba54e71bfbb5ab09305e28ca8651a3556f8ea471b32377e9` |
+| 390px dark, emulated touch recovery | `e3c120a000ba8179f56d664c7392a4d0f8dca5d8cf6103dcebe1355a2caf6e15` |
+| 390px dark, chooser | `b1fbbc261315bc0fe27a00e18fce71e12fc8a8399deb929277e0086ec38cbf0b` |
+| 1365px light, desktop control | `6e1417161874d9894f8488b9bcf6dea87b1c2e7046ac1e0715b245d4a5d475d1` |
+
+Candidate Status SHA-256 `813ecf63069e869db6e5d79a60bd2bd7adf8f5d1d016c49cfea19e14439fa2e8`. Canonical #496 remained healthy with HTTP 200 and its rollback container present and stopped. Any release review must target the corrected branch revision. Review the whole compact screen at 320px and 390px before declaring visual readiness.

@@ -692,6 +692,69 @@
       body[data-page="status"] #routeFilter{flex:1 1 160px;min-width:0;width:100%;background:var(--panel);color:var(--text);border-color:var(--border)}
       body[data-page="status"] .app-clear-filter{flex:0 0 auto}
 
+      body[data-page="status"] .app-sort-fields{display:contents}
+      @media(max-width:899px){
+        body[data-page="status"] > header .header-tools :is(#reloadConfigs,#viewToggle,#themeToggle){
+          background:var(--bg2);border-color:var(--border);color:var(--text);
+        }
+        body[data-page="status"] > header .header-tools :is(#reloadConfigs,#viewToggle,#themeToggle):hover{
+          background:var(--btnBgHover);
+        }
+        /* Pin one search row; let the expanded controls scroll with the inventory. */
+        body[data-page="status"] #appsCard .appsHeader,
+        body[data-page="status"] #appsCard .appsHeader .toolbar{display:contents;position:static}
+        body[data-page="status"] .appsHeader .app-search-field{
+          position:sticky;top:var(--headerH,52px);z-index:20;box-sizing:border-box;
+          align-items:center;width:100%;padding:6px 0 8px;background:var(--bg);
+          border-bottom:1px solid var(--border);
+        }
+        body[data-page="status"] .app-search-field label{line-height:1.2}
+        body[data-page="status"] #routeFilter{flex:1 1 0}
+        body[data-page="status"] #appsCard .app-secondary-controls{border-bottom:1px solid var(--border)}
+        body[data-page="status"] .app-sort-fields{
+          display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 0 8px;
+        }
+        body[data-page="status"] .app-sort-fields select{width:100%}
+        body[data-page="status"] #apps .config-group-card{
+          padding:0;margin:0;background:transparent;border:0;box-shadow:none;backdrop-filter:none;
+        }
+        body[data-page="status"] #apps .config-group-header{
+          gap:8px;margin:0 0 6px;padding:0 0 0 2px;border:0;
+        }
+        body[data-page="status"] #apps .config-group-header h2{
+          padding:0;margin:0;min-width:0;font:600 14px/1.35 var(--font-body);overflow-wrap:anywhere;
+        }
+        body[data-page="status"] #apps .config-route-count{flex-shrink:0}
+        body[data-page="status"] #apps .config-route-identity{
+          padding:12px;border-color:var(--border);box-shadow:none;
+        }
+        body[data-page="status"] .config-route-identity .route-header{
+          display:grid;grid-template-columns:minmax(0,1fr);padding:0;gap:8px;margin:0 0 8px;
+        }
+        body[data-page="status"] .config-route-identity .action-buttons-container{justify-content:flex-start}
+        body[data-page="status"] .config-route-identity .circular-action-btn{
+          box-sizing:border-box;min-width:44px;min-height:44px;border:1px solid var(--border);
+          border-radius:10px;background:var(--bg2);color:var(--text);box-shadow:none;
+        }
+        body[data-page="status"] .config-route-identity .circular-action-btn:hover{background:var(--btnBgHover)}
+        body[data-page="status"] .config-route-identity [data-promotion-action]{color:var(--lnk)}
+        body[data-page="status"] .config-route-identity .route-group-status:not(:empty){
+          margin:0 0 8px;padding:8px 10px;border-inline-start:2px solid var(--warn);
+          border-radius:4px;background:var(--bg2);line-height:1.4;
+        }
+        body[data-page="status"] .config-route-identity .route-path-tools,
+        body[data-page="status"] .config-route-identity .route-chips-section{padding-inline:0}
+        body[data-page="status"] .config-route-identity .route-path-tools .btn{box-shadow:none}
+      }
+      @media(min-width:320px) and (max-width:359px){
+        body[data-page="status"].has-bottom-nav > header > .header-row{
+          grid-template-columns:minmax(0,1fr) max-content;
+        }
+        body[data-page="status"].has-bottom-nav > header .header-tools{
+          grid-column:2;grid-row:1;justify-content:flex-end;
+        }
+      }
+
       body[data-page="status"] .application-evidence{font-size:12px;color:var(--muted);margin:0 0 14px;overflow-wrap:anywhere}
       .route-group-status{margin:0;color:var(--text);font-size:13px;overflow-wrap:anywhere}
       .route-group-status:not(:empty){padding:0 8px 8px}
@@ -763,6 +826,7 @@
       .route-group-options .btn{display:grid;gap:4px;min-height:44px;width:100%;padding:10px 12px;text-align:left;white-space:normal}
       .route-group-options span{font-size:13px;font-weight:400;line-height:1.5}
       .route-group-footer{display:flex;justify-content:flex-end;margin-top:16px}
+      .route-group-choice .btn{box-shadow:none;backdrop-filter:none}
       .route-group-choice button:focus{outline:2px solid var(--accent,var(--lnk,#6aa6ff));outline-offset:2px}
       @media(max-width:899px){.route-group-choice{padding:16px}.route-group-footer .btn{min-height:44px}}
       .config-route-path{min-width:0;overflow-wrap:anywhere;user-select:text;cursor:text;color:var(--heading)}
@@ -1038,25 +1102,27 @@
               </fieldset>
               <details class="app-secondary-controls">
                 <summary>Sort and group</summary>
-                <div class="field">
-                  <label class="label" for="groupByMode">View</label>
-                  <select id="groupByMode">
-                    <option value="none">Applications</option>
-                    <option value="config">Config files</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label class="label" for="sortMode">Sort</label>
-                  <select id="sortMode">
-                    <option value="alpha">A–Z</option>
-                    <option value="status">Attention first</option>
-                    <option value="depth">By depth</option>
-                  </select>
+                <div class="app-sort-fields">
+                  <div class="field">
+                    <label class="label" for="groupByMode">View</label>
+                    <select id="groupByMode">
+                      <option value="none">Applications</option>
+                      <option value="config">Config files</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label class="label" for="sortMode">Sort</label>
+                    <select id="sortMode">
+                      <option value="alpha">A–Z</option>
+                      <option value="status">Attention first</option>
+                      <option value="depth">By depth</option>
+                    </select>
+                  </div>
                 </div>
               </details>
               <div class="field app-search-field">
                 <label class="label" for="routeFilter">Search applications or routes</label>
-                <input id="routeFilter" type="text" placeholder="Path, status or target (ngrok:200)" autocomplete="off" aria-describedby="applicationEvidence" />
+                <input id="routeFilter" type="text" placeholder="Path, status or target" autocomplete="off" aria-describedby="applicationEvidence" />
                 <button type="button" class="btn app-clear-filter" id="clearRouteFilter">Clear</button>
               </div>
             </div>
@@ -1250,6 +1316,21 @@
         );
       }
 
+      function revealRouteContext(first, last = first) {
+        const toolbar = document.querySelector('#appsCard .appsHeader');
+        const search = toolbar?.querySelector('.app-search-field');
+        const pinnedControls = toolbar && getComputedStyle(toolbar).position === 'sticky' ? toolbar : search;
+        const header = document.querySelector('body > header');
+        const nav = document.getElementById('workspace-nav');
+        const top = Math.max(header?.getBoundingClientRect().bottom || 0,
+          pinnedControls?.getBoundingClientRect().bottom || 0) + 8;
+        const bottom = (nav?.getBoundingClientRect().top || window.innerHeight) - 8;
+        const firstTop = first.getBoundingClientRect().top;
+        const lastBottom = last.getBoundingClientRect().bottom;
+        if (firstTop < top) window.scrollBy(0, firstTop - top);
+        else if (lastBottom > bottom) window.scrollBy(0, lastBottom - bottom);
+      }
+
       let promotionPending = false;
       async function togglePromotion(route, configFile, opener) {
         if (promotionPending) return;
@@ -1274,21 +1355,13 @@
           const savedPromotions = await savePromotions(promotions);
           if (!savedPromotions) {
             const currentAction = opener.isConnected ? opener : findPromotionAction(route, configFile);
-            const feedback = currentAction?.closest('.app')?.querySelector('.route-group-status') || fallbackStatus;
+            const card = currentAction?.closest('.app');
+            const feedback = card?.querySelector('.route-group-status') || fallbackStatus;
             const context = feedback === fallbackStatus ? route + ' in ' + configFile : route;
             feedback.textContent = 'Grouping save unconfirmed for ' + context + '. Re-read the report before retrying.';
             requestAnimationFrame(() => {
               if (!currentAction || document.activeElement !== currentAction || !feedback.isConnected) return;
-              const toolbar = document.querySelector('#appsCard .appsHeader');
-              const header = document.querySelector('body > header');
-              const nav = document.getElementById('workspace-nav');
-              const top = Math.max(header?.getBoundingClientRect().bottom || 0,
-                toolbar?.getBoundingClientRect().bottom || 0) + 8;
-              const bottom = (nav?.getBoundingClientRect().top || window.innerHeight) - 8;
-              const actionTop = currentAction.getBoundingClientRect().top;
-              const feedbackBottom = feedback.getBoundingClientRect().bottom;
-              if (actionTop < top) window.scrollBy(0, actionTop - top);
-              else if (feedbackBottom > bottom) window.scrollBy(0, feedbackBottom - bottom);
+              revealRouteContext(card?.querySelector('.route-title') || currentAction, feedback);
             });
             return;
           }
@@ -2187,15 +2260,7 @@
             control.addEventListener('focus', () => requestAnimationFrame(() => {
               if (document.activeElement !== control) return;
               if (control === manual) manual.select();
-              const toolbar = document.querySelector('#appsCard .appsHeader');
-              const header = document.querySelector('body > header');
-              const nav = document.getElementById('workspace-nav');
-              const top = Math.max(header?.getBoundingClientRect().bottom || 0,
-                toolbar?.getBoundingClientRect().bottom || 0) + 8;
-              const bottom = (nav?.getBoundingClientRect().top || window.innerHeight) - 8;
-              const box = control.getBoundingClientRect();
-              if (box.top < top) window.scrollBy(0, box.top - top);
-              else if (box.bottom > bottom) window.scrollBy(0, box.bottom - bottom);
+              revealRouteContext(control);
             }));
           }
           const feedback = document.createElement('span');

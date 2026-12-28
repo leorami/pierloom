@@ -201,8 +201,9 @@ class IntegratedWorkspace(unittest.TestCase):
         for width, height, theme, failure in (
             (1365, 900, "light", "denied"),
             (320, 640, "dark", "transport"),
+            (390, 844, "dark", "transport"),
         ):
-            with self.subTest(failure=failure):
+            with self.subTest(failure=failure, width=width):
                 route_record = load_fixture()["routes"][0]
                 path = route_record["path"]
                 source = Path(route_record["sourceFile"]).name
@@ -246,6 +247,26 @@ class IntegratedWorkspace(unittest.TestCase):
                             box.x + box.width / 2, box.y + box.height / 2));
                     }"""))
                 expect(opener).to_be_focused()
+                if width < 900:
+                    exact_path = card.locator(".config-route-path")
+                    expect(exact_path).to_have_text(path)
+                    self.assertTrue(card.evaluate("""card => {
+                        const path = card.querySelector('.config-route-path');
+                        const warning = card.querySelector('.route-group-status');
+                        const search = document.querySelector('.app-search-field');
+                        const disclosure = document.querySelector('.app-secondary-controls');
+                        const nav = document.getElementById('workspace-nav');
+                        const pathBox = path.getBoundingClientRect();
+                        const warningBox = warning.getBoundingClientRect();
+                        return disclosure.open
+                            && disclosure.getBoundingClientRect().bottom <= search.getBoundingClientRect().top
+                            && pathBox.top >= search.getBoundingClientRect().bottom + 4
+                            && warningBox.bottom <= nav.getBoundingClientRect().top - 4
+                            && path.contains(document.elementFromPoint(
+                                pathBox.x + pathBox.width / 2, pathBox.y + pathBox.height / 2));
+                    }"""), "Route identity and complete warning must clear pinned controls with Sort and group open.")
+                    self.assertGreaterEqual(opener.bounding_box()["width"], 44)
+                    self.assertGreaterEqual(opener.bounding_box()["height"], 44)
                 expect(card.get_by_role("button", name="Demote", exact=False)).to_have_count(0)
                 self.assertEqual(posts, [{"promotions": {**previous, source: {path: {"mode": "children"}}}}])
                 self.assertEqual(page.evaluate("JSON.parse(localStorage.getItem('routePromotions'))"), previous)
