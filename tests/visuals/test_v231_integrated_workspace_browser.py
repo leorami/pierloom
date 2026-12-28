@@ -115,6 +115,36 @@ class IntegratedWorkspace(unittest.TestCase):
                 self.assertEqual(self.session.external(), [])
                 self.session.close_page()
 
+    def test_no_search_matches_offer_keyboard_recovery_in_both_views(self):
+        for width, height, theme, view in (
+            (1365, 900, "light", "none"),
+            (320, 640, "dark", "config"),
+        ):
+            with self.subTest(view=view):
+                page = self.session.open("/status/status.html", width, height, theme)
+                page.wait_for_selector(".app-card")
+                page.wait_for_function("() => !routeReportFlight")
+                if view == "config":
+                    page.get_by_text("Sort and group", exact=True).press("Enter")
+                    page.get_by_label("View", exact=True).select_option(view)
+                    page.wait_for_selector(".config-route-identity")
+                query = page.get_by_role("textbox", name="Search applications or routes")
+                query.fill("no-such-local-service")
+                clear = page.locator("#apps").get_by_role("button", name="Clear search", exact=True)
+                expect(clear).to_be_visible(timeout=2500)
+                expect(page.locator("#applicationRecovery")).to_be_hidden()
+                expect(page.locator("#applicationEvidence")).to_contain_text("Last scan only")
+                self.assertEqual(page.evaluate("document.documentElement.scrollWidth - innerWidth"), 0)
+                clear.press("Enter")
+                expect(query).to_be_focused()
+                expect(query).to_have_value("")
+                selector = ".app-card" if view == "none" else ".config-route-identity"
+                expect(page.locator(selector).first).to_be_visible()
+                expect(clear).to_have_count(0)
+                self.assertEqual(self.session.non_get(), [])
+                self.assertEqual(self.session.external(), [])
+                self.session.close_page()
+
     def test_config_route_grouping_dialog_is_keyboard_safe(self):
         cases = (
             (1365, 900, "light", "children", "Group child routes", "Demote (ungroup children)"),

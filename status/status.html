@@ -758,6 +758,13 @@
       body[data-page="status"] .application-evidence{font-size:12px;color:var(--muted);margin:0 0 14px;overflow-wrap:anywhere}
       .route-group-status{margin:0;color:var(--text);font-size:13px;overflow-wrap:anywhere}
       .route-group-status:not(:empty){padding:0 8px 8px}
+      .app-search-empty{
+        grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;
+        padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--panel);
+      }
+      .app-search-empty p{margin:0;color:var(--text)}
+      .app-search-empty .btn{box-shadow:none}
+
       body[data-page="status"] #localMcpDiscovery{background:var(--panel);border-radius:12px;padding:12px 16px;margin:0 0 12px}
       body[data-page="status"] #localMcpDiscovery .local-mcp-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
       body[data-page="status"] #localMcpDiscoveryTitle{font-size:16px;margin:0}
@@ -2359,6 +2366,29 @@
           }, 0);
         });
       }
+      function clearRouteSearch() {
+        const search = document.getElementById('routeFilter');
+        search.value = '';
+        preferences.filter = '';
+        savePrefs(preferences);
+        rebuildApps();
+        search.focus();
+      }
+
+      function showRouteSearchEmpty(appsEl) {
+        const panel = document.createElement('div');
+        panel.className = 'app-search-empty';
+        const message = document.createElement('p');
+        message.textContent = 'No application or route matches that search.';
+        const clear = document.createElement('button');
+        clear.type = 'button';
+        clear.className = 'btn';
+        clear.textContent = 'Clear search';
+        clear.addEventListener('click', clearRouteSearch);
+        panel.append(message, clear);
+        appsEl.appendChild(panel);
+      }
+
       function renderApplicationFirst(appsEl, routes, meta, promotions, targetsArr, filterVal, sortMode){
         const unavailable = () => {
           const note = document.createElement('p');
@@ -2550,10 +2580,9 @@
           }
           appsEl.appendChild(box);
         }
-        if (!shown && filterParts.length && !infraHits.length && !ungroupedHits.length) {
-          const empty = document.createElement('p');
-          empty.textContent = 'No application or route matches that search.';
-          appsEl.appendChild(empty);
+        if (!shown && filterParts.length && !infraHits.length && !ungroupedHits.length &&
+            (ranked.length || projected.infrastructure.length || ungrouped.length)) {
+          showRouteSearchEmpty(appsEl);
         }
         const evidence = document.getElementById('applicationEvidence');
         if (evidence) {
@@ -2662,8 +2691,8 @@
         const filterVal = (preferences?.filter) || (filterEl && filterEl.value) || '';
         
         let filteredRoutes = allRoutes;
-        if (filterVal) {
-          const filterParts = filterVal.split(/[,\s]+/).filter(Boolean);
+        const filterParts = filterVal.split(/[,\s]+/).filter(Boolean);
+        if (filterParts.length) {
           filteredRoutes = allRoutes.filter(item => {
             return filterParts.some(part => {
               const lower = part.toLowerCase();
@@ -2941,6 +2970,10 @@
           });
         }
         
+        if (allRoutes.length && !filteredRoutes.length && !appsEl.children.length) {
+          showRouteSearchEmpty(appsEl);
+        }
+
         if (focusedPromotion && document.activeElement === document.body) {
           findPromotionAction(focusedPromotion.route, focusedPromotion.source)?.focus();
         }
@@ -3485,9 +3518,7 @@
           const debounced = debounce(()=>{ savePrefs(preferences); rebuildApps(); setTimeout(() => { applyMasonryLayout(); try { if (typeof window.toggleCalliopeAffordances === 'function') window.toggleCalliopeAffordances(true); } catch(e) {} }, 100); }, 250);
           filterEl.addEventListener('input',(e)=>{ preferences.filter=e.target.value; debounced(); });
           const clearFilter = document.getElementById('clearRouteFilter');
-          if (clearFilter) clearFilter.addEventListener('click', () => {
-            filterEl.value = ''; preferences.filter = ''; savePrefs(preferences); rebuildApps(); filterEl.focus();
-          });
+          if (clearFilter) clearFilter.addEventListener('click', clearRouteSearch);
         }
         // Reapply masonry on window resize
         window.addEventListener('resize', debounce(() => { applyMasonryLayout(); }, 300));
