@@ -11,3 +11,11 @@ Development source checks complete. Canonical verification, development acceptan
 Continued from `b04ca950407a654512c334bd744cf6a086ec47e3`. A failed re-read already retained the report, but changing a filter replaced its failure warning with ordinary scan text while leaving the prior marker set. The correction protects the original warning and timestamp during rerenders of the same report. A successful re-read may replace it. No new report, permission, time inference or write is introduced.
 
 RED reproduced loss of the warning after search. GREEN exercised search, clear, a Config files view change and a subsequent successful re-read. All 46 adjacent Chromium tests passed. QA-I independently passed both new regressions on Status SHA-256 `b810e2e7733d96a057ecd5ddf69b33089bfe4886f327ef6cd28b10e8d3e7addb`. Final fixture captures: desktop `f11f8a30a3c4661afbd6d7be2df45a15e8dc23593d7cf82c656e80e83e15dd7e`; compact dark `128f31b5daec52b156a8f38259c82dde4810a1ff687f99fedf90c9351b7b4525`.
+
+## Development acceptance and local runtime
+
+**Development accepted, owner review pending** for route search recovery and retained prior-report warnings. Engineering and independent QA passed the source-matched checks. Designer-I checked the complete desktop and compact frames, including the full warning and action below pinned controls.
+
+Local canonical source `4f3ece63eff03e3ad2fa33e5e41daaba013caca5` from the dedicated branch. Protected main remains `92f60ca01730b708a59ef66f2cd7e148bd8f22aa`. Signed-in Chromium at 1365px and 320px loaded the exact live bytes and real report. A browser-isolated re-read failure at each size preserved the prior warning while filtering and clearing, and Clear returned focus. No write traffic reached the app. Health, anonymous access, Dashboard and configuration API checks passed. The stopped immediate rollback is `dev-proxy-hold-search-4f3ece6`. Owner checkout and data were preserved.
+
+Priority for owner review: search recovery in both inventory views, followed by the warning persisting during search and view changes. Material limits: physical iPhone and private pilot are held; source branch has no production merge, and wider rollout remains held. The next authorized review is whether the Applications evidence itself needs clarification, starting with existing contributions #466 and #470.
