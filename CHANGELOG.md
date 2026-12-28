@@ -5,6 +5,12 @@ All notable changes to Dev Tunnel Proxy will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Applications Retry clears stale failure state and moves keyboard focus to Applications after the report loads. [Canonical acceptance](docs/receipts/PIERLOOM_APPLICATIONS_RETRY_CANONICAL_ACTIVATION.md)
+
 ## [1.1.0] - 2026-01-01
 
 ### Added
