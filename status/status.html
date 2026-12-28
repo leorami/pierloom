@@ -876,6 +876,12 @@
       body[data-page="status"] .app-card-health[data-attention="failing"]{color:var(--err);border:1px solid var(--err)}
       body[data-page="status"] .app-card-health:is([data-attention="warning"],[data-attention="mixed"],[data-attention="transport"]){color:var(--warn);border:1px solid var(--warn)}
       body[data-page="status"] .app-card-issue{grid-area:issue;margin:0;font-size:12px;line-height:1.5;font-weight:600;overflow-wrap:anywhere;color:var(--text);text-align:left}
+      .app-route-issue{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 0 6px}
+      .app-route-issue p{flex:1 1 180px;min-width:0;margin:0}
+      .app-route-issue .btn{box-shadow:none;text-align:left}
+      .app-route-issue-more{margin:0}
+      .app-technical .route-checks:focus{outline:2px solid var(--lnk);outline-offset:4px;border-radius:6px}
+
       body[data-page="status"] .app-card-evidence{grid-area:readings;display:flex;flex-wrap:wrap;gap:6px;margin:0}
       body[data-page="status"] .app-target-reading{flex:1 1 130px;border-radius:8px;padding:9px 10px;background:var(--bg2);color:var(--text);font-size:12px;overflow-wrap:anywhere;min-width:0}
       body[data-page="status"] .app-target-reading[data-reading="error"]{color:var(--err);font-weight:700}
@@ -2081,7 +2087,7 @@
       }
 
       let routePathSequence = 0;
-      function createRouteCard(item, targetsArr, routes, meta, promotions = {}, { showExactPath = false } = {}) {
+      function createRouteCard(item, targetsArr, routes, meta, promotions = {}, { showExactPath = false, exactRouteLabel = false } = {}) {
         const app = document.createElement('div');
         app.className = 'app';
         const route = item.route;
@@ -2094,7 +2100,7 @@
         const titleSection = document.createElement('div');
         titleSection.className = 'route-title';
         // Remove leading and trailing slashes for readability
-        const displayRoute = route.replace(/^\/+|\/+$/g, '');
+        const displayRoute = exactRouteLabel ? route : route.replace(/^\/+|\/+$/g, '');
         const routeName = document.createElement('span');
         routeName.className = 'route-name';
         const routeIcon = createIcon('route', 14);
@@ -2330,22 +2336,59 @@
         });
       }
 
-      function applicationIssueSummary(card){
+      function applicationRouteIssues(card) {
         const problems = [];
         for (const detail of card.details || []) {
           const mcp = /(^|\/)mcp\/?$/.test(detail.route);
+          const readings = [];
           for (const [target, signal] of Object.entries(detail.signals || {})) {
             if (signal.kind === 'http' && (signal.status >= 500 || (mcp && signal.status >= 400))
                 || mcp && signal.kind === 'transport_error') {
               const label = target === 'local-proxy' || target === 'localhost' ? 'local' : 'ngrok';
-              problems.push((mcp ? 'MCP ' : 'Route ') + detail.route + ' · ' + label + ' ' +
-                (signal.kind === 'http' ? String(signal.status) : 'transport problem'));
+              readings.push(label + ' ' + (signal.kind === 'http' ? String(signal.status) : 'transport problem'));
             }
           }
+          if (readings.length) problems.push({ route: detail.route, mcp, readings });
         }
-        if (problems.length) return problems.slice(0, 2).join(' · ') +
-          (problems.length > 2 ? ' · ' + (problems.length - 2) + ' more readings in technical details' : '');
-        return '';
+        return problems;
+      }
+
+      let applicationIssueSequence = 0;
+      function renderApplicationRouteIssues(issues, details, routeCards, appRoute) {
+        const section = document.createElement('div');
+        section.className = 'app-card-issue';
+        for (const issue of issues.slice(0, 2)) {
+          const row = document.createElement('div');
+          row.className = 'app-route-issue';
+          const description = document.createElement('p');
+          description.id = 'app-route-issue-' + (++applicationIssueSequence);
+          description.textContent = (issue.mcp ? 'MCP ' : 'Route ') + issue.route + ' · ' + issue.readings.join(' · ');
+          const action = document.createElement('button');
+          action.type = 'button';
+          action.className = 'btn';
+          action.textContent = 'View reported checks';
+          action.setAttribute('aria-describedby', description.id);
+          action.addEventListener('click', () => {
+            const child = routeCards.get(issue.route);
+            const checks = child.querySelector('.route-checks');
+            details.open = true;
+            openedByUser.add(appRoute);
+            details.dataset.userOpen = '1';
+            checks.tabIndex = -1;
+            checks.focus({ preventScroll: true });
+            revealRouteContext(child.querySelector('.route-title'), checks);
+          });
+          row.append(description, action);
+          section.appendChild(row);
+        }
+        if (issues.length > 2) {
+          const remaining = document.createElement('p');
+          remaining.className = 'app-route-issue-more';
+          const count = issues.length - 2;
+          remaining.textContent = count + (count === 1 ? ' more route' : ' more routes') + ' in technical details';
+          section.appendChild(remaining);
+        }
+        return section;
       }
 
       const openedByUser = new Set();
@@ -2471,7 +2514,7 @@
           identity.className = 'app-card-identity';
           identity.append(title);
           heading.append(identity);
-          const issue = applicationIssueSummary(card);
+          const issues = applicationRouteIssues(card);
           const evidence = document.createElement('p');
           evidence.className = 'app-card-evidence';
           for (const [target, signal] of Object.entries(card.signals || {})) {
@@ -2530,18 +2573,20 @@
           summary.dataset.more = more;
           summary.textContent = detailLevel === 'essentials' ? 'View evidence' : more;
           details.appendChild(summary);
-          controls.forEach(route => details.appendChild(createRouteCard({route, source: sourceBase(route)}, targetsArr, routes, meta, promotions)));
+          const routeCards = new Map();
+          const warnedRoutes = new Set(issues.map(issue => issue.route));
+          for (const route of controls) {
+            const child = createRouteCard({route, source: sourceBase(route)}, targetsArr, routes, meta, promotions,
+              { exactRouteLabel: warnedRoutes.has(route) });
+            routeCards.set(route, child);
+            details.appendChild(child);
+          }
           if (forceOpen) details.dataset.forceOpen = '1';
           if (openedByUser.has(card.route)) details.dataset.userOpen = '1';
           if (reveal || detailLevel === 'advanced') details.open = true;
           rememberDisclosure(card.route, details);
           article.append(heading, actions, path, health);
-          if (issue) {
-            const note = document.createElement('p');
-            note.className = 'app-card-issue';
-            note.textContent = issue;
-            article.appendChild(note);
-          }
+          if (issues.length) article.appendChild(renderApplicationRouteIssues(issues, details, routeCards, card.route));
           article.appendChild(provenance);
           if (detailLevel === 'essentials') details.insertBefore(evidence, summary.nextSibling);
           else article.appendChild(evidence);
