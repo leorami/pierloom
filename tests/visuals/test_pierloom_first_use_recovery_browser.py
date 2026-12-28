@@ -8,7 +8,7 @@ import json
 import unittest
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 from tests.visuals.status_browser_harness import StatusBrowser, load_fixture, routes_document
 
@@ -247,6 +247,36 @@ class FirstUseRecovery(unittest.TestCase):
         self.assertEqual(len(self.session.stamped_route_reads()), 1, self.session.traffic)
         self.assertEqual(self.session.non_get(), [])
         self.assertEqual(page.evaluate("() => performance.getEntriesByType('navigation').length"), 1)
+
+    def test_presentation_changes_keep_prior_report_warning_until_a_successful_reread(self):
+        page = self.open("report", 390, 844, "dark")
+        self.settle(page)
+        self.session.routes_mode = "http-503"
+        reread = page.get_by_role("button", name="Re-read the last scan report")
+        reread.press("Enter")
+        evidence = page.locator("#applicationEvidence")
+        expect(evidence).to_have_attribute("data-report-state", "prior")
+        prior = evidence.inner_text()
+        self.assertIn("2026-11-03T06:33:01.466Z", prior)
+        search = page.get_by_role("textbox", name="Search applications or routes")
+        search.fill("missing-local-service")
+        clear = page.locator("#apps").get_by_role("button", name="Clear search", exact=True)
+        expect(clear).to_be_visible()
+        expect(evidence).to_have_text(prior)
+        clear.press("Enter")
+        expect(search).to_be_focused()
+        expect(page.locator(".app-card").first).to_be_visible()
+        expect(evidence).to_have_text(prior)
+        page.get_by_text("Sort and group", exact=True).press("Enter")
+        page.get_by_label("View", exact=True).select_option("config")
+        expect(page.locator(".config-route-identity").first).to_be_visible()
+        expect(evidence).to_have_text(prior)
+        self.session.routes_mode = "report"
+        reread.press("Enter")
+        expect(page.locator("#headerRefreshStatus")).to_contain_text("Last scan report interpreted.")
+        expect(evidence).not_to_have_attribute("data-report-state", "prior")
+        expect(evidence).not_to_contain_text("The newer read did not replace it.")
+        self.assert_quiet()
 
     def test_retry_is_one_get_and_keeps_focus(self):
         page = self.open("http-503", 320, 640, "dark")

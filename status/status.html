@@ -2389,13 +2389,19 @@
         appsEl.appendChild(panel);
       }
 
+      function applicationEvidenceForRender(report) {
+        const evidence = document.getElementById('applicationEvidence');
+        if (evidence?.dataset.reportState === 'prior' && report === appliedRouteReport?.report) return null;
+        return evidence;
+      }
+
       function renderApplicationFirst(appsEl, routes, meta, promotions, targetsArr, filterVal, sortMode){
         const unavailable = () => {
           const note = document.createElement('p');
           note.className = 'app-view-unavailable';
           note.textContent = 'Application view unavailable. Showing every route without an inferred status.';
           appsEl.appendChild(note);
-          const evidence = document.getElementById('applicationEvidence');
+          const evidence = applicationEvidenceForRender(routes);
           if (evidence) evidence.textContent = 'Application grouping unavailable. Route evidence is from the last scan only; not live health.';
           return false;
         };
@@ -2584,7 +2590,7 @@
             (ranked.length || projected.infrastructure.length || ungrouped.length)) {
           showRouteSearchEmpty(appsEl);
         }
-        const evidence = document.getElementById('applicationEvidence');
+        const evidence = applicationEvidenceForRender(routes);
         if (evidence) {
           const freshness = projected.freshness === 'stale' ? 'Older scan' : projected.freshness === 'fresh' ? 'Recent scan' : 'Scan time unknown';
           evidence.textContent = shown + ' of ' + projected.cards.length + ' grouped applications · ' + freshness +
@@ -2613,7 +2619,7 @@
           ? document.activeElement.dataset : null;
         appsEl.textContent = '';
         delete appsEl.dataset.layout;
-        const evidence = document.getElementById('applicationEvidence');
+        const evidence = applicationEvidenceForRender(routes);
         if (evidence) evidence.textContent = 'Last scan only; not live health.';
         const bySource = {};
         Object.keys(meta).forEach(r => {
