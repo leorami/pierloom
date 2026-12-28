@@ -693,6 +693,8 @@
       body[data-page="status"] .app-clear-filter{flex:0 0 auto}
 
       body[data-page="status"] .application-evidence{font-size:12px;color:var(--muted);margin:0 0 14px;overflow-wrap:anywhere}
+      .route-group-status{margin:0;color:var(--text);font-size:13px;overflow-wrap:anywhere}
+      .route-group-status:not(:empty){padding:0 8px 8px}
       body[data-page="status"] #localMcpDiscovery{background:var(--panel);border-radius:12px;padding:12px 16px;margin:0 0 12px}
       body[data-page="status"] #localMcpDiscovery .local-mcp-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
       body[data-page="status"] #localMcpDiscoveryTitle{font-size:16px;margin:0}
@@ -1060,6 +1062,7 @@
             </div>
           </div>
           <p class="application-evidence" id="applicationEvidence" role="status" aria-live="polite">Loading last scan evidence. Not live health.</p>
+          <p id="routeGroupingStatus" class="route-group-status" role="status" aria-atomic="true"></p>
           <div class="apps" id="apps">Loading…</div>
           <section id="localMcpDiscovery" aria-labelledby="localMcpDiscoveryTitle">
             <div class="local-mcp-head">
@@ -1222,10 +1225,6 @@
       }
       
       async function savePromotions(p){
-        // Save to localStorage immediately for instant UI update
-        savePromotionsLocal(p);
-        
-        // Sync to server in background (best-effort)
         try {
           const url = window.DTP?.config?.apiPath('promotions') || '/devproxy/api/promotions';
           const response = await fetch(url, {
@@ -1234,16 +1233,17 @@
             credentials: 'same-origin',
             body: JSON.stringify({ promotions: p })
           });
-          if (response.ok) {
-            console.log('[PROMOTIONS] Synced to server successfully');
-          } else {
-            console.warn('[PROMOTIONS] Failed to sync to server, saved locally only');
-          }
+          if (!response.ok) return null;
+          const data = await response.json();
+          return data?.ok === true && data.promotions && typeof data.promotions === 'object'
+            ? data.promotions
+            : null;
         } catch (e) {
-          console.warn('[PROMOTIONS] Server sync failed, saved locally only:', e.message);
+          console.warn('[PROMOTIONS] Could not confirm save:', e.message);
+          return null;
         }
       }
-      
+
       function findPromotionAction(route, source) {
         return [...document.querySelectorAll('#apps [data-promotion-action]')].find(button =>
           button.dataset.route === route && button.dataset.source === source
@@ -1268,7 +1268,34 @@
             promotions[configFile][route] = { mode };
           }
 
-          await savePromotions(promotions);
+          const fallbackStatus = document.getElementById('routeGroupingStatus');
+          fallbackStatus.textContent = '';
+          opener.closest('.app')?.querySelector('.route-group-status')?.replaceChildren();
+          const savedPromotions = await savePromotions(promotions);
+          if (!savedPromotions) {
+            const currentAction = opener.isConnected ? opener : findPromotionAction(route, configFile);
+            const feedback = currentAction?.closest('.app')?.querySelector('.route-group-status') || fallbackStatus;
+            const context = feedback === fallbackStatus ? route + ' in ' + configFile : route;
+            feedback.textContent = 'Grouping save unconfirmed for ' + context + '. Re-read the report before retrying.';
+            requestAnimationFrame(() => {
+              if (!currentAction || document.activeElement !== currentAction || !feedback.isConnected) return;
+              const toolbar = document.querySelector('#appsCard .appsHeader');
+              const header = document.querySelector('body > header');
+              const nav = document.getElementById('workspace-nav');
+              const top = Math.max(header?.getBoundingClientRect().bottom || 0,
+                toolbar?.getBoundingClientRect().bottom || 0) + 8;
+              const bottom = (nav?.getBoundingClientRect().top || window.innerHeight) - 8;
+              const actionTop = currentAction.getBoundingClientRect().top;
+              const feedbackBottom = feedback.getBoundingClientRect().bottom;
+              if (actionTop < top) window.scrollBy(0, actionTop - top);
+              else if (feedbackBottom > bottom) window.scrollBy(0, feedbackBottom - bottom);
+            });
+            return;
+          }
+
+          try { savePromotionsLocal(savedPromotions); } catch (e) {
+            console.warn('[PROMOTIONS] Could not cache the saved preference:', e.message);
+          }
           await rebuildApps();
         } finally {
           promotionPending = false;
@@ -2136,6 +2163,11 @@
         
         // Append elements
         app.appendChild(header);
+        const groupingStatus = document.createElement('p');
+        groupingStatus.className = 'route-group-status';
+        groupingStatus.setAttribute('role', 'status');
+        groupingStatus.setAttribute('aria-atomic', 'true');
+        app.appendChild(groupingStatus);
         if (showExactPath) {
           const tools = document.createElement('div');
           tools.className = 'route-path-tools';

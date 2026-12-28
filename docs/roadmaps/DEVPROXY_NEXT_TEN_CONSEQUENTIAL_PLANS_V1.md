@@ -25,7 +25,7 @@ The compact Dashboard controls are active at the accepted revision, with physica
 
 The unified workspace tracks [exact route identity in Config files](../receipts/PIERLOOM_CONFIG_ROUTE_PATH_COPY.md) as a qualified source contribution. The accepted Retry correction remains on its own review branch pending integration.
 
-Exact route paths are active and owner acceptance is recorded. The [keyboard-safe route grouping choice](../receipts/PIERLOOM_ROUTE_GROUPING_CHOICE.md) is qualified for the unified workspace, with canonical activation pending.
+Exact route paths are active and owner acceptance is recorded. The [keyboard-safe route grouping choice](../receipts/PIERLOOM_ROUTE_GROUPING_CHOICE.md) includes fixture-qualified save recovery for denied and interrupted requests. Canonical activation is pending.
 
 ## Sequencing decision
 
