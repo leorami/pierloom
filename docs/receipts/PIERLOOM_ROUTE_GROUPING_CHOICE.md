@@ -44,3 +44,11 @@ The new failure checks were red at 320px for obscured route identity and at 390p
 | 1365px light, desktop control | `6e1417161874d9894f8488b9bcf6dea87b1c2e7046ac1e0715b245d4a5d475d1` |
 
 Candidate Status SHA-256 `813ecf63069e869db6e5d79a60bd2bd7adf8f5d1d016c49cfea19e14439fa2e8`. Canonical #496 remained healthy with HTTP 200 and its rollback container present and stopped. Any release review must target the corrected branch revision. Review the whole compact screen at 320px and 390px before declaring visual readiness.
+
+## Canonical activation and private pilot gate
+
+PR [#497](https://github.com/leorami/pierloom/pull/497) merged the owner-authorized head `6652e475d389df72804c290a4b33ba07b2e1115e` at `92f60ca01730b708a59ef66f2cd7e148bd8f22aa`. All 22 GitHub checks passed. The exact approved merge was applied through the repository's existing maintainer privilege while its ordinary approval requirement remained configured.
+
+The single canonical proxy serves Status SHA-256 `813ecf63069e869db6e5d79a60bd2bd7adf8f5d1d016c49cfea19e14439fa2e8`. Signed-in desktop verification matched the displayed route to the real report, confirmed the keyboard chooser and restored exact focus, and exercised denied-save recovery with one browser-intercepted request and no canonical writes. Health and anonymous access checks passed. The configuration API and Dashboard were preserved. The immediate rollback `dev-proxy-hold-497-92f60ca` is retained and stopped.
+
+Physical-phone verification is open. The current Mac-local endpoint has no verified phone access path. The private three-developer pilot is scoped and ready to schedule after that gate and identification of the intended participants. Each developer uses their own authorized workspace and finds a route worth investigating, describes the evidence, and chooses a next step without coaching. Record task completion and repeatable friction in private notes. Fix the first repeatable blocker before proposing wider rollout. Wider rollout and owner UAT remain pending.
