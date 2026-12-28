@@ -5,6 +5,12 @@ All notable changes to Dev Tunnel Proxy will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Config files displays exact route paths and provides keyboard Copy and a manual fallback. [Canonical activation and acceptance](docs/receipts/PIERLOOM_CONFIG_ROUTE_PATH_CANONICAL_ACTIVATION.md)
+
 ## [1.1.0] - 2026-01-01
 
 ### Added

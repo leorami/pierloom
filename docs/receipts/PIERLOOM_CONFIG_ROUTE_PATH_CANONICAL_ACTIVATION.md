@@ -1,6 +1,6 @@
 # Config files exact route paths · canonical activation
 
-December 28, 2026 UTC · Codex COO-I · **Merged, active, and verified on canonical Pierloom. Exact-path owner UAT pending.**
+December 28, 2026 UTC · Codex COO-I · **Merged, active, and verified on canonical Pierloom. Owner acceptance recorded. OWNER UAT PASS held for native Clipboard evidence.**
 
 [PR #496](https://github.com/leorami/pierloom/pull/496) merged authorized head `329acf56c915e44325bb20ed157e47312c27afae` as `78ba780120b2af1e6c846f4cb9047d711681570f`. Final tree `d01d1484d58070459f8c34256bc7abc0fa5ab6e3` matched the independently computed composition and GitHub test-merge tree, including accepted Retry. All 22 [hosted checks](https://github.com/leorami/pierloom/actions/runs/52199885143) passed after a full browser rerun on the unchanged head. The first run read a blank clipboard confirmation in the desktop regression. The rerun and the served-page checks passed. See the [source qualification](PIERLOOM_CONFIG_ROUTE_PATH_COPY.md).
 
@@ -8,4 +8,8 @@ December 28, 2026 UTC · Codex COO-I · **Merged, active, and verified on canoni
 - **Exact-path journey.** On authenticated canonical Status, the actual Config files entry opened. Keyboard Copy passed the exact path from a real report to a browser-scoped clipboard fixture. Controlled reports at 1365px and 320px exercised root, slash variants, a Diagnose-like path, and a long path. Denial left a visible, selected manual field at 320px. No product writes, external navigation or system clipboard access occurred. The actual browser’s Clipboard permission remains for owner UAT. Private controlled captures have digests `82b3c0d0285600cd6e9ab226e3b4eb84e3c6b20280256dcf40893bca303500be` at 1365px and `6d1c671d90b6308cf728abf918a32da0c4f61b580fb98810e0485af3a8773f53` at 320px.
 - **Retry closeout and regression.** Leo’s Retry acceptance is recorded as OWNER UAT PASS on the exact previously accepted revision `91e8ce9fd21d5b4066b461e75638d23372b93aaa`. [Verified #495 closeout](https://github.com/leorami/pierloom/blob/d6b730e896d8b97190acced547d7ea0ad5131e9f/docs/receipts/PIERLOOM_APPLICATIONS_RETRY_CANONICAL_ACTIVATION.md). After activating #496, Retry again passed desktop real report recovery and compact browser-controlled failure and valid-empty checks with visible focus and no product writes.
 
-Stop before exact-path owner UAT.
+## Owner acceptance and closeout
+
+Leo explicitly accepted the exact-path plan on canonical Pierloom. Acceptance binds to merge `78ba780120b2af1e6c846f4cb9047d711681570f` and the exact served Status digest above. A fresh signed-in check repeated the real report path, keyboard Copy contract and visible denied-copy fallback, verified health and the retained inverse, and produced zero writes. The qualified engineering scope is closed; PR #496 is merged and there is no separate coordination issue. **OWNER UAT PASS remains held** for a native Clipboard permission and paste observation in the actual owner browser. The existing browser-scoped fixture verifies the argument, UI, and fallback while preserving the owner clipboard.
+
+The three-way tree comparison preserved Retry even though the original path branch predated it. The full hosted browser rerun passed at the same authorized head. Future clipboard regressions should wait for the visible async confirmation to avoid reading it before the promise settles. PR #464's reachable contribution is accounted for by #496; its remaining scope and PR state are unchanged. Additional release activity requires separate authority.
