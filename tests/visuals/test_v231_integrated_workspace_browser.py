@@ -1,10 +1,11 @@
 """Integrated V231 workspace journeys. Playwright interception only. No listener or owner data."""
 from __future__ import annotations
 
+import json
 import unittest
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 from tests.visuals.status_browser_harness import StatusBrowser, load_fixture
 
@@ -74,7 +75,7 @@ class IntegratedWorkspace(unittest.TestCase):
                     self.assertTrue(card.get_by_role("textbox", name="Route path", exact=True).is_hidden())
                     self.assertGreaterEqual(button.bounding_box()["height"], 44 if width == 320 else 32)
                     button.press("Enter" if width > 320 else "Space")
-                    self.assertEqual(card.get_by_role("status").inner_text(), "Route path copied.")
+                    expect(card.locator(".route-path-tools").get_by_role("status")).to_have_text("Route path copied.")
                 self.assertEqual(page.evaluate("window.copyRequests"), list(paths))
 
                 path_copy = cards.filter(has=page.get_by_text("/api", exact=True)).get_by_role(
@@ -92,12 +93,12 @@ class IntegratedWorkspace(unittest.TestCase):
                 copy = denied.get_by_role("button", name="Copy route path", exact=True)
                 page.evaluate("window.denyCopy = true")
                 copy.press("Enter")
-                self.assertEqual(denied.get_by_role("status").inner_text(), "Copy unavailable. Select the route path to copy it.")
+                expect(denied.locator(".route-path-tools").get_by_role("status")).to_have_text("Copy unavailable. Select the route path to copy it.")
                 self.assertTrue(copy.evaluate("button => document.activeElement === button"))
                 page.keyboard.press("Tab")
                 manual = denied.get_by_role("textbox", name="Route path", exact=True)
                 self.assertEqual(manual.input_value(), "/api/")
-                self.assertTrue(manual.evaluate("el => el === document.activeElement"))
+                expect(manual).to_be_focused()
                 page.wait_for_function("""() => {
                     const field = document.activeElement;
                     const box = field.getBoundingClientRect();
@@ -106,10 +107,170 @@ class IntegratedWorkspace(unittest.TestCase):
                 }""")
                 page.evaluate("Object.defineProperty(navigator, 'clipboard', {value: undefined})")
                 copy.press("Enter")
-                self.assertEqual(denied.get_by_role("status").inner_text(), "Copy unavailable. Select the route path to copy it.")
+                expect(denied.locator(".route-path-tools").get_by_role("status")).to_have_text("Copy unavailable. Select the route path to copy it.")
                 self.assertEqual(page.evaluate("window.copyRequests"), [*paths, "/api", "/api/"])
                 self.assertEqual(page.evaluate("document.documentElement.scrollWidth - innerWidth"), 0)
                 self.assertEqual(len(page.context.pages), 1)
+                self.assertEqual(self.session.non_get(), [])
+                self.assertEqual(self.session.external(), [])
+                self.session.close_page()
+
+    def test_config_route_grouping_dialog_is_keyboard_safe(self):
+        cases = (
+            (1365, 900, "light", "children", "Group child routes", "Demote (ungroup children)"),
+            (320, 640, "dark", "config", "Group entire config file", "Demote (ungroup config file)"),
+        )
+        for width, height, theme, mode, choice, demote in cases:
+            with self.subTest(width=width):
+                fixture = load_fixture()
+                route = fixture["routes"][0]["path"]
+                source = Path(fixture["routes"][0]["sourceFile"]).name
+                persisted = {"other.conf": {"/untouched/": True}}
+                posts = []
+
+                page = self.session.open("/status/status.html", width, height, theme)
+                page.wait_for_selector(".app-card")
+                page.wait_for_function("() => !routeReportFlight")
+
+                def promotion_request(request_route):
+                    nonlocal persisted
+                    request = request_route.request
+                    if request.method == "POST":
+                        body = json.loads(request.post_data)
+                        posts.append(body)
+                        persisted = body["promotions"]
+                    else:
+                        self.assertEqual(request.method, "GET")
+                    request_route.fulfill(json={"ok": True, "promotions": persisted})
+
+                page.route(
+                    "https://devproxy-fixture.invalid/devproxy/api/promotions",
+                    promotion_request,
+                )
+                page.get_by_text("Sort and group", exact=True).press("Enter")
+                page.get_by_label("View", exact=True).select_option("config")
+                card = page.locator("#apps .config-routes-container > .app").filter(
+                    has=page.get_by_text(route, exact=True),
+                )
+                opener = card.get_by_role("button", name="Promote (group routes)", exact=True)
+                dialog = page.get_by_role("dialog", name="Group related routes", exact=True)
+                cancel = dialog.get_by_role("button", name="Cancel", exact=True)
+
+                for dismiss in ("escape", "cancel", "backdrop"):
+                    opener.press("Enter")
+                    expect(dialog).to_be_visible(timeout=2500)
+                    expect(dialog.get_by_text(route, exact=True)).to_be_visible()
+                    expect(dialog.get_by_text(source, exact=True)).to_be_visible()
+                    expect(cancel).to_be_focused()
+                    self.assertTrue(cancel.evaluate("""el => {
+                        const box = el.getBoundingClientRect();
+                        return getComputedStyle(el).outlineStyle === 'solid'
+                            && el === document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+                    }"""))
+                    page.keyboard.press("Shift+Tab")
+                    self.assertTrue(dialog.evaluate("el => el.contains(document.activeElement)"))
+                    if dismiss == "escape":
+                        page.keyboard.press("Escape")
+                    elif dismiss == "cancel":
+                        cancel.press("Enter")
+                    else:
+                        page.mouse.click(2, 2)
+                    expect(page.locator("dialog.route-group-choice")).to_have_count(0)
+                    expect(opener, f"opener focus after {dismiss}").to_be_focused()
+                    self.assertEqual(posts, [])
+                    self.assertEqual(persisted, {"other.conf": {"/untouched/": True}})
+
+                opener.press("Enter")
+                expect(dialog).to_be_visible()
+                option = dialog.get_by_role("button", name=choice, exact=True)
+                self.assertEqual(dialog.evaluate("el => el.scrollWidth - el.clientWidth"), 0)
+                self.assertGreaterEqual(option.bounding_box()["height"], 44)
+                option.press("Enter")
+                expect(page.locator("dialog.route-group-choice")).to_have_count(0)
+                replacement = card.get_by_role("button", name=demote, exact=True)
+                expect(replacement).to_be_focused()
+                self.assertEqual(posts, [{"promotions": {
+                    "other.conf": {"/untouched/": True}, source: {route: {"mode": mode}},
+                }}])
+                self.assertEqual(len(page.context.pages), 1)
+                self.assertEqual(self.session.non_get(), [])
+                self.assertEqual(self.session.external(), [])
+                self.session.close_page()
+
+    def test_config_route_grouping_reports_unconfirmed_saves(self):
+        for width, height, theme, failure in (
+            (1365, 900, "light", "denied"),
+            (320, 640, "dark", "transport"),
+            (390, 844, "dark", "transport"),
+        ):
+            with self.subTest(failure=failure, width=width):
+                route_record = load_fixture()["routes"][0]
+                path = route_record["path"]
+                source = Path(route_record["sourceFile"]).name
+                previous = {"other.conf": {"/untouched/": True}}
+                posts = []
+
+                page = self.session.open("/status/status.html", width, height, theme)
+                page.wait_for_selector(".app-card")
+                page.wait_for_function("() => !routeReportFlight")
+
+                def promotion_request(request_route):
+                    if request_route.request.method == "GET":
+                        request_route.fulfill(json={"ok": True, "promotions": previous})
+                        return
+                    self.assertEqual(request_route.request.method, "POST")
+                    posts.append(json.loads(request_route.request.post_data))
+                    if failure == "denied":
+                        request_route.fulfill(status=403, json={"ok": False})
+                    else:
+                        request_route.abort()
+
+                page.route("https://devproxy-fixture.invalid/devproxy/api/promotions", promotion_request)
+                page.get_by_text("Sort and group", exact=True).press("Enter")
+                page.get_by_label("View", exact=True).select_option("config")
+                card = page.locator("#apps .config-routes-container > .app").filter(
+                    has=page.get_by_text(path, exact=True),
+                )
+                opener = card.get_by_role("button", name="Promote (group routes)", exact=True)
+                opener.scroll_into_view_if_needed()
+                opener.press("Enter")
+                dialog = page.get_by_role("dialog", name="Group related routes", exact=True)
+                dialog.get_by_role("button", name="Group child routes", exact=True).press("Enter")
+
+                feedback = card.get_by_role("status").filter(has_text="Grouping save unconfirmed")
+                expect(feedback).to_contain_text(path, timeout=3000)
+                expect(feedback).to_be_in_viewport(ratio=1)
+                for control in (opener, feedback):
+                    self.assertTrue(control.evaluate("""el => {
+                        const box = el.getBoundingClientRect();
+                        return el.contains(document.elementFromPoint(
+                            box.x + box.width / 2, box.y + box.height / 2));
+                    }"""))
+                expect(opener).to_be_focused()
+                if width < 900:
+                    exact_path = card.locator(".config-route-path")
+                    expect(exact_path).to_have_text(path)
+                    self.assertTrue(card.evaluate("""card => {
+                        const path = card.querySelector('.config-route-path');
+                        const warning = card.querySelector('.route-group-status');
+                        const search = document.querySelector('.app-search-field');
+                        const disclosure = document.querySelector('.app-secondary-controls');
+                        const nav = document.getElementById('workspace-nav');
+                        const pathBox = path.getBoundingClientRect();
+                        const warningBox = warning.getBoundingClientRect();
+                        return disclosure.open
+                            && disclosure.getBoundingClientRect().bottom <= search.getBoundingClientRect().top
+                            && pathBox.top >= search.getBoundingClientRect().bottom + 4
+                            && warningBox.bottom <= nav.getBoundingClientRect().top - 4
+                            && path.contains(document.elementFromPoint(
+                                pathBox.x + pathBox.width / 2, pathBox.y + pathBox.height / 2));
+                    }"""), "Route identity and complete warning must clear pinned controls with Sort and group open.")
+                    self.assertGreaterEqual(opener.bounding_box()["width"], 44)
+                    self.assertGreaterEqual(opener.bounding_box()["height"], 44)
+                expect(card.get_by_role("button", name="Demote", exact=False)).to_have_count(0)
+                self.assertEqual(posts, [{"promotions": {**previous, source: {path: {"mode": "children"}}}}])
+                self.assertEqual(page.evaluate("JSON.parse(localStorage.getItem('routePromotions'))"), previous)
+                self.assertEqual(page.evaluate("document.documentElement.scrollWidth - innerWidth"), 0)
                 self.assertEqual(self.session.non_get(), [])
                 self.assertEqual(self.session.external(), [])
                 self.session.close_page()
