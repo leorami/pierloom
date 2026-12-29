@@ -21,6 +21,10 @@ on:
       - 'docs/architecture/DEVPROXY_V199_OWNER_MAC_PILOT.md'
       - 'docs/handoffs/DEVPROXY_V199_REAL_OWNER_MAC_SIGNAL_PILOT.md'
   workflow_dispatch:
+# A newer revision of the same PR supersedes older evidence. Keep manual runs independent.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
