@@ -7,7 +7,7 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 from tests.visuals.status_browser_harness import StatusBrowser, load_fixture
 
@@ -117,6 +117,45 @@ class AdaptiveApplications(unittest.TestCase):
         )
         page.wait_for_selector(".app-card", timeout=8000)
         return page
+
+    def test_child_warning_opens_the_exact_reported_checks_without_a_new_read(self):
+        for width, height, theme in ((1365, 900, "light"), (320, 640, "dark")):
+            with self.subTest(width=width):
+                fixture = application_fixture()
+                second = "/alpha-web/worker/"
+                fixture["routes"].append({
+                    "path": second,
+                    "sourceFile": "apps/alpha-web.conf",
+                    "upstream": "http://alpha-web.invalid:3000",
+                    "localStatus": 502,
+                    "tunnelStatus": 200,
+                })
+                page = self.open(fixture, width, height, theme)
+                page.wait_for_function("() => !routeReportFlight")
+                card = page.locator(".app-card").filter(has=page.get_by_role("heading", name="alpha web"))
+                details = card.locator(".app-technical")
+                self.assertEqual(details.get_attribute("open"), None)
+                path_row = card.locator(".app-route-issue").filter(has_text=second)
+                action = path_row.get_by_role("button", name="View reported checks", exact=True)
+                expect(action).to_be_visible(timeout=2500)
+                self.assertEqual(card.get_by_role("button", name="View reported checks", exact=True).count(), 2)
+                if width == 320:
+                    self.assertGreaterEqual(action.bounding_box()["height"], 44)
+                self.session.traffic.clear()
+                action.press("Enter")
+                checks = card.get_by_role("group", name="Reported checks for " + second, exact=True)
+                expect(checks).to_be_focused()
+                expect(checks).to_contain_text("Last scan only")
+                expect(checks).to_contain_text("502 Server error")
+                expect(checks).to_be_in_viewport(ratio=1)
+                self.assertTrue(checks.evaluate("""el => {
+                    const box = el.getBoundingClientRect();
+                    return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+                }"""))
+                self.assertEqual(page.locator(".app-technical[open]").count(), 1)
+                self.assertEqual(len(page.context.pages), 1)
+                self.assertEqual(self.session.traffic, [])
+                self.session.close_page()
 
     def test_levels_keep_one_inventory_and_do_not_fetch_or_act(self):
         page = self.open(application_fixture(), 1280, 900, "light")
