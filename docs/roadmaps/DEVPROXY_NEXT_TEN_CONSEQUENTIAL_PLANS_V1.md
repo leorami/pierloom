@@ -27,6 +27,8 @@ The unified workspace tracks [exact route identity in Config files](../receipts/
 
 Exact route paths are active and owner acceptance is recorded. The [keyboard-safe route grouping choice](../receipts/PIERLOOM_ROUTE_GROUPING_CHOICE.md) includes fixture-qualified save recovery for denied and interrupted requests. Canonical activation is pending.
 
+The [child-route investigation](../receipts/PIERLOOM_CHILD_ROUTE_INVESTIGATION.md) is owner accepted in canonical development. The next local slice makes exact target/status searches carry across Applications and Config files. Pilot and wider release are held.
+
 ## Sequencing decision
 
 Recommended executable order: **002 → 003 → 004 → 005 → 006**, while **010** may advance as *read-only* governance research and deterministic test design in an isolated lane. Once base trust is demonstrably satisfied, **007 → 008 → 009**, and then owner-facing **011**. If 002 live exposure is confirmed, prepare a short owner decision on safe containment/rotation before implementing other feature work. Do not claim remote GPT readiness from local-only unit tests.
