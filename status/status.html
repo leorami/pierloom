@@ -2311,6 +2311,21 @@
 
       const APP_ATTENTION_LABEL = {failing:'Reported server error',mixed:'Mixed observation',warning:'Integration warning',unknown:'Unknown',reported:'Reported client response','ok-reported':'Reported reachable'};
       const APP_ATTENTION_RANK = {failing:0,mixed:1,warning:1,unknown:2,stale:3,reported:4,'ok-reported':5};
+      const ROUTE_TARGET_ALIASES = new Map([
+        ['local', ['localhost', 'local-proxy']],
+        ['localhost', ['localhost', 'local-proxy']],
+        ['local-proxy', ['local-proxy']],
+        ['ngrok', ['ngrok']],
+        ['tunnel', ['ngrok']]
+      ]);
+
+      function routeStatusQuery(term) {
+        const match = /^(?:([a-z0-9_-]+):)?([1-5]\d{2})$/.exec(term);
+        if (!match) return null;
+        const [, target, code] = match;
+        return { targets: target ? ROUTE_TARGET_ALIASES.get(target) || [target] : null, code: Number(code) };
+      }
+
       // Filter exact typed observations, not raw error strings. These are historical
       // route matches; an application warning is never erased by a child match.
       function applicationRouteMatches(item, filterParts, meta){
@@ -2323,12 +2338,10 @@
           : http.length && http.every(code => (code >= 200 && code < 300) || code === 308) ? 'ok' : 'unknown';
         return filterParts.some(part => {
           if (['ok','warn','err','unknown'].includes(part)) return severity === part;
-          if (/^\d{3}$/.test(part)) return http.includes(Number(part));
-          const targetCode = /^(ngrok|tunnel|local|localhost|local-proxy):(\d{3})$/.exec(part);
-          if (targetCode) {
-            const targets = targetCode[1] === 'tunnel' || targetCode[1] === 'ngrok' ? ['ngrok']
-              : targetCode[1] === 'local' || targetCode[1] === 'localhost' ? ['localhost','local-proxy'] : ['local-proxy'];
-            return targets.some(target => signals[target]?.kind === 'http' && signals[target].status === Number(targetCode[2]));
+          const query = routeStatusQuery(part);
+          if (query && !query.targets) return http.includes(query.code);
+          if (query && query.targets.some(target => ROUTE_TARGET_ALIASES.has(target))) {
+            return query.targets.some(target => signals[target]?.kind === 'http' && signals[target].status === query.code);
           }
           return String(item.route).toLowerCase().includes(part)
             || String(item.name || '').toLowerCase().includes(part)
@@ -2753,19 +2766,12 @@
               if (lower === 'ok' || lower === 'warn' || lower === 'err') {
                 return severityOf(item.route, targetsArr, routes) === lower;
               }
-              // Check status codes
-              if (/^\d+$/.test(lower)) {
-                const code = parseInt(lower);
-                return targetsArr.some(t => {
-                  const info = (routes.summary?.[t]||{})[item.route];
-                  return info && info.status === code;
-                });
-              }
-              // Check target:code format
-              if (lower.includes(':')) {
-                const [targetKey, targetCode] = lower.split(':');
-                const info = (routes.summary?.[targetKey]||{})[item.route];
-                return info && info.status === parseInt(targetCode);
+              const query = routeStatusQuery(lower);
+              if (query) {
+                const targets = query.targets || targetsArr;
+                if (!query.targets || targets.some(target => ROUTE_TARGET_ALIASES.has(target) || targetsArr.includes(target))) {
+                  return targets.some(target => routes.summary?.[target]?.[item.route]?.status === query.code);
+                }
               }
               // Check upstream
               const upstream = (meta[item.route]||{}).upstream || '';
@@ -3089,6 +3095,15 @@
         }
         if (Object.prototype.hasOwnProperty.call(data, 'generatedAt') && typeof data.generatedAt !== 'string') {
           return { ok: false, reason: 'invalid-schema' };
+        }
+        // Normalize canonical numeric HTTP strings for the two views of this local report.
+        for (const target of Object.values(data.summary)) {
+          if (!plainReportObject(target)) continue;
+          for (const [route, reading] of Object.entries(target)) {
+            if (Object.hasOwn(data.metadata, route) && plainReportObject(reading) && typeof reading.status === 'string' && /^[1-5]\d{2}$/.test(reading.status)) {
+              reading.status = Number(reading.status);
+            }
+          }
         }
         return { ok: true, report: data };
       }

@@ -115,6 +115,48 @@ class IntegratedWorkspace(unittest.TestCase):
                 self.assertEqual(self.session.external(), [])
                 self.session.close_page()
 
+    def test_target_status_search_retains_exact_matches_across_views(self):
+        fixture = load_fixture()
+        first, second, _ = fixture["routes"]
+        first["localStatus"] = "521"
+        second["tunnelStatus"] = 521
+        self.session = StatusBrowser(ROOT, self.browser, fixture)
+        page = self.session.open("/status/status.html", 320, 640, "dark")
+        page.wait_for_selector(".app-card")
+        page.wait_for_function("() => !routeReportFlight")
+        search = page.get_by_role("textbox", name="Search applications or routes")
+        page.get_by_role("radio", name="Builder", exact=True).check()
+        search.fill("localhost:521")
+        apps = page.locator(".app-card")
+        expect(apps).to_have_count(1)
+        expect(apps.first.locator(".app-card-route")).to_have_text(first["path"])
+        expect(apps.first.locator(".app-card-evidence")).to_contain_text("local 521")
+
+        page.get_by_text("Sort and group", exact=True).press("Enter")
+        page.get_by_label("View", exact=True).select_option("config")
+        paths = page.locator("#apps .config-route-path")
+        expect(search).to_have_value("localhost:521")
+        expect(paths).to_have_text([first["path"]])
+        expect(page.get_by_role("group", name="Reported checks for " + first["path"], exact=True)).to_contain_text("521")
+
+        for query, expected in (
+            ("LoCaL:521", [first["path"]]),
+            ("local-proxy:521", [first["path"]]),
+            ("tunnel:521", [second["path"]]),
+            ("ngrok:521", [second["path"]]),
+            ("521", [first["path"], second["path"]]),
+            ("ngrok:521junk", []),
+            ("local:000", []),
+            ("alpha-web.invalid:3000", [first["path"]]),
+        ):
+            search.fill(query)
+            expect(paths).to_have_text(expected)
+            if not expected:
+                expect(page.locator("#apps").get_by_role("button", name="Clear search")).to_be_visible()
+        expect(page.locator("#applicationEvidence")).to_contain_text("Last scan only")
+        self.assertEqual(self.session.non_get(), [])
+        self.assertEqual(self.session.external(), [])
+
     def test_no_search_matches_offer_keyboard_recovery_in_both_views(self):
         for width, height, theme, view in (
             (1365, 900, "light", "none"),
