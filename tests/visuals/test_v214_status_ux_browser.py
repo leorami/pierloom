@@ -14,7 +14,7 @@ from tests.visuals.status_browser_harness import PAGES, StatusBrowser
 ROOT = Path(__file__).resolve().parents[2]
 HEADER_LIMIT_PX = 128
 CONTROL_MIN_PX = 44
-NAV_LABELS = ("Apps", "Health", "Reports", "Routes", "Settings")
+NAV_LABELS = ("Apps", "Health", "Reports", "Settings")
 TOOL_IDS = ("reloadConfigs", "themeToggle", "calliopeOpen")
 
 

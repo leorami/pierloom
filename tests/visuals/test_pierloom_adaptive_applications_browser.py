@@ -261,7 +261,7 @@ class AdaptiveApplications(unittest.TestCase):
             self.assertEqual(health.get_attribute("data-attention"), "stale")
             expect(health).to_have_attribute("data-observation", "transport")
             expect(health.locator('svg[aria-hidden="true"]')).to_have_count(1)
-            expect(page.locator('#workspace-nav .workspace-bottom-link svg[aria-hidden="true"]')).to_have_count(5)
+            expect(page.locator('#workspace-nav .workspace-bottom-link svg[aria-hidden="true"]')).to_have_count(4)
             self.assertNotIn("Down", health.inner_text())
             self.assertNotIn("Healthy", health.inner_text())
             issue = page.locator(".app-card", has_text="alpha web").locator(".app-card-issue")
