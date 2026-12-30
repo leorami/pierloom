@@ -129,6 +129,10 @@ https://your-team.ngrok.app/
 
 ## Key Features
 
+### Guided app setup
+
+Choose **Connect an app** in Applications. Enter the name and address of a running app, open it in a new tab, and confirm what you see. Keep using that address to leave access as it is, or prepare a Pierloom link for review. Guided setup keeps the link a draft until shared app access can be separated from Pierloom administration. Advanced connection settings remain available for projects that need them.
+
 ### Configuration Management
 
 **Composition-Based Architecture**

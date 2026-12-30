@@ -34,6 +34,12 @@ test('the workspace package lists distinct serving paths and every referenced im
   const manifest = buildManifest(ROOT);
   const paths = manifest.staticAssets.files.map((file) => file.path);
   for (const rel of REQUIRED) assert.equal(paths.includes(rel), true, rel);
+  for (const name of ['mobile-workspace.css', 'workspace-surfaces.css', 'workspace-toolbar.js', 'workspace-choice-picker.js']) {
+    const asset = manifest.staticAssets.files.find(file => file.path === `status/${name}`);
+    assert.ok(asset, `workspace dependency missing from package: ${name}`);
+    assert.equal(asset.root, 'status');
+    assert.equal(asset.dest, name);
+  }
   const html = REQUIRED.map((rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8')).join('\n');
   const referenced = [...html.matchAll(/\/status\/(common\.v[0-9]+-[0-9a-f]{12}\.(?:css|js)|monitoring-settings\.v231-[0-9a-f]{12}\.js|notification-rules\.v[0-9]+-[0-9a-f]{12}\.js)/g)]
     .map((match) => `status/${match[1]}`);

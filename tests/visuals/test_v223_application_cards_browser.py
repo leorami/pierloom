@@ -61,7 +61,7 @@ class ApplicationCards(unittest.TestCase):
         page.screenshot(path=str(Path(CAPTURE) / name), full_page=False)
 
     def test_default_grid_is_applications_and_search_reveals_a_technical_path(self):
-        page = self.session.open("/status/status.html", 1280, 900, "light")
+        page = self.session.open("/status/status.html?view=technical", 1280, 900, "light")
         page.wait_for_selector(".app-card", timeout=8000)
         names = page.locator(".app-card-name").all_inner_texts()
         self.assertEqual(names, ["alpha web", "beta api", "gamma docs"])
@@ -84,7 +84,7 @@ class ApplicationCards(unittest.TestCase):
         self.assertIn("_next/static/fixture.js", page.locator(".app-infrastructure").inner_text())
         self._shot(page, "SOURCE_RECONSTRUCTED_PREVIEW-status-desktop-light-search.png")
         self.session.close_page()
-        dark = self.session.open("/status/status.html", 1280, 900, "dark")
+        dark = self.session.open("/status/status.html?view=technical", 1280, 900, "dark")
         dark.wait_for_selector(".app-card", timeout=8000)
         self._shot(dark, "SOURCE_RECONSTRUCTED_PREVIEW-status-desktop-dark.png")
 
@@ -112,7 +112,7 @@ class ApplicationCards(unittest.TestCase):
             (320, 640, "light", True),
         ):
             with self.subTest(width=width, theme=theme, forced=forced):
-                page = self.session.open("/status/status.html", width, height, theme)
+                page = self.session.open("/status/status.html?view=technical", width, height, theme)
                 if forced:
                     page.emulate_media(forced_colors="active", color_scheme=theme)
                 page.wait_for_selector(".app-card", timeout=8000)
@@ -155,7 +155,7 @@ class ApplicationCards(unittest.TestCase):
                 self.session.close_page()
 
     def test_mobile_dark_cards_keep_actions_without_a_false_healthy_label(self):
-        page = self.session.open("/status/status.html", 390, 844, "dark")
+        page = self.session.open("/status/status.html?view=technical", 390, 844, "dark")
         page.wait_for_selector(".app-card", timeout=8000)
         page.locator(".app-card").first.scroll_into_view_if_needed()
         card = page.locator(".app-card").nth(0)
@@ -167,7 +167,7 @@ class ApplicationCards(unittest.TestCase):
         self.assertLessEqual(box["x"] + box["width"], 390)
         self._shot(page, "SOURCE_RECONSTRUCTED_PREVIEW-status-mobile-dark.png")
         self.session.close_page()
-        light = self.session.open("/status/status.html", 390, 844, "light")
+        light = self.session.open("/status/status.html?view=technical", 390, 844, "light")
         light.wait_for_selector(".app-card", timeout=8000)
         light.locator(".app-card").first.scroll_into_view_if_needed()
         self._shot(light, "SOURCE_RECONSTRUCTED_PREVIEW-status-mobile-light.png")

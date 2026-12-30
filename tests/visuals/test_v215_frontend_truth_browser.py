@@ -338,37 +338,14 @@ class FrontendTruthBrowser(unittest.TestCase):
         self.assertEqual(state["script"], script.group(1))
         self.assertNotIn("/status/common.css", [item["href"] for item in state["links"]])
 
-    def test_dashboard_header_is_its_own_in_the_browser(self):
-        page = self.session.open("/dashboard/index.html", 1365, 900, "light", ready="dashboard")
-        state = page.evaluate(
-            """() => {
-              const header = document.querySelector('body > header');
-              const nav = document.querySelector('#workspace-nav');
-              const links = [...nav.querySelectorAll('a')].map((link) => ({
-                text: link.textContent.trim(),
-                href: link.getAttribute('href'),
-              }));
-              return {
-                links,
-                reload: !!header.querySelector('#reloadConfigs'),
-                theme: !!header.querySelector('#themeToggle'),
-                page: document.body.getAttribute('data-page'),
-                attach: typeof (window.DTP && window.DTP.attachHeader),
-              };
-            }"""
-        )
-        self.assertEqual(
-            [item["text"] for item in state["links"]],
-            ["Apps", "Health", "Reports", "Routes", "Settings"],
-        )
-        self.assertEqual(
-            [item["href"] for item in state["links"]],
-            ["/status", "/health", "/reports", "/dashboard/", "/status/settings.html"],
-        )
-        self.assertFalse(state["reload"], state)
-        self.assertTrue(state["theme"], state)
-        self.assertEqual(state["page"], "dashboard")
-        self.assertNotEqual(state["attach"], "function", state)
+    def test_legacy_dashboard_returns_to_the_four_page_workspace(self):
+        page = self.session.open("/dashboard/index.html", 1365, 900, "light", ready="dom")
+        page.wait_for_url("**/status")
+        nav = page.locator("#workspace-nav")
+        self.assertEqual(nav.locator("a span").all_text_contents(), ["Apps", "Health", "Reports", "Settings"])
+        self.assertEqual(nav.locator("a").evaluate_all("links => links.map(link => link.getAttribute('href'))"),
+                         ["/status", "/health", "/reports", "/status/settings.html"])
+        self.assertEqual(self.session.non_get(), [])
 
     def _wait_health(self, page):
         page.wait_for_function(

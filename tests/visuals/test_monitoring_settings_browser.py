@@ -190,7 +190,7 @@ class MonitoringSettingsTests(unittest.TestCase):
                 with self.subTest(theme=theme,width=width):
                     p=self.open(width,850,theme)
                     self.ready(p)
-                    expect(p.get_by_role("checkbox",name="Automatic route scans",exact=True)).to_be_enabled()
+                    expect(p.get_by_role("switch",name="Automatic route scans",exact=True)).to_be_enabled()
                     expect(p.get_by_role("spinbutton",name="Scan interval (seconds)",exact=True)).to_be_enabled()
                     self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"),width)
                     for name in ("Save changes","Use defaults","Discard changes"):

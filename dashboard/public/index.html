@@ -3,7 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Pierloom | Routes</title>
+    <title>Pierloom | Connect an app</title>
+    <script>
+      if (!['#connect-app', '#create-route'].includes(location.hash)) location.replace('/status');
+    </script>
     <link rel="icon" type="image/svg+xml" href="/status/assets/favicon.svg" />
     <style>
       /* Inline Global CSS */
@@ -687,6 +690,9 @@
         --route-control-border: #4c6283;
         --route-focus: #2458b5;
       }
+      :root[data-theme="light"] #routeModal .route-required-grid label {
+        color: var(--text);
+      }
       #routeModal .input-group label.checkbox-row {
         display: flex;
         align-items: flex-start;
@@ -716,7 +722,7 @@
         border-color: var(--route-control-border);
         min-width: 0;
       }
-      #routeModal :is(button, a, input, select, summary, [tabindex="-1"]):focus-visible {
+      #routeModal :is(button, a[href], input, select, textarea, summary):focus-visible {
         outline: 2px solid var(--route-focus);
         outline-offset: 2px;
       }
@@ -730,7 +736,7 @@
         #routeModal .modal { background: Canvas; }
         #routeModal .checkbox-row:has(#routeInstall),
         #routeModal input[type="text"], #routeModal select { border-color: ButtonText; }
-        #routeModal :is(button, a, input, select, summary, [tabindex="-1"]):focus-visible { outline-color: Highlight; }
+        #routeModal :is(button, a[href], input, select, textarea, summary):focus-visible { outline-color: Highlight; }
       }
       /* Shared native choice controls. Same rules as the hashed status stylesheet. */
       :root {
@@ -972,9 +978,7 @@
 #routeModal .project-entry-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
 #routeModal .project-entry-actions button{min-height:32px}
 #routeModal .project-entry-actions span{font-size:12px;color:var(--muted)}
-#routeModal #routeProjectTitle:focus-visible{outline:2px solid var(--route-focus);outline-offset:4px;border-radius:3px}
 @media(max-width:480px){#routeModal .project-entry-actions button{width:100%}}
-@media(forced-colors:active){#routeModal #routeProjectTitle:focus-visible{outline-color:Highlight}}
 /* Show returned preview values separately from the editable draft. */
 #routeModal .review-receipt{margin:14px 0;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--panel);min-width:0;overflow-wrap:anywhere;--receipt-accent:#a3c8ff;--receipt-note:#b7c5db;--receipt-difference:#f7c36f}
 :root[data-theme="light"] #routeModal .review-receipt{--receipt-accent:#245bb8;--receipt-note:#465875;--receipt-difference:#80500c}
@@ -1039,6 +1043,30 @@
 :root[data-theme="light"] #routeConnection[data-connection-state="unavailable"],:root[data-theme="light"] #routeConnection[data-connection-state="unknown"]{--pri-note:#52637b}
 @media(max-width:540px){#routeConnection .pri-icon{width:28px;height:28px}}
 @media(forced-colors:active){#routeConnection .pri-icon{display:none}#routeConnection,#routeConnection .pri-node,#routeConnection .pri-draft{border-color:CanvasText}#routeConnection .pri-connector{border-color:CanvasText}#routeConnection .pri-label,#routeConnection .pri-note,#routeConnection .pri-state,#routeConnection .pri-value{color:CanvasText}}
+      #guidedSetup [hidden], #guidedSetup[hidden], #routeTechnicalSetup[hidden],
+      #routeReviewSetup[hidden], #routeSetupFooter[hidden], #routeAuthorization[hidden],
+      #btnCreateRoute[hidden] { display: none; }
+      .setup-step { padding: 4px 0 18px; }
+      .setup-progress { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 0; margin: 0 0 18px; list-style: none; }
+      .setup-progress li { display: flex; align-items: center; gap: 6px; }
+      .setup-progress [aria-current=step] { color: var(--heading); font-weight: 700; }
+      .setup-progress svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+      .setup-step h3 { margin: 0 0 5px; color: var(--heading); font-size: 19px; }
+      .setup-step p { margin: 0 0 14px; overflow-wrap: anywhere; }
+      .setup-step label { color: var(--text); }
+      .setup-form { display: grid; gap: 12px; }
+      .setup-form .input-group { margin: 0; }
+      .setup-form input::placeholder { color: var(--text); opacity: .75; }
+      .setup-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+      .setup-open { display: inline-flex; min-height: var(--size-control); align-items: center; white-space: normal; }
+      .setup-choice { display: grid; min-width: 0; gap: 8px; margin: 0; padding: 0; border: 0; }
+      .setup-choice label { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 10px; padding: 10px 12px; border: 1px solid var(--btnBorder); border-radius: 10px; background: var(--panel); cursor: pointer; }
+      .setup-choice label:has(input:checked) { background: var(--chip); border-color: var(--accent); }
+      .setup-choice label span { display: block; font-weight: 400; }
+      .setup-choice input { margin: 5px 0 0; width: 18px; height: 18px; accent-color: var(--accent); }
+      .setup-note { padding: 10px 12px; background: var(--chip); border-radius: 8px; }
+      #guidedSetup button.primary, #routeModal[data-guided] button.primary { background: #1d4ed8; }
+      #guidedSetup button.primary:hover:not(:disabled), #routeModal[data-guided] button.primary:hover:not(:disabled) { background: #1e40af; }
     </style>
     <script>
       // Inline config and theme management
@@ -1050,7 +1078,7 @@
             const theme = stored || 'dark';
             document.documentElement.setAttribute('data-theme', theme === 'light' ? 'light' : 'dark');
             const t = document.getElementById('themeToggle');
-            if (t) { t.textContent = 'Theme'; }
+            if (t) t.title = theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme';
           } catch {}
         }
         
@@ -1060,7 +1088,7 @@
           document.documentElement.setAttribute('data-theme', next);
           localStorage.setItem('dtpTheme', next);
           const t = document.getElementById('themeToggle');
-          if (t) { t.textContent = 'Theme'; }
+          if (t) t.title = next === 'light' ? 'Switch to dark theme' : 'Switch to light theme';
         }
         
         // API config
@@ -1138,177 +1166,86 @@
         .toast .toast-dismiss, .modal-close { width:var(--size-touch); height:var(--size-touch); flex-basis:var(--size-touch); }
       }
     </style>
+    <link rel="stylesheet" href="/status/mobile-workspace.css?v=4">
+    <link rel="stylesheet" href="/status/workspace-surfaces.css?v=5">
   </head>
   <body data-page="dashboard">
-    <header>
+    <header class="workspace-header">
       <div class="header-row">
         <h1>
-          <img src="/status/assets/logo.svg" alt="Pierloom logo" style="height:28px;vertical-align:middle;"/>
-          <span class="brand">pierloom</span>
+          <a class="workspace-brand" href="/status" aria-label="Pierloom Apps"><img class="header-logo" src="/status/assets/logo.svg" alt=""><span class="brand">pierloom</span></a>
         </h1>
         <div class="header-actions">
-          <button class="action btn" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">Theme</button>
+          <button class="action btn" id="themeToggle" title="Toggle theme" aria-label="Toggle theme"><svg class="workspace-icon workspace-moon" aria-hidden="true" focusable="false"><use href="/status/assets/workspace-solar.svg#moon"></use></svg><svg class="workspace-icon workspace-sun" aria-hidden="true" focusable="false"><use href="/status/assets/workspace-solar.svg#sun"></use></svg></button>
         </div>
       </div>
     </header>
-    <nav class="workspace-bottom-nav" id="workspace-nav" aria-label="Workspace">
-      <a class="workspace-bottom-link" href="/status" aria-label="Applications">Apps</a>
-      <a class="workspace-bottom-link" href="/health" aria-label="Health">Health</a>
-      <a class="workspace-bottom-link" href="/reports" aria-label="Reports">Reports</a>
-      <a class="workspace-bottom-link active" href="/dashboard/" aria-label="Routes & configuration" aria-current="page">Routes</a>
-      <a class="workspace-bottom-link" href="/status/settings.html" aria-label="Settings">Settings</a>
-    </nav>
-    <script>document.body.classList.add('has-bottom-nav');</script>
-
-    <div class="container">
-      <div class="tools-grid">
-        <!-- Route Creator (launch modal) -->
-        <!-- #create-route is a logical deep link only. An element with that id
-             is targeted by the browser's fragment focus after this dialog opens
-             and clears the keyboard focus the dialog just set. -->
-        <div class="tool-card" id="create-route-card">
-          <div class="card-main">
-            <div>
-              <h2 style="margin:0 0 6px 0">Create Route</h2>
-              <p style="margin:0;">Review the application's address and proposed configuration. Download it or explicitly choose installation after review.</p>
-            </div>
-            <div class="actions">
-              <button id="openRouteModal" class="primary">New route</button>
-            </div>
-          </div>
-        </div>
-        
-        <!-- Check Route (bounded read-only local HEAD; no heal) -->
-        <div class="tool-card">
-          <h2>Check Route</h2>
-          <p>Read-only local reachability check for one route. No repair, browser audit, or external AI.</p>
-          <div class="input-group">
-            <label for="auditRoute">Select Route</label>
-            <select id="auditRoute">
-              <option value="">Select a route...</option>
-            </select>
-          </div>
-          <div class="btn-group">
-            <button id="btnAudit" class="primary">Check Route</button>
-          </div>
-          <div id="routeCheckScope"><span class="check-scope-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></svg></span><div class="check-scope-copy"><strong>Local reachability only</strong>Does not establish public tunnel availability or overall application health.</div></div>
-          <section id="routeConnection" class="route-connection pri-view" hidden aria-labelledby="routeConnectionTitle">
-            <div class="pri-heading">
-              <h3 class="pri-title" id="routeConnectionTitle">Connection</h3>
-              <span class="pri-draft" id="routeConnectionState">Unknown</span>
-            </div>
-            <div class="route-connection-app">
-              <span class="pri-label">Application</span>
-              <span class="pri-value" id="routeConnection-app">Unknown</span>
-              <span class="pri-state" id="routeConnection-app-state">Unknown</span>
-            </div>
-            <div class="pri-grid">
-              <div class="pri-node pri-path">
-                <span class="pri-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><circle cx="16" cy="16" r="11"/><path d="M5 16h22M16 5c6 6 6 16 0 22M16 5c-6 6-6 16 0 22"/></svg></span>
-                <div class="pri-content">
-                  <span class="pri-label">Configured route</span>
-                  <span class="pri-value" id="routeConnection-route">Unknown</span>
-                  <span class="pri-state" id="routeConnection-route-state">Unknown</span>
-                </div>
-              </div>
-              <span class="pri-connector" aria-hidden="true"></span>
-              <div class="pri-node pri-proxy">
-                <span class="pri-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><rect x="4" y="4" width="9" height="9" rx="2"/><rect x="19" y="19" width="9" height="9" rx="2"/><path d="M13 8.5h7a4 4 0 0 1 4 4V19M8.5 13v7a4 4 0 0 0 4 4H19"/></svg></span>
-                <div class="pri-content">
-                  <span class="pri-label">Pierloom proxy</span>
-                  <span class="pri-value" id="routeConnection-proxy">Local proxy</span>
-                  <span class="pri-state" id="routeConnection-proxy-state">Unknown</span>
-                </div>
-              </div>
-              <span class="pri-connector" aria-hidden="true"></span>
-              <div class="pri-node pri-upstream">
-                <span class="pri-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><rect x="3" y="5" width="26" height="20" rx="3"/><path d="m9 11 5 4-5 4m9 0h5M12 29h8"/></svg></span>
-                <div class="pri-content">
-                  <span class="pri-label">Destination service</span>
-                  <span class="pri-value" id="routeConnection-destination">Unknown</span>
-                  <span class="pri-state" id="routeConnection-destination-state">Unknown</span>
-                </div>
-              </div>
-            </div>
-            <p class="pri-note" id="routeConnectionNext" role="status" aria-live="polite"></p>
-          </section>
-          <p id="routeCheckEvidence" class="info-box" role="status" aria-live="polite" hidden></p>
-          <section id="routeRecovery" class="route-recovery" hidden aria-labelledby="routeRecoveryTitle">
-            <h3 id="routeRecoveryTitle">Route check review</h3>
-            <h4>Observed</h4>
-            <ul id="routeRecoveryObserved"></ul>
-            <h4>Unknown</h4>
-            <ul id="routeRecoveryUnknown"></ul>
-            <h4>What may be wrong</h4>
-            <p id="routeRecoveryInference"></p>
-            <ul id="routeRecoveryHypotheses"></ul>
-            <h4>Safe next</h4>
-            <ul id="routeRecoveryNext"></ul>
-            <h4>Since the last check</h4>
-            <p id="routeRecoveryComparison" role="status"></p>
-          </section>
-        </div>
-
-        <!-- Secure mode: legacy heal endpoints stay blocked. Check Route only observes. -->
-        <div class="tool-card" id="secureCapabilityNote">
-          <h2>Healing &amp; Reindex</h2>
-          <p>Legacy heal and reindex controls stay unavailable. Check Route is read-only: it reports what it observed and does not change a route.</p>
-          <div class="info-box">
-            <strong>Why:</strong> Those actions are blocked as unsettled legacy management — the Dashboard does not offer buttons that cannot succeed.
-          </div>
-        </div>
-        
-        <!-- Self-Check Tool -->
-        <div class="tool-card">
-          <h2>Self-Check</h2>
-          <p>Run a local observation-only self-check. Inventory and diagnostics only — no repair is attempted.</p>
-          <div class="info-box">
-            <strong>Tip:</strong> Use this for a bounded local inventory when routes look wrong; healing is unavailable here.
-          </div>
-          <div class="btn-group">
-            <button id="btnSelfCheck" class="primary">Run Self-Check</button>
-          </div>
-        </div>
-        
-        <!-- Clear Thoughts Tool -->
-        <div class="tool-card">
-          <h2>Clear Thoughts</h2>
-          <p>Clear Calliope's thought stream and reset her working memory.</p>
-          <div class="info-box">
-            <strong>Note:</strong> This won't affect her knowledge base, only her active thought process.
-          </div>
-          <div class="btn-group">
-            <button id="btnClearThoughts" class="danger">Clear Thoughts</button>
-          </div>
-        </div>
-      </div>
-      
-      <!-- Results Panel -->
-      <div class="results-panel">
-        <h2>
-          <span>Results</span>
-          <span id="statusBadge" class="status-badge idle">Idle</span>
-        </h2>
-        <button id="btnExplain" type="button" hidden style="margin-bottom:10px">Ask Calliope why</button>
-        <div id="routeDoctor" class="info-box" role="status" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:10px" hidden></div>
-        <div id="output" class="result-content empty">
-          <div style="font-size:16px;font-weight:600;margin-bottom:8px">Ready to use tools</div>
-          <div>Select a tool above to get started. Results will appear here.</div>
-        </div>
-      </div>
-    </div>
-    
     <!-- Route Creator Modal -->
     <div class="modal-overlay" id="routeModal">
       <div class="modal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="routeModalTitle" aria-describedby="routeModalDescription">
         <div class="modal-header">
-          <div style="min-width:0">
+          <svg class="workspace-icon setup-mark" aria-hidden="true"><use href="/status/assets/workspace-solar.svg#routes"></use></svg>
+          <div class="route-modal-heading">
             <h2 id="routeModalTitle">Connect an application</h2>
             <p class="modal-subtitle" id="routeModalDescription">Connect an application by reviewing its address first. Nothing is installed during review.</p>
           </div>
           <button class="modal-close" id="closeRouteModal" aria-label="Close">×</button>
         </div>
         <div class="modal-body">
+          <section id="guidedSetup" aria-label="Guided setup" hidden>
+            <ol class="setup-progress" aria-label="Setup progress">
+              <li data-setup-marker="address"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>App</li>
+              <li data-setup-marker="check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6m0-6-8 8m8 1v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h4"/></svg>Open</li>
+              <li data-setup-marker="access"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2m1-14a3 3 0 0 1 0 6m2 3a4 4 0 0 1 3 4v1"/></svg>Access</li>
+            </ol>
+            <section class="setup-step" data-setup-step="address" aria-labelledby="setupAddressTitle">
+              <h3 id="setupAddressTitle" tabindex="-1">Start with your app</h3>
+              <p>On the computer running your app, enter the address you usually open.</p>
+              <form id="setupForm" class="setup-form">
+                <div class="input-group"><label for="setupName">App name</label><input type="text" id="setupName" required maxlength="80" placeholder="My studio" autocomplete="off"></div>
+                <div class="input-group"><label for="setupAddress">App address</label><input type="text" id="setupAddress" required maxlength="2048" placeholder="http://localhost:3000" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false"></div>
+                <div class="setup-actions setup-start-actions">
+                  <button type="button" id="setupAdvanced">Advanced connection settings</button>
+                  <button type="submit" class="primary">Continue</button>
+                </div>
+              </form>
+            </section>
+            <section class="setup-step" data-setup-step="check" aria-labelledby="setupCheckTitle" hidden>
+              <h3 id="setupCheckTitle" tabindex="-1">Does your app open?</h3>
+              <p>Open it in a new tab and come back once you see your app. You’re checking from this device.</p>
+              <p class="setup-note" id="setupCheckAddress"></p>
+              <a class="btn setup-open" id="setupOpenLocal" target="_blank" rel="noopener noreferrer">Open app on this device</a>
+              <p id="setupPrivateWindow" hidden>Your app and Pierloom use the same hostname. To keep your Pierloom sign-in separate, paste the app address into a private browser window. Then come back to confirm it opened.</p>
+              <div class="setup-actions"><button type="button" id="setupOpened" class="primary" disabled>Yes, my app opened</button><button type="button" data-setup-back="address">Edit address</button></div>
+            </section>
+            <section class="setup-step" data-setup-step="access" aria-labelledby="setupAccessTitle" hidden>
+              <h3 id="setupAccessTitle" tabindex="-1">How do you want to open it?</h3>
+              <fieldset class="setup-choice" aria-labelledby="setupAccessTitle">
+                <label><input type="radio" name="setupAudience" value="local" checked><span><strong>Keep using my app address</strong><span>Pierloom leaves your current access as it is.</span></span></label>
+              <label><input type="radio" name="setupAudience" value="link"><span><strong>Prepare a Pierloom link</strong><span>Preview a link for others. It stays a draft.</span></span></label>
+              </fieldset>
+              <div id="setupLinkDetails" hidden>
+                <p>A live link could be opened without signing in by anyone who can reach Pierloom. Guided setup keeps the link unpublished until app access is available separately from Pierloom administration.</p>
+                <details><summary>Use a different address from Pierloom</summary>
+                  <div class="input-group"><label for="setupService">App address as seen by Pierloom</label><input type="text" id="setupService" maxlength="2048" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="http://host.docker.internal:3000" aria-describedby="setupServiceHint"></div>
+                  <p id="setupServiceHint">Leave empty to use your app’s address. For localhost, the suggested address assumes Pierloom runs in Docker on the same computer.</p>
+                </details>
+              </div>
+              <p id="setupLinkError" role="alert" hidden></p>
+              <div class="setup-actions"><button type="button" id="setupAccessContinue" class="primary">Finish without a link</button><button type="button" data-setup-back="check">Back</button></div>
+            </section>
+            <section class="setup-step" data-setup-step="review" aria-labelledby="setupReviewTitle" hidden>
+              <h3 id="setupReviewTitle" tabindex="-1">Review your Pierloom link</h3>
+              <p class="setup-note">This is a draft. It doesn't change app access or create a live link.</p>
+              <button type="button" data-setup-back="access">Back to access</button>
+            </section>
+            <section class="setup-step" data-setup-step="local" aria-labelledby="setupLocalTitle" hidden>
+              <h3 id="setupLocalTitle" tabindex="-1">Keep opening your app as usual</h3>
+              <p>You confirmed the app opened on this device. Pierloom didn’t add a link or change access.</p>
+              <button type="button" data-setup-close>Done</button>
+            </section>
+          </section>
+          <div id="routeTechnicalSetup">
           <section class="project-intake" aria-labelledby="routeProjectTitle">
             <div class="project-intake-header"><span class="project-intake-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M4 8h9l3 4h12v14H4zM11 18l-3 3 3 3m10-6 3 3-3 3m-5-6-2 6"/></svg></span><div><h3 id="routeProjectTitle" tabindex="-1">Start with your project</h3><p>Choose a package.json to suggest a name and application path. The file is read locally in this browser, not uploaded. Or enter the connection manually below.</p></div></div>
             <div class="project-file-row"><label for="routeProjectFile">Project manifest (optional)</label><input type="file" id="routeProjectFile" accept=".json,application/json" aria-describedby="routeProjectStatus"></div>
@@ -1346,8 +1283,7 @@
             <div class="route-advanced-body">
           <div class="input-group">
             <label for="routePreset">Preset</label>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <select id="routePreset" style="flex:1;min-width:0">
+              <select id="routePreset">
                 <option value="">Select a preset...</option>
                 <option value="next">Next.js (basePath, HMR)</option>
                 <option value="vite">Vite/React (HMR)</option>
@@ -1355,7 +1291,6 @@
                 <option value="django">Django (FORCE_SCRIPT_NAME)</option>
                 <option value="express">Express/Node</option>
               </select>
-            </div>
             <p class="route-preset-warning" id="routePresetWarning">Applying a preset replaces the current draft name, path, service address and routing options.</p>
           </div>
           <div class="input-group">
@@ -1370,7 +1305,9 @@
           </details>
           <section class="draft-path-evidence" id="routeDraftPathEvidence" data-path-state="empty" aria-labelledby="routeDraftPathEvidenceTitle"><span class="draft-path-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 4h9l4 4v4M14 4v5h4M5 4v16h7M8 9h3m-3 4h3"/><circle cx="16" cy="16" r="4"/><path d="m19 19 3 3"/></svg></span><div class="draft-path-copy"><h3 id="routeDraftPathEvidenceTitle">Saved route inventory</h3><p id="routeDraftPathStatus" class="draft-path-status" role="status" aria-live="polite">Enter an application path to compare.</p><p id="routeDraftPathScope" class="draft-path-scope" hidden><strong id="routeDraftPathCompared"></strong><span id="routeDraftPathCoverage"></span></p><p id="routeDraftPathTime" class="draft-path-time" hidden></p><section class="draft-path-related" id="routeDraftPathRelated" aria-labelledby="routeDraftPathRelatedTitle" hidden><h4 id="routeDraftPathRelatedTitle">Related paths in the saved report</h4><dl><div id="routeDraftPathParentGroup" hidden><dt id="routeDraftPathParentLabel">Parent paths</dt><dd id="routeDraftPathParents"></dd></div><div id="routeDraftPathChildGroup" hidden><dt id="routeDraftPathChildLabel">Child paths</dt><dd id="routeDraftPathChildren"></dd></div></dl></section><p class="draft-path-note">Compares literal non-root paths by segment, ignoring trailing slashes. Related paths may coexist. Verify current configuration before installing; other conflicts may exist.</p></div></section>
           <section class="pri-view" aria-labelledby="routeDraftTitle"><div class="pri-heading"><h3 class="pri-title" id="routeDraftTitle">Proposed route</h3><span class="pri-draft">Draft only</span></div><div class="pri-grid"><div class="pri-node pri-path"><span class="pri-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><circle cx="16" cy="16" r="11"/><path d="M5 16h22M16 5c6 6 6 16 0 22M16 5c-6 6-6 16 0 22"/></svg></span><div class="pri-content"><span class="pri-label">Application path</span><span class="pri-value" id="routeDraft-path">Not entered</span></div></div><span class="pri-connector" aria-hidden="true"></span><div class="pri-node pri-proxy"><span class="pri-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><rect x="4" y="4" width="9" height="9" rx="2"/><rect x="19" y="19" width="9" height="9" rx="2"/><path d="M13 8.5h7a4 4 0 0 1 4 4V19M8.5 13v7a4 4 0 0 0 4 4H19"/></svg></span><div class="pri-content"><span class="pri-label">Pierloom proxy</span><span class="pri-value" id="routeDraft-proxy">Route mapping</span></div></div><span class="pri-connector" aria-hidden="true"></span><div class="pri-node pri-upstream"><span class="pri-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><rect x="3" y="5" width="26" height="20" rx="3"/><path d="m9 11 5 4-5 4m9 0h5M12 29h8"/></svg></span><div class="pri-content"><span class="pri-label">Upstream service</span><span class="pri-value" id="routeDraft-upstream">Not entered</span></div></div></div><p class="pri-note">Illustration of the draft, not a reachability check. An installed route may be exposed through the existing tunnel.</p></section>
-          <p id="routeReviewMessage" tabindex="-1" role="status" aria-live="polite" style="margin:12px 0;color:var(--muted)">Review the connection before installation is available.</p>
+          </div>
+          <div id="routeReviewSetup">
+          <p id="routeReviewMessage" tabindex="-1" role="status" aria-live="polite" style="margin:12px 0;color:var(--text)">Review the connection before installation is available.</p>
           <section class="review-receipt" id="routeReviewedSummary" aria-labelledby="routeReviewedTitle" hidden><div class="review-receipt-head"><span class="review-receipt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6"/></svg></span><div><h3 id="routeReviewedTitle">Server preview</h3><p>Returned configuration values. This review did not install or check reachability.</p></div></div><dl class="review-receipt-grid"><div><dt>Returned application path</dt><dd id="routeReviewedPath"></dd><dd class="receipt-submitted" id="routeSubmittedPathRow" hidden><strong>Different from submitted path</strong><span id="routeSubmittedPath"></span></dd></div><div><dt>Returned service address</dt><dd id="routeReviewedUpstream"></dd><dd class="receipt-submitted" id="routeSubmittedUpstreamRow" hidden><strong>Different from submitted address</strong><span id="routeSubmittedUpstream"></span></dd></div></dl></section>
           <details id="routePreviewEvidence" hidden style="margin:12px 0;min-width:0">
             <summary>Review generated configuration</summary>
@@ -1380,13 +1317,14 @@
             <a id="routeDownload" class="btn" href="#" download>Download config</a>
             <span id="routeDownloadMeta" style="color:var(--muted);font-size:12px;"></span>
           </div>
-          <section class="route-authorization input-group" aria-labelledby="routeAuthorizationTitle">
+          <section class="route-authorization input-group" id="routeAuthorization" aria-labelledby="routeAuthorizationTitle">
             <h3 id="routeAuthorizationTitle">Installation authorization</h3>
             <p>A successful connection review is required before this choice becomes available. Review alone does not install anything.</p>
             <label class="checkbox-row"><input type="checkbox" id="routeInstall" disabled aria-describedby="routeReviewMessage" /> Install this reviewed route (may expose it through the existing tunnel)</label>
           </section>
+          </div>
         </div>
-        <div class="modal-footer">
+        <div class="modal-footer" id="routeSetupFooter">
           <p class="route-action-state" id="routeActionState" data-state="review" role="status" aria-live="polite" aria-atomic="true"><strong id="routeActionStateTitle">Review required</strong><span id="routeActionStateDetail">A current successful review is required before installation.</span></p>
           <button type="button" id="routeAuthorizationJump" aria-controls="routeInstall" hidden>Go to authorization</button>
           <button type="button" id="btnPreviewRoute" class="primary">Review connection</button>
@@ -1395,38 +1333,12 @@
       </div>
     </div>
     
-    <script src="/status/intelligent-recovery.js"></script>
-    <script src="/status/calliope-actions.js"></script>
     <script>
       // Initialize theme
       window.DTP.initTheme();
       document.getElementById('themeToggle').addEventListener('click', window.DTP.toggleTheme);
       
-      const output = document.getElementById('output');
-      const statusBadge = document.getElementById('statusBadge');
-      
-      function setStatus(text, type = 'idle') {
-        statusBadge.className = `status-badge ${type}`;
-        statusBadge.innerHTML = type === 'running' ? `<span class="spinner"></span><span>${text}</span>` : `<span>${text}</span>`;
-      }
-      
-      function showResult(data, type = 'success') {
-        output.className = 'result-content';
-        output.textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
-        setStatus(type === 'success' ? 'Complete' : 'Error', type);
-      }
-      
-      function showLoading(message) {
-        output.className = 'result-content loading';
-        output.innerHTML = `<span class="spinner"></span><span>${message}</span>`;
-        setStatus('Running...', 'running');
-      }
-      
       function showError(error) {
-        output.className = 'result-content';
-        output.style.color = 'var(--err)';
-        output.textContent = `Error: ${error.message || error}`;
-        setStatus('Error', 'error');
         showToast(error.message || error, 'error');
       }
 
@@ -1646,20 +1558,9 @@
         };
       }
       
-      function showRouteResult(data) {
-        const meta = { ...(data || {}) };
-        const snippet = meta.config || '';
-        delete meta.config;
-        output.className = 'result-content';
-        const metaText = JSON.stringify(meta, null, 2);
-        output.textContent = snippet ? `${metaText}\n\n# Generated config\n${snippet}` : metaText;
-        setStatus(data && data.ok ? 'Complete' : 'Error', data && data.ok ? 'success' : 'error');
-      }
-
       function scrollToCreateRouteIfNeeded() {
-        if (window.location.hash === '#create-route') {
-          openRouteModal();
-        }
+        if (window.location.hash === '#connect-app') openRouteModal(true);
+        if (window.location.hash === '#create-route') openRouteModal();
       }
 
       function applyPreset(key) {
@@ -1689,65 +1590,9 @@
       async function loadRoutes() {
         const pathReportGeneration = ++draftPathReadGeneration;
         setDraftPathReport(null, pathReportGeneration);
-        console.log('[Dashboard] loadRoutes() called');
         try {
           const r = await fetch('/routes.json', { headers: { 'ngrok-skip-browser-warning': 'true' } });
-          console.log('[Dashboard] Fetch response status:', r.status);
           const data = await r.json();
-          console.log('[Dashboard] Routes data:', data);
-          const meta = data.metadata || {};
-          
-          // Group routes by config file (using sourceFile from metadata)
-          const byConfig = {};
-          Object.keys(meta).forEach(route => {
-            // Skip system routes
-            if (route.match(/^\/(health|status|reports|devproxy|config)/)) return;
-            
-            // Get source file from metadata
-            const srcFull = (meta[route] && meta[route].sourceFile) || 'unknown.conf';
-            const src = srcFull.split('/').pop(); // Just the filename
-            
-            if (!byConfig[src]) byConfig[src] = [];
-            byConfig[src].push(route);
-          });
-          
-          console.log('[Dashboard] Grouped by config:', byConfig);
-          
-          // Sort config files and routes
-          const sortedConfigs = Object.keys(byConfig).sort();
-          console.log('[Dashboard] Sorted configs:', sortedConfigs);
-          
-          // Populate all three selects
-          ['auditRoute'].forEach(selectId => {
-            const select = document.getElementById(selectId);
-            console.log(`[Dashboard] Populating ${selectId}, current options:`, select.options.length);
-            
-            // Clear existing options except the first one
-            while (select.options.length > 1) {
-              select.remove(1);
-            }
-            
-            sortedConfigs.forEach(configFile => {
-              const optgroup = document.createElement('optgroup');
-              // Remove .conf extension from label
-              optgroup.label = configFile.replace(/\.conf$/, '');
-              
-              byConfig[configFile].sort().forEach(route => {
-                const opt = document.createElement('option');
-                const info = meta[route] || {};
-                opt.value = route;
-                opt.textContent = route;
-                opt.dataset.sourceFile = typeof info.sourceFile === 'string' ? info.sourceFile : '';
-                opt.dataset.upstream = typeof info.upstream === 'string' ? info.upstream : '';
-                optgroup.appendChild(opt);
-              });
-              
-              console.log(`[Dashboard] Adding optgroup "${optgroup.label}" with ${byConfig[configFile].length} routes`);
-              select.appendChild(optgroup);
-            });
-            
-            console.log(`[Dashboard] ${selectId} now has ${select.options.length} options`);
-          });
           setDraftPathReport(r.ok ? data : null, pathReportGeneration);
         } catch (e) {
           setDraftPathReport(null, pathReportGeneration);
@@ -1760,6 +1605,7 @@
       const routeInputIds = ['routeName','routeBase','routeUpstream','routeRedirect','routeWebsockets','routePrefixHeader','routePreset','btnApplyPreset'];
       let routeReviewGeneration = 0;
       let reviewedRouteDraft = null;
+      let routeSetupGuided = false;
       let routeInstalling = false;
       let routeInstallUncertain = false;
       const routeMessage = text => { routeField('routeReviewMessage').textContent = text; };
@@ -1918,7 +1764,11 @@
         const panel = routeField('routeActionState');
         if (!panel) return;
         let state = 'review', title = 'Review required', detail = 'A current successful review is required before installation.';
-        if (routeInstalling) { state = 'installing'; title = 'Installation in progress'; detail = 'Wait for the server result. Do not retry.'; }
+        if (routeSetupGuided) {
+          title = exactRouteReview() ? 'Draft checked' : 'Draft preview';
+          detail = 'App access is unchanged.';
+        }
+        else if (routeInstalling) { state = 'installing'; title = 'Installation in progress'; detail = 'Wait for the server result. Do not retry.'; }
         else if (routeInstallUncertain) { state = 'uncertain'; title = 'Installation outcome uncertain'; detail = 'Check the current routes and reload before retrying.'; }
         else if (available && chosen) { state = 'ready'; title = 'Installation selected'; detail = 'Select Install reviewed route to submit. Reachability is not verified.'; }
         else if (available) { state = 'consent'; title = 'Installation not selected'; detail = 'Choose installation authorization only if the reviewed connection is intended.'; }
@@ -1937,7 +1787,7 @@
         if (!consent.disabled && !consent.checked) consent.focus();
       }
       function syncRouteReview() {
-        const available = !routeInstalling && !routeInstallUncertain && exactRouteReview();
+        const available = !routeSetupGuided && !routeInstalling && !routeInstallUncertain && exactRouteReview();
         const consent = routeField('routeInstall');
         consent.disabled = !available;
         if (!available) consent.checked = false;
@@ -2023,11 +1873,14 @@
               typeof res.basePath !== 'string' || typeof res.upstream !== 'string') {
             throw new Error('A non-installing connection preview was not confirmed.');
           }
+          if (routeSetupGuided && (res.basePath !== payload.basePath || res.upstream !== payload.upstream)) {
+            throw new Error('The link review returned a different address.');
+          }
           reviewedRouteDraft = draft;
           renderRoutePreviewEvidence(res);
           const comparison = renderReviewedRouteSummary(res, payload);
-          setRouteDownload(res.config, payload.name + '.conf');
-          routeMessage(routeInstallUncertain ? uncertainRouteMessage() :
+          if (!routeSetupGuided) setRouteDownload(res.config, payload.name + '.conf');
+          routeMessage(routeSetupGuided ? 'Draft settings checked. App reachability through Pierloom still needs a separate check.' : routeInstallUncertain ? uncertainRouteMessage() :
             'Review ready: ' + res.basePath + ' → ' + res.upstream + '. No route installed. ' + comparison + ' Check the installation option only if this connection and its possible exposure are intended.');
           syncRouteReview();
         } catch (e) {
@@ -2039,7 +1892,7 @@
       };
 
       document.getElementById('btnCreateRoute').onclick = async () => {
-        if (routeInstalling || routeInstallUncertain) return;
+        if (routeInstalling || routeInstallUncertain || routeSetupGuided) return;
         const installFlag = routeField('routeInstall').checked;
         if (!installFlag || !exactRouteReview()) {
           invalidateRouteReview('Review the current connection and explicitly choose installation first.');
@@ -2047,7 +1900,6 @@
         }
         const payload = collectRoutePayload(installFlag);
         // An install can replace a route, so earlier checks no longer describe it.
-        forgetRouteChecks();
         routeInstalling = true;
         if (routeModalOpen) routeField('routeReviewMessage').focus();
         invalidateRouteReview('Installing the reviewed route. Do not retry while this is in progress.');
@@ -2055,10 +1907,8 @@
         clearProjectProposal('Installation in progress.');
         lockProjectIntake(true);
         try {
-          showLoading('Installing reviewed route...');
           const res = await post('apps/create-route', payload);
           if (!res || res.ok !== true || typeof res.installed !== 'string' || !res.installed) throw new Error('Installation was not confirmed.');
-          showRouteResult(res);
           setRouteDownload(res.config, res.installed);
           routeMessage('Server reported the configuration installed. Check route reachability separately.');
         } catch (e) {
@@ -2084,12 +1934,168 @@
       };
 
       const routeModal = document.getElementById('routeModal');
-      const openRouteModalBtn = document.getElementById('openRouteModal');
       const closeRouteModalBtn = document.getElementById('closeRouteModal');
 
       let routeModalOpen = false;
-      let routeModalReturnFocus = null;
       let routeModalBackground = [];
+      let setupLocalAddress = null;
+      let setupLinkId = '';
+      let setupSavedFields = null;
+
+      function setupAddress(value) {
+        const text = value.trim();
+        if (!/^https?:\/\//i.test(text) || /[\\\s]/.test(text)) return null;
+        try {
+          const url = new URL(text);
+          return url.username || url.password ? null : url;
+        } catch {
+          return null;
+        }
+      }
+
+      function isLoopbackAddress(host) {
+        return host === 'localhost' || host === 'localhost.' || host === '[::1]' || host.startsWith('127.');
+      }
+
+      function showSetupStep(step) {
+        for (const panel of routeField('guidedSetup').querySelectorAll('[data-setup-step]')) {
+          panel.hidden = panel.dataset.setupStep !== step;
+        }
+        const current = step === 'review' || step === 'local' ? 'access' : step;
+        for (const marker of routeField('guidedSetup').querySelectorAll('[data-setup-marker]')) {
+          if (marker.dataset.setupMarker === current) marker.setAttribute('aria-current', 'step');
+          else marker.removeAttribute('aria-current');
+        }
+        routeField('routeReviewSetup').hidden = step !== 'review';
+        routeField('routeSetupFooter').hidden = step !== 'review';
+        routeModal.querySelector('.modal-body').scrollTop = 0;
+        routeField('guidedSetup').querySelector('[data-setup-step="' + step + '"] h3').focus();
+      }
+
+      function restoreTechnicalSetup() {
+        if (!setupSavedFields) return;
+        for (const [id, value, checked] of setupSavedFields) {
+          const field = routeField(id);
+          field.value = value;
+          field.checked = checked;
+        }
+        setupSavedFields = null;
+        routeModal.dispatchEvent(new Event('pierloom:restore-draft'));
+        invalidateRouteReview(routeInstallUncertain ? uncertainRouteMessage() : 'Review the connection before installation is available.');
+      }
+
+      function setSetupMode(guided) {
+        routeSetupGuided = guided;
+        routeModal.toggleAttribute('data-guided', guided);
+        routeField('guidedSetup').hidden = !guided;
+        routeField('routeTechnicalSetup').hidden = guided;
+        routeField('routeReviewSetup').hidden = guided;
+        routeField('routeSetupFooter').hidden = guided;
+        routeField('routeAuthorization').hidden = guided;
+        routeField('btnCreateRoute').hidden = guided;
+        routeField('routeModalDescription').textContent = guided ? 'Check your app and choose how to access it.' : 'Connect an application by reviewing its address first. Nothing is installed during review.';
+        routeField('btnPreviewRoute').textContent = guided ? 'Preview link setup' : 'Review connection';
+        syncRouteReview();
+      }
+
+      function resetGuidedSetup() {
+        routeField('setupForm').reset();
+        routeField('setupAddress').setCustomValidity('');
+        routeField('setupName').setCustomValidity('');
+        routeField('setupService').value = '';
+        routeField('setupService').closest('details').open = false;
+        routeField('setupOpenLocal').removeAttribute('href');
+        routeField('setupOpened').disabled = true;
+        routeField('guidedSetup').querySelector('[value=local]').checked = true;
+        setupLocalAddress = null;
+        setupLinkId = '';
+        syncSetupAudience();
+      }
+
+      function syncSetupAudience() {
+        const wantsLink = routeField('guidedSetup').querySelector('[value=link]').checked;
+        routeField('setupLinkDetails').hidden = !wantsLink;
+        routeField('setupLinkError').hidden = true;
+        routeField('setupAccessContinue').textContent = wantsLink ? 'Review link' : 'Finish without a link';
+      }
+
+      function startSetupLinkReview() {
+        if (!setupLocalAddress || routeInstalling) return;
+        const override = routeField('setupService').value.trim();
+        const target = override ? setupAddress(override) : new URL(setupLocalAddress.href);
+        if (!override && target && isLoopbackAddress(target.hostname)) target.hostname = 'host.docker.internal';
+        if (!target || target.pathname !== '/' || /[?#]/.test(target.href) || !/^[a-z0-9.-]+$/i.test(target.hostname) ||
+            isLoopbackAddress(target.hostname)) {
+          const error = routeField('setupLinkError');
+          error.textContent = 'Enter the app’s starting address as seen by Pierloom. Use an address such as http://host.docker.internal:3000 without a page path, query, or anchor.';
+          error.hidden = false;
+          routeField('setupService').closest('details').open = true;
+          routeField('setupService').focus();
+          return;
+        }
+        if (!setupLinkId) {
+          const bytes = crypto.getRandomValues(new Uint8Array(12));
+          setupLinkId = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+        }
+        const slug = routeField('setupName').value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'app';
+        // Reserve an independent proposed path and filename without modifying the route inventory.
+        const name = 'app-' + slug + '-' + setupLinkId;
+        setupSavedFields = routeInputIds.map(id => [id, routeField(id).value, routeField(id).checked]);
+        routeField('routeName').value = name;
+        routeField('routeBase').value = '/' + name + '/';
+        routeField('routeUpstream').value = target.href;
+        for (const id of ['routeRedirect', 'routeWebsockets', 'routePrefixHeader']) routeField(id).checked = true;
+        showSetupStep('review');
+        routeField('btnPreviewRoute').click();
+      }
+
+      routeField('setupForm').addEventListener('submit', event => {
+        event.preventDefault();
+        const name = routeField('setupName');
+        const address = routeField('setupAddress');
+        const url = setupAddress(address.value);
+        name.setCustomValidity(name.value.trim() ? '' : 'Enter an app name.');
+        address.setCustomValidity(!url ? 'Enter an address starting with http:// or https://.' :
+          url.origin === window.location.origin ? 'Enter your app’s own address from before you opened Pierloom.' : '');
+        if (!event.currentTarget.reportValidity()) return;
+        setupLocalAddress = url;
+        // Browsers scope cookies by hostname, including across different ports.
+        const privateWindow = url.hostname === window.location.hostname;
+        const link = routeField('setupOpenLocal');
+        link.hidden = privateWindow;
+        routeField('setupPrivateWindow').hidden = !privateWindow;
+        routeField('setupOpened').disabled = !privateWindow;
+        if (privateWindow) link.removeAttribute('href');
+        else link.href = url.href;
+        routeField('setupCheckAddress').textContent = url.href;
+        showSetupStep('check');
+      });
+      routeField('setupForm').addEventListener('input', event => {
+        if (event.target instanceof HTMLInputElement) event.target.setCustomValidity('');
+        routeField('setupOpened').disabled = true;
+        routeField('setupOpenLocal').removeAttribute('href');
+        setupLocalAddress = null;
+        setupLinkId = '';
+      });
+      routeField('setupOpenLocal').addEventListener('click', () => { routeField('setupOpened').disabled = false; });
+      routeField('setupOpened').addEventListener('click', () => showSetupStep('access'));
+      for (const radio of routeField('guidedSetup').querySelectorAll('[name=setupAudience]')) radio.addEventListener('change', syncSetupAudience);
+      routeField('setupAccessContinue').addEventListener('click', () => {
+        if (routeField('guidedSetup').querySelector('[value=local]').checked) showSetupStep('local');
+        else startSetupLinkReview();
+      });
+      for (const back of routeField('guidedSetup').querySelectorAll('[data-setup-back]')) {
+        back.addEventListener('click', () => {
+          if (routeInstalling) return;
+          restoreTechnicalSetup();
+          showSetupStep(back.dataset.setupBack);
+        });
+      }
+      for (const done of routeField('guidedSetup').querySelectorAll('[data-setup-close]')) done.addEventListener('click', closeRouteModal);
+      routeField('setupAdvanced').addEventListener('click', () => {
+        setSetupMode(false);
+        routeField('routeProjectTitle').focus();
+      });
       // User-selected manifest only. No filesystem discovery, upload, or script execution.
       const projectManifestLimit = 128 * 1024;
       let projectReadGeneration = 0;
@@ -2233,19 +2239,22 @@
         const missing = routeChecklistFields().find(field => !field.entered);
         routeField(missing ? missing.id : 'routeName').focus();
       }
-      function openRouteModal(){
+      function openRouteModal(guided = false){
         if (routeInstalling || routeModalOpen || !routeModal) return;
         invalidateRouteReview(routeInstallUncertain ? uncertainRouteMessage() : 'Review the connection before installation is available.');
-        const previous = document.activeElement;
-        routeModalReturnFocus = previous && previous !== document.body && !routeModal.contains(previous) ? previous : openRouteModalBtn;
         routeModalBackground = Array.from(document.body.children)
           .filter(el => el !== routeModal && !['SCRIPT','STYLE','LINK'].includes(el.tagName))
           .map(el => [el, el.inert]);
         routeModalBackground.forEach(([el]) => { el.inert = true; });
         routeModal.classList.add('open');
         routeModalOpen = true;
+        setSetupMode(guided);
         routeModal.querySelector('.modal-body').scrollTop = 0;
-        routeField('routeProjectTitle').focus({preventScroll:true});
+        if (guided) {
+          resetGuidedSetup();
+          showSetupStep('address');
+        }
+        else routeField('routeProjectTitle').focus({preventScroll:true});
       }
       function closeRouteModal(){
         if (routeInstalling) return;
@@ -2253,12 +2262,11 @@
         if (!routeModal || !routeModalOpen) return;
         routeModal.classList.remove('open');
         routeModalOpen = false;
+        restoreTechnicalSetup();
         resetProjectIntake();
         routeModalBackground.forEach(([el, prior]) => { el.inert = prior; });
         routeModalBackground = [];
-        const restore = routeModalReturnFocus && routeModalReturnFocus.isConnected ? routeModalReturnFocus : openRouteModalBtn;
-        routeModalReturnFocus = null;
-        if (restore) restore.focus();
+        location.replace('/status');
       }
       document.addEventListener('keydown', e => {
         if (!routeModalOpen) return;
@@ -2279,7 +2287,12 @@
           (e.shiftKey ? first : routeField('routeProjectFile')).focus();
         } else if (!controls.includes(document.activeElement)) {
           e.preventDefault();
-          (e.shiftKey ? last : first).focus();
+          const active = document.activeElement;
+          const direction = e.shiftKey ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING;
+          const ordered = e.shiftKey ? [...controls].reverse() : controls;
+          const adjacent = routeModal.contains(active) && ordered.find(control =>
+            active.compareDocumentPosition(control) & direction);
+          (adjacent || ordered[0]).focus();
         } else if (e.shiftKey && document.activeElement === first) {
           e.preventDefault();
           last.focus();
@@ -2289,7 +2302,6 @@
         }
       });
 
-      if (openRouteModalBtn) openRouteModalBtn.addEventListener('click', openRouteModal);
       if (closeRouteModalBtn) closeRouteModalBtn.addEventListener('click', closeRouteModal);
       if (routeModal){
         routeModal.addEventListener('click', (e)=>{
@@ -2300,360 +2312,11 @@
       routeField('routeManualEntry').addEventListener('click', focusManualRouteEntry);
       syncRouteReview();
       
-      // Check Route — bounded authenticated ai/audit only; never claim repair.
-      const connectionStateLabel = {
-        configured: 'Configured',
-        observed: 'Observed',
-        verified: 'Verified',
-        unavailable: 'Unavailable',
-        unknown: 'Unknown'
-      };
-      function classifyRouteConnection(input) {
-        const route = input && typeof input.route === 'string' ? input.route : '';
-        const meta = input && input.meta && typeof input.meta === 'object' ? input.meta : {};
-        const sourceFile = typeof meta.sourceFile === 'string' ? meta.sourceFile : '';
-        const identity = sourceFile.split('/').pop().replace(/\.conf$/i, '').trim();
-        const destination = typeof meta.upstream === 'string' ? meta.upstream.trim() : '';
-        const nodes = {
-          app: identity ? 'configured' : 'unknown',
-          route: route ? 'configured' : 'unknown',
-          proxy: 'configured',
-          destination: destination ? 'configured' : 'unknown'
-        };
-        let state = identity && destination && route ? 'configured' : 'unknown';
-        let next = state === 'configured'
-          ? 'Saved configuration. Not a live connection. Check this route to observe local reachability.'
-          : 'This saved route is missing an application identity or destination. Review the route configuration. Do not treat it as connected.';
-        const phase = input && input.phase;
-        const audit = input && input.audit;
-        if (phase === 'unavailable') {
-          state = 'unavailable';
-          next = 'The check could not run. Confirm you are signed in and try again. No repair was attempted.';
-        } else if (phase === 'result' && audit && typeof audit === 'object') {
-          const summary = audit.summary && typeof audit.summary === 'object' ? audit.summary : {};
-          const unauthorized = audit.healingPerformed === true || summary.healingPerformed === true;
-          const verified = !unauthorized
-            && audit.ok === true
-            && summary.reachable === true
-            && summary.mode === 'LOCAL_HTTP_HEAD_ONLY'
-            && summary.route === route
-            && route.length > 0;
-          if (unauthorized) {
-            state = 'observed';
-            nodes.route = route ? 'observed' : 'unknown';
-            nodes.proxy = 'observed';
-            next = 'Stop. This read-only check reported a repair, which it must never do.';
-          } else if (audit.code === 'LOCAL_HTTP_PROBE_UNAVAILABLE' || audit.code === 'LOCAL_HTTP_PROBE_TIMEOUT' || audit.code === 'LOCAL_HTTP_PROBE_INVALID') {
-            state = 'unavailable';
-            next = 'The check could not run. Confirm you are signed in and try again. No repair was attempted.';
-          } else if (verified) {
-            state = 'verified';
-            nodes.route = 'verified';
-            nodes.proxy = 'verified';
-            next = 'Local route responded. This does not show that the public tunnel or the destination service is healthy.';
-          } else if (audit.ok === true && summary.reachable === true) {
-            state = 'observed';
-            nodes.route = route ? 'observed' : 'unknown';
-            nodes.proxy = 'observed';
-            next = 'This response is not a verified local HEAD. Saved configuration is not live connectivity.';
-          } else {
-            state = 'observed';
-            nodes.route = route ? 'observed' : 'unknown';
-            nodes.proxy = 'observed';
-            next = 'The local proxy did not return a successful response. Check that the destination service is running. No repair was attempted.';
-          }
-        }
-        return {
-          state,
-          next,
-          identity: identity || 'Unknown',
-          destination: destination || 'Unknown',
-          route: route || 'Unknown',
-          nodes
-        };
-      }
-      function selectedRouteMeta(route) {
-        const select = document.getElementById('auditRoute');
-        const options = select && select.options;
-        if (!options || typeof options.length !== 'number') return null;
-        for (let i = 0; i < options.length; i += 1) {
-          const opt = options[i];
-          if (opt && opt.value === route) {
-            const data = opt.dataset || {};
-            return {
-              sourceFile: typeof data.sourceFile === 'string' ? data.sourceFile : '',
-              upstream: typeof data.upstream === 'string' ? data.upstream : ''
-            };
-          }
-        }
-        return null;
-      }
-      function renderRouteConnection(view) {
-        const figure = document.getElementById('routeConnection');
-        if (!figure) return;
-        figure.hidden = false;
-        figure.dataset.connectionState = view.state;
-        const write = (id, text) => {
-          const el = document.getElementById(id);
-          if (el) el.textContent = text;
-        };
-        write('routeConnectionState', connectionStateLabel[view.state] || 'Unknown');
-        write('routeConnection-app', view.identity);
-        write('routeConnection-app-state', connectionStateLabel[view.nodes.app] || 'Unknown');
-        write('routeConnection-route', view.route);
-        write('routeConnection-route-state', connectionStateLabel[view.nodes.route] || 'Unknown');
-        write('routeConnection-proxy', 'Local proxy');
-        write('routeConnection-proxy-state', connectionStateLabel[view.nodes.proxy] || 'Unknown');
-        write('routeConnection-destination', view.destination);
-        write('routeConnection-destination-state', connectionStateLabel[view.nodes.destination] || 'Unknown');
-        write('routeConnectionNext', view.next);
-      }
-      // One previous review per route, held in page memory only.
-      const previousCheckByRoute = new Map();
-      function clearRecoveryReview() {
-        const root = document.getElementById('routeRecovery');
-        if (root) root.hidden = true;
-      }
-      function forgetRouteChecks() {
-        previousCheckByRoute.clear();
-        clearRecoveryReview();
-      }
-      function fillRecoveryList(id, values, emptyText) {
-        const list = document.getElementById(id);
-        if (!list) return;
-        list.textContent = '';
-        const rows = values && values.length ? values : (emptyText ? [emptyText] : []);
-        for (const value of rows) {
-          const li = document.createElement('li');
-          li.textContent = value;
-          list.appendChild(li);
-        }
-      }
-      function renderRecoveryReview(review, comparison) {
-        const root = document.getElementById('routeRecovery');
-        if (!root || !review) return;
-        root.hidden = false;
-        root.dataset.recoveryState = review.state || 'unknown';
-        root.dataset.inference = review.inference || 'unavailable';
-        const observed = (review.observed || []).map(entry => entry.label + ': ' + entry.value);
-        fillRecoveryList('routeRecoveryObserved', observed, 'Nothing from this check was usable.');
-        fillRecoveryList('routeRecoveryUnknown', review.unknown || [], 'Nothing further was marked unknown.');
-        const inference = document.getElementById('routeRecoveryInference');
-        const hypotheses = review.mayBeWrong || [];
-        if (inference) {
-          inference.textContent = review.inference === 'completed'
-            ? 'A consented local inference cited this observation.'
-            : review.inference === 'not_requested'
-              ? 'No model was asked about this check, so no cause is suggested.'
-              : 'A model answer was attempted but was refused or unavailable. No cause is shown.';
-        }
-        fillRecoveryList('routeRecoveryHypotheses', hypotheses.map(entry => entry.text));
-        fillRecoveryList('routeRecoveryNext', review.safeNext || [], 'No next step was reported.');
-        const since = document.getElementById('routeRecoveryComparison');
-        if (since) since.textContent = comparison.message;
-        root.dataset.comparison = comparison.result;
-      }
-      function presentRecovery(audit, route) {
-        const api = window.PierloomRecovery;
-        if (!api) return;
-        const completion = typeof window.__recoveryCompletion === 'function' ? window.__recoveryCompletion(audit) : null;
-        const review = api.review(audit, completion);
-        const comparison = api.compareChecks(previousCheckByRoute.get(route), review);
-        previousCheckByRoute.set(route, review);
-        const select = document.getElementById('auditRoute');
-        if (select && select.value !== route) { clearRecoveryReview(); return; }
-        renderRecoveryReview(review, comparison);
-      }
-      function plainRouteCheck(res) {
-        const summary = res && res.summary ? res.summary : {};
-        const code = res && res.code ? String(res.code) : 'no code';
-        const route = typeof summary.route === 'string' ? summary.route : 'This route';
-        const status = Number.isInteger(summary.status) ? summary.status : null;
-        const lead = status === null ? route + ' gave no usable answer.' : route + ' answered ' + status + ' through the local proxy.';
-        return lead + '\nThis is a local reachability check (' + code + '). No repair was attempted.';
-      }
-      function hideRouteDoctor() {
-        const explain = document.getElementById('btnExplain');
-        const box = document.getElementById('routeDoctor');
-        if (explain) { explain.hidden = true; explain.dataset.route = ''; }
-        if (box) { box.hidden = true; box.textContent = ''; }
-      }
-      function offerRouteDoctor(route) {
-        const explain = document.getElementById('btnExplain');
-        if (explain) { explain.hidden = false; explain.dataset.route = route; }
-      }
-      function showRouteCheckObservation(res) {
-        if (res && res.healingPerformed === true) {
-          showError(new Error('Unexpected healingPerformed=true from read-only route check'));
-          return 'Unexpected response — the check reported a repair';
-        }
-        output.className = 'result-content';
-        output.style.color = '';
-        output.textContent = plainRouteCheck(res);
-        const ok = !!(res && res.ok === true);
-        const reachable = !!(res && res.summary && res.summary.reachable === true);
-        if (ok && reachable) {
-          setStatus('Reachable — no repair attempted', 'success');
-          showToast('Route reachable (read-only check; no repair attempted)', 'success');
-          return 'Reachable — no repair attempted';
-        }
-        // Non-green HTTP, probe failure, or auth/capability miss: never paint Complete.
-        setStatus('Needs attention — no repair attempted', 'error');
-        const code = res && res.code ? String(res.code) : 'ROUTE_CHECK_NOT_GREEN';
-        showToast(`${code}: Needs attention — no repair attempted`, 'error');
-        return 'Needs attention — no repair attempted';
-      }
-
-      let routeCheckPending = false;
-      const auditSelect = document.getElementById('auditRoute');
-      if (auditSelect && typeof auditSelect.addEventListener === 'function') {
-        auditSelect.addEventListener('change', () => {
-          clearRecoveryReview();
-          if (routeCheckPending) return;
-          hideRouteDoctor();
-          hideRouteDoctor();
-          const route = auditSelect.value;
-          const figure = document.getElementById('routeConnection');
-          if (!route) {
-            if (figure) figure.hidden = true;
-            return;
-          }
-          renderRouteConnection(classifyRouteConnection({
-            route,
-            meta: selectedRouteMeta(route),
-            phase: 'saved'
-          }));
-        });
-      }
-      document.getElementById('btnAudit').onclick = async () => {
-        if (routeCheckPending) return;
-        const route = document.getElementById('auditRoute').value;
-        if (!route) { showError(new Error('Please select a route')); return; }
-        const requested = route;
-        const button = document.getElementById('btnAudit');
-        const evidence = document.getElementById('routeCheckEvidence');
-        routeCheckPending = true;
-        button.disabled = true;
-        clearRecoveryReview();
-        hideRouteDoctor();
-        evidence.hidden = false;
-        evidence.dataset.observation = "pending";
-        evidence.textContent = `Route ${requested}: Checking (read-only)…`;
-        try {
-          showLoading('Checking route (read-only)...');
-          const url = `${window.location.origin}${requested}`;
-          const res = await post('ai/audit', { url, wait: 2000, timeout: 30000 });
-          const outcome = showRouteCheckObservation(res);
-          evidence.dataset.observation = outcome === "Reachable — no repair attempted" ? "reachable" : outcome === "Unexpected response — the check reported a repair" ? "unexpected" : "attention";
-          evidence.textContent = `Route ${requested}: ${outcome}`;
-          if (evidence.dataset.observation === 'attention') offerRouteDoctor(requested);
-          renderRouteConnection(classifyRouteConnection({
-            route: requested,
-            meta: selectedRouteMeta(requested),
-            phase: 'result',
-            audit: res
-          }));
-          presentRecovery(res, requested);
-        } catch (e) {
-          // Auth/session/capability unavailable or HTTP error — honest no-diagnosis.
-          output.className = 'result-content';
-          output.style.color = 'var(--err)';
-          output.textContent = `Error: ${e.message || e}`;
-          setStatus('Needs attention — no repair attempted', 'error');
-          showToast('Route check unavailable — no repair attempted', 'error');
-          evidence.dataset.observation = "unavailable";
-          evidence.textContent = `Route ${requested}: Check unavailable — no repair attempted`;
-          renderRouteConnection(classifyRouteConnection({
-            route: requested,
-            meta: selectedRouteMeta(requested),
-            phase: 'unavailable'
-          }));
-          presentRecovery(null, requested);
-        } finally {
-          routeCheckPending = false;
-          button.disabled = false;
-        }
-      };
-      
-      // The cause, its evidence and any reviewed fix, on request.
-      const explainButton = document.getElementById('btnExplain');
-      if (explainButton) explainButton.onclick = async () => {
-        const route = explainButton.dataset.route;
-        const box = document.getElementById('routeDoctor');
-        if (!route || !box) return;
-        explainButton.disabled = true;
-        box.hidden = false;
-        box.textContent = 'Checking ' + route + ' and its app…';
-        try {
-          const res = await post('ai/diagnose', { route });
-          showDoctorAnswer(box, res);
-        } catch (e) {
-          box.textContent = 'I could not diagnose ' + route + '. No changes were made.';
-        } finally {
-          explainButton.disabled = false;
-        }
-      };
-      function showDoctorAnswer(box, res) {
-        box.textContent = res && typeof res.answer === 'string' ? res.answer : 'No cause was established. No changes were made.';
-        const actions = window.CalliopeActions && window.CalliopeActions.node(res);
-        if (actions) { actions.style.whiteSpace = 'normal'; box.appendChild(actions); }
-      }
-      
-      // Self-Check — observation only in secure mode (never claim heal).
-      document.getElementById('btnSelfCheck').onclick = async () => {
-        try {
-          showLoading('Running local observation self-check...');
-          const res = await post('ai/self-check' + '?http=1', { heal: false });
-          if (res && res.healingPerformed === true) {
-            showError(new Error('Unexpected healingPerformed=true from observation-only self-check'));
-            return;
-          }
-          if (!res || typeof res.answer !== 'string') {
-            showResult(res, 'success');
-            showToast('Local inventory observation only (healing unavailable)', 'info');
-            return;
-          }
-          output.className = 'result-content';
-          output.style.color = '';
-          output.style.whiteSpace = 'pre-wrap';
-          showDoctorAnswer(output, res);
-          const failing = (res.diagnoses || []).filter(item => item.failing).length;
-          setStatus(failing ? 'Needs attention' : 'Complete', failing ? 'error' : 'success');
-        } catch (e) {
-          showError(e);
-        }
-      };
-      
-      // Clear Thoughts
-      document.getElementById('btnClearThoughts').onclick = async () => {
-        const confirmed = await showDialog({
-          type: 'confirm',
-          title: 'Clear Thoughts',
-          message: 'Clear all thoughts? This will reset Calliope\'s working memory.'
-        });
-        if (!confirmed) return;
-        try {
-          showLoading('Clearing thoughts...');
-          const res = await post('ai/thoughts/clear', {});
-          showResult(res, 'success');
-          showToast('Thoughts cleared', 'success');
-        } catch (e) {
-          showError(e);
-        }
-      };
-      
-      // Wait for DOM and config to be ready before loading routes
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => {
-          console.log('[Dashboard] DOM loaded, calling loadRoutes()');
-          loadRoutes();
-          scrollToCreateRouteIfNeeded();
-        });
-      } else {
-        console.log('[Dashboard] DOM already loaded, calling loadRoutes()');
+      if (['#connect-app', '#create-route'].includes(location.hash)) {
         loadRoutes();
         scrollToCreateRouteIfNeeded();
       }
     </script>
+    <script src="/status/workspace-choice-picker.js?v=2"></script>
   </body>
 </html>

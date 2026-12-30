@@ -10,7 +10,7 @@
     <script src="/status/vendor/lucide.min.js"></script>
     <script src="/status/config.js"></script>
     <script src="/status/calliope-actions.js"></script>
-    <script src="/status/common.v230-1e84234c6ec2.js"></script>
+    <script src="/status/common.v230-94dd7b4a586c.js"></script>
     <style>
       .container{max-width:1120px;margin:24px auto;padding:0 16px}
       .card{background:var(--panelGlass);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:none;margin-bottom:16px}
@@ -19,8 +19,6 @@
       .reports-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.8fr);gap:16px}
       @media (max-width:800px){.reports-layout{grid-template-columns:minmax(0,1fr)}}
       button{min-height:32px;padding:4px 12px;border:1px solid var(--btnBorder);border-radius:8px;background:var(--btnBg);color:var(--btnText);cursor:pointer;font-weight:600;font-size:14px}
-      button.danger{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;border-color:transparent}
-      button.warning{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border-color:transparent}
       table{width:100%;border-collapse:collapse}
       th{padding:8px 10px;text-align:left;font-weight:700;color:var(--heading);font-size:13px;border-bottom:2px solid var(--border)}
       td{padding:8px 10px;border-bottom:1px solid var(--border);font-size:13px}
@@ -34,7 +32,7 @@
       .report-selection li{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
       .report-selection li span{font-family:ui-monospace,monospace;font-size:12px;overflow-wrap:anywhere;min-width:0}
       .report-selection li button{min-height:32px;min-width:32px;flex-shrink:0}
-      .report-selection button:focus-visible,.report-selection h3:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+      .report-selection button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
       #rereadSelectedReports{min-height:32px;margin-bottom:6px}
       #rereadSelectedReports[aria-disabled="true"]{cursor:default;opacity:.65}
       #rereadSelectedReports:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
@@ -114,16 +112,15 @@ body[data-page="reports"] .reports-layout > #reportCatalog { align-self: start; 
       }
       body > header { box-shadow: none; }
     </style>
+    <link rel="stylesheet" href="/status/mobile-workspace.css?v=4">
+    <link rel="stylesheet" href="/status/workspace-surfaces.css?v=5">
+    <script defer src="/status/workspace-toolbar.js"></script>
   </head>
   <body data-page="reports">
-    <script>window.addEventListener('DOMContentLoaded', function(){ try{ window.DTP && DTP.attachHeader && DTP.attachHeader('reports'); }catch{} try{ window.DTP && DTP.attachCalliope && DTP.attachCalliope(); }catch{} try{ window.DTP && DTP.initTheme && DTP.initTheme(); }catch{} try{ window.DTP && DTP.registerHeaderRefresh && DTP.registerHeaderRefresh({ label: 'Re-read the report list', run: function(status){ return refreshReportList(status); } }); }catch{} });</script>
+    <script>window.addEventListener('DOMContentLoaded', function(){ try{ window.DTP && DTP.attachHeader && DTP.attachHeader('reports'); }catch{} const announcement = document.getElementById('headerRefreshStatus'); if (announcement) document.querySelector('.container').prepend(announcement); try{ window.DTP && DTP.attachCalliope && DTP.attachCalliope(); }catch{} try{ window.DTP && DTP.initTheme && DTP.initTheme(); }catch{} try{ window.DTP && DTP.registerHeaderRefresh && DTP.registerHeaderRefresh({ label: 'Re-read the report list', run: function(status){ return refreshReportList(status); } }); }catch{} });</script>
     <header style="display:none"></header>
 
-    <div class="container">
-      <section class="card" data-report-scope>
-        <h2>Reports</h2>
-        <p class="scope-note">Historical catalog, not live health. A selected report is one saved observation. It is not the current Health page.</p>
-      </section>
+    <main class="container">
       <div class="reports-layout">
         <section class="card" id="reportCatalog">
           <h2>Catalog</h2>
@@ -131,6 +128,7 @@ body[data-page="reports"] .reports-layout > #reportCatalog { align-self: start; 
             <h3 id="reportSelectionSummary" tabindex="-1" aria-live="polite">0 of 2 reports selected</h3>
             <p class="scope-note">Choose up to two saved reports. Selecting a third replaces the oldest selection.</p>
             <ul id="reportSelectionList" aria-label="Selected reports"></ul>
+            <a class="report-inspector-link" href="#reportSelected">View selected report details</a>
           </section>
           <p data-report-note></p>
           <div id="pagination-info" class="pagination-info" data-report-total></div>
@@ -150,7 +148,7 @@ body[data-page="reports"] .reports-layout > #reportCatalog { align-self: start; 
           <div class="pagination" id="pagination-controls"></div>
         </section>
         <div>
-          <section class="card" id="reportSelected" data-report-selected="" data-report-phase="empty">
+          <section class="card" id="reportSelected" tabindex="-1" data-report-selected="" data-report-phase="empty">
             <h2>Selected report</h2>
             <button type="button" id="rereadSelectedReports" aria-disabled="true">Re-read selected reports</button>
             <p class="scope-note">Reads saved evidence only, not live health.</p>
@@ -176,7 +174,7 @@ body[data-page="reports"] .reports-layout > #reportCatalog { align-self: start; 
         </details>
         <p id="reportCleanupStatus" class="scope-note" role="status" aria-live="polite" style="margin-top:10px">Review the retention rule before deleting saved reports.</p>
       </section>
-    </div>
+    </main>
 
     <script>
       let currentPage = 1;
@@ -576,6 +574,7 @@ body[data-page="reports"] .reports-layout > #reportCatalog { align-self: start; 
           items.forEach((item) => {
             const name = String(item && item.name != null ? item.name : '');
             const row = document.createElement('tr');
+            row.className = 'report-record';
             const nameTd = document.createElement('td');
             nameTd.textContent = name;
             const button = document.createElement('button');

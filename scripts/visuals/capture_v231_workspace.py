@@ -190,7 +190,7 @@ def capture_notification_rules(browser, out: Path, source: str, frames: list) ->
                     session.notifications_fault = {"GET": "unavailable"} if state == "unavailable" else None
                     if state != "unavailable":
                         etag = replace(seeded)
-                    page = session.open("/status/status.html", width, height, theme, ready="header")
+                    page = session.open("/status/status.html?view=technical", width, height, theme, ready="header")
                     dialog = open_dialog(page)
                     if state == "review":
                         dialog.get_by_role("button", name="Disable", exact=True).click()
@@ -226,7 +226,7 @@ def capture_notification_rules(browser, out: Path, source: str, frames: list) ->
                         )
                     name = f"notifications-{state}-{size}-{theme}"
                     page.evaluate("(name) => { document.documentElement.dataset.captureName = name }", name)
-                    shoot(page, out, source, "/status/status.html", width, height, theme, frames)
+                    shoot(page, out, source, "/status/status.html?view=technical", width, height, theme, frames)
                     session.close_page()
     finally:
         session.close_page()
@@ -246,7 +246,7 @@ def main() -> None:
         shots = [
             ("applications-compact-closed", "/status/status.html", 390, 844, "light", False),
             ("applications-compact-open", "/status/status.html", 390, 844, "light", True),
-            ("routes-desktop", "/dashboard/", 1365, 900, "light", False),
+            ("connect-desktop", "/dashboard/#connect-app", 1365, 900, "light", False),
             ("welcome-light", "/status/index.html", 1365, 900, "light", False),
             ("welcome-dark", "/status/index.html", 390, 844, "dark", False),
             ("login-light", "/status/login.html", 1365, 900, "light", False),
@@ -261,30 +261,34 @@ def main() -> None:
             ("adaptive-advanced-compact-light", "advanced", 320, 800, "light"),
         ]
         for name, level, width, height, theme in adaptive:
-            page = session.open("/status/status.html", width, height, theme, ready="header")
+            page = session.open("/status/status.html?view=technical", width, height, theme, ready="header")
             page.wait_for_selector(".app-card", timeout=8000)
             if level != "essentials":
+                page.get_by_text("Options", exact=True).click()
                 page.locator(f"#detailLevel input[value='{level}']").check()
                 page.wait_for_function(
                     "(level) => document.querySelector('#apps').dataset.detailLevel === level",
                     arg=level,
                 )
+                page.get_by_text("Options", exact=True).click()
             page.evaluate("(name) => { document.documentElement.dataset.captureName = name }", name)
-            shoot(page, out, source, "/status/status.html", width, height, theme, frames)
+            shoot(page, out, source, "/status/status.html?view=technical", width, height, theme, frames)
             session.close_page()
 
         for name, path, width, height, theme, open_menu in shots:
             ready = "dom" if "index.html" in path or "login.html" in path else ("dashboard" if path.startswith("/dashboard") else "header")
             page = session.open(path, width, height, theme, ready=ready, reports="empty")
+            if path.startswith("/dashboard"):
+                page.wait_for_selector("#routeModal.open", timeout=8000)
             if path.endswith("status.html"):
-                page.wait_for_selector(".app-card", timeout=8000)
+                page.wait_for_selector("#libraryCards article", timeout=8000)
             if path.endswith("login.html"):
                 page.wait_for_function("() => !document.querySelector('#submitBtn').disabled && !document.querySelector('#password').disabled && document.querySelector('#error').hidden")
                 if not any(t["path"] == "/assets/login-redirect-policy.js" and t["outcome"] == "fulfill" for t in session.traffic):
                     raise RuntimeError("login capture missing exact policy script")
                 if session.non_get():
                     raise RuntimeError("login capture unexpectedly submitted credentials")
-            if path.startswith("/status/status") or path.startswith("/status/health") or path.startswith("/status/reports") or path.startswith("/dashboard") or path.endswith("settings.html"):
+            if path.startswith("/status/status") or path.startswith("/status/health") or path.startswith("/status/reports") or path.endswith("settings.html"):
                 page.wait_for_selector("#workspace-nav.workspace-bottom-nav", timeout=8000)
                 if open_menu:
                     page.locator("#workspace-nav.workspace-bottom-nav a[aria-label='Settings']").wait_for(timeout=8000)
@@ -300,7 +304,6 @@ def main() -> None:
             page.wait_for_selector("#routeModal.open", timeout=8000)
             script = Script()
             session.create_route_responder = script
-            prior = page.locator("#output").inner_text()
             page.locator("#routeName").fill("sample-app")
             page.locator("#routeBase").fill("/sample/")
             page.locator("#routeUpstream").fill("http://sample.invalid:3000")
@@ -309,7 +312,7 @@ def main() -> None:
             page.locator("#routePreviewEvidence > summary").click()
             page.locator("#routePreviewText").scroll_into_view_if_needed()
             if (PREVIEW["config"].strip() not in page.locator("#routePreviewText").inner_text()
-                    or page.locator("#output").inner_text() != prior
+                    or page.locator("#output").count()
                     or not page.locator("#btnCreateRoute").is_disabled()
                     or len(script.posts) != 1 or script.install_count() or session.external()):
                 raise RuntimeError("connection evidence capture failed")
@@ -369,7 +372,7 @@ def main() -> None:
             ("consent-mobile-dark", 390, 844, "dark"),
             ("consent-compact-light", 320, 800, "light"),
         ):
-            page = session.open("/status/status.html", width, height, theme)
+            page = session.open("/status/status.html?view=technical", width, height, theme)
             page.wait_for_selector(".app-card", timeout=8000)
             page.locator("#calliopeOpen").click()
             page.locator("#aiToolsBtn").click()
@@ -394,14 +397,14 @@ def main() -> None:
             if session.non_get():
                 raise RuntimeError("opening consent unexpectedly sent a write")
             page.evaluate("(name) => { document.documentElement.dataset.captureName = name }", name)
-            shoot(page, out, source, "/status/status.html", width, height, theme, frames)
+            shoot(page, out, source, "/status/status.html?view=technical", width, height, theme, frames)
             session.close_page()
 
         for name, width, height, theme in (
             ("diagnosis-selected-desktop-light", 1365, 900, "light"),
             ("diagnosis-selected-mobile-dark", 390, 844, "dark"),
         ):
-            page = session.open("/status/status.html", width, height, theme)
+            page = session.open("/status/status.html?view=technical", width, height, theme)
             page.wait_for_selector(".app-card", timeout=8000)
             page.locator("#calliopeOpen").click()
             diagnosis_order_fixture(page)
@@ -416,7 +419,7 @@ def main() -> None:
             if session.non_get():
                 raise RuntimeError("unexpected non-observation write during diagnosis capture")
             page.evaluate("(name) => { document.documentElement.dataset.captureName = name }", name)
-            shoot(page, out, source, "/status/status.html", width, height, theme, frames)
+            shoot(page, out, source, "/status/status.html?view=technical", width, height, theme, frames)
             session.close_page()
 
         for name, width, height, theme in (
@@ -425,7 +428,7 @@ def main() -> None:
             ("applications-empty-mobile", 390, 844, "light"),
             ("applications-empty-compact", 320, 640, "dark"),
         ):
-            page = session.open("/status/status.html", width, height, theme, routes="empty")
+            page = session.open("/status/status.html?view=technical", width, height, theme, routes="empty")
             page.wait_for_function(
                 "() => document.body.innerText.includes('No recorded inventory in the last scan report.')",
                 timeout=8000,
@@ -434,14 +437,14 @@ def main() -> None:
             if review.count() != 1 or review.bounding_box()["y"] >= height or session.non_get():
                 raise RuntimeError("empty inventory capture is not showing the connection review")
             page.evaluate("(name) => { document.documentElement.dataset.captureName = name }", name)
-            shoot(page, out, source, "/status/status.html", width, height, theme, frames)
+            shoot(page, out, source, "/status/status.html?view=technical", width, height, theme, frames)
             session.close_page()
 
         for name, width, height, theme in (
             ("applications-cold-mobile-dark", 390, 844, "dark"),
             ("applications-cold-compact", 320, 640, "light"),
         ):
-            page = session.open("/status/status.html", width, height, theme, routes="http-503")
+            page = session.open("/status/status.html?view=technical", width, height, theme, routes="http-503")
             page.wait_for_function(
                 "() => document.body.innerText.includes('The last scan report is unavailable.')",
                 timeout=8000,
@@ -450,10 +453,10 @@ def main() -> None:
             if retry.count() != 1 or retry.bounding_box()["y"] >= height or session.non_get():
                 raise RuntimeError("cold failure capture is missing its retry action")
             page.evaluate("(name) => { document.documentElement.dataset.captureName = name }", name)
-            shoot(page, out, source, "/status/status.html", width, height, theme, frames)
+            shoot(page, out, source, "/status/status.html?view=technical", width, height, theme, frames)
             session.close_page()
 
-        page = session.open("/status/status.html", 1365, 900, "light")
+        page = session.open("/status/status.html?view=technical", 1365, 900, "light")
         page.wait_for_selector(".app-card", timeout=8000)
         session.routes_mode = "http-503"
         page.locator("body > header #reloadConfigs").click()
@@ -464,7 +467,7 @@ def main() -> None:
         if "alpha" not in page.locator("#apps").inner_text().lower() or session.non_get():
             raise RuntimeError("prior evidence capture replaced the recorded applications")
         page.evaluate("() => { document.documentElement.dataset.captureName = 'applications-prior-desktop-light' }")
-        shoot(page, out, source, "/status/status.html", 1365, 900, "light", frames)
+        shoot(page, out, source, "/status/status.html?view=technical", 1365, 900, "light", frames)
         session.close_page()
 
         for name, width, height, theme in (

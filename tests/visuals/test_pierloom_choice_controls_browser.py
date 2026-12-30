@@ -59,7 +59,8 @@ class ChoiceControls(unittest.TestCase):
     def test_detail_radios_follow_the_theme_and_forced_colors(self):
         borders = {}
         for theme in ("dark", "light"):
-            page = self.session.open("/status/status.html", 1365, 900, theme, ready="header")
+            page = self.session.open("/status/status.html?view=technical", 1365, 900, theme, ready="header")
+            page.get_by_text("Options", exact=True).click()
             radio = page.locator('#detailLevel input[type="radio"]').first
             radio.wait_for(timeout=8000)
             self.assertEqual(radio.evaluate("el => getComputedStyle(el).appearance"), "none")
@@ -73,7 +74,8 @@ class ChoiceControls(unittest.TestCase):
 
     def test_detail_radios_stay_round_and_keep_a_touch_sized_label(self):
         for width, height in ((1365, 900), (1024, 900), (390, 844), (320, 640)):
-            page = self.session.open("/status/status.html", width, height, "dark", ready="header")
+            page = self.session.open("/status/status.html?view=technical", width, height, "dark", ready="header")
+            page.get_by_text("Options", exact=True).click()
             page.locator("#detailLevel input").first.wait_for(timeout=8000)
             boxes = page.locator("#detailLevel input").evaluate_all(
                 """inputs => inputs.map(input => ({
@@ -90,8 +92,7 @@ class ChoiceControls(unittest.TestCase):
 
     def test_routes_dialog_scrolls_the_body_and_keeps_the_footer(self):
         for width, height in ((1365, 900), (390, 844)):
-            page = self.session.open("/dashboard/", width, height, "dark", ready="dashboard")
-            page.locator("#openRouteModal").click()
+            page = self.session.open("/dashboard/#create-route", width, height, "dark", ready="dashboard")
             dialog = page.get_by_role("dialog", name="Connect an application")
             dialog.wait_for(timeout=8000)
             install = page.locator("#routeInstall")

@@ -5,9 +5,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const html = fs.readFileSync(path.join(__dirname, '../../dashboard/public/index.html'), 'utf8');
-const region = html.slice(html.indexOf('// Route creator'), html.indexOf('// Check Route —'));
+const region = html.slice(html.indexOf('// Route creator'), html.indexOf("if (['#connect-app', '#create-route']"));
 function fixture() {
-  const fields = new Map(), calls = [], pending = [], shared = [], forgotten = [];
+  const fields = new Map(), calls = [], pending = [], shared = [], redirects = [];
   const doc = {listeners:{}, addEventListener(type,fn){this.listeners[type]=fn;}};
   const header = {tagName:'HEADER',inert:false}, content = {tagName:'DIV',inert:true};
   const get = id => {
@@ -16,6 +16,7 @@ function fixture() {
       disabled: new RegExp('<(?:input|button)[^>]*id="' + id + '"[^>]*\\bdisabled\\b').test(html),
       textContent: '', dataset: {}, listeners: {}, classList: {add(){}, remove(){}},
       querySelector(selector){return get(id + ':' + selector);},
+      querySelectorAll(){return [];}, toggleAttribute(){},
       focus(){doc.activeElement=this;}, isConnected:true, getClientRects(){return [1];},
       addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); },
       emit(type) { for (const fn of this.listeners[type] || []) fn({target:this}); }
@@ -29,17 +30,16 @@ function fixture() {
   get('routeName').value = 'sample';
   get('routeBase').value = '/sample/';
   get('routeUpstream').value = 'http://web:3000';
-  const collector = html.slice(html.indexOf('function collectRoutePayload('), html.indexOf('function showRouteResult('));
+  const collector = html.slice(html.indexOf('function collectRoutePayload('), html.indexOf('function scrollToCreateRouteIfNeeded('));
   const presets = html.slice(html.indexOf('const PRESETS ='), html.indexOf('function setRouteDownload('));
   const applyPreset = html.slice(html.indexOf('function applyPreset('), html.indexOf('async function post('));
-  vm.runInNewContext(presets + collector + applyPreset + region, {
+  const testRoutes = vm.runInNewContext(presets + collector + applyPreset + region + '\n({openRouteModal})', {
     document:doc,
     post(endpoint,payload){calls.push({endpoint,payload}); return new Promise((resolve,reject)=>pending.push({resolve,reject}));},
     showError(){shared.push('error');}, showLoading(){shared.push('loading');}, showRouteResult(){shared.push('result');}, setRouteDownload(){},
-    // Owned by the Check Route block: an install attempt drops earlier route checks.
-    forgetRouteChecks(){forgotten.push(calls.length);}
+    location:{replace(path){redirects.push(path);}}
   });
-  return {get,calls,pending,shared,forgotten,doc,header,content,preview:()=>get('btnPreviewRoute').onclick(),install:()=>get('btnCreateRoute').onclick()};
+  return {get,calls,pending,shared,redirects,doc,header,content,openLegacy:testRoutes.openRouteModal,preview:()=>get('btnPreviewRoute').onclick(),install:()=>get('btnCreateRoute').onclick()};
 }
 const previewResponse = {ok:true,installed:null,basePath:'/sample/',upstream:'http://web:3000',config:'fixture config'};
 test('first visit is preview-only and even scripted install cannot post', async () => {
@@ -58,9 +58,9 @@ test('review requires explicit opt-in and one exact draft, then consumes it', as
   assert.equal(f.get('btnCreateRoute').disabled,true);
   f.get('routeInstall').checked=true; f.get('routeInstall').emit('change');
   assert.equal(f.get('btnCreateRoute').disabled,false);
-  assert.equal(f.forgotten.length,0);
+  assert.equal(f.redirects.length,0);
   const install=f.install();
-  assert.deepEqual(f.forgotten,[1]);
+  assert.deepEqual(f.redirects,[]);
   assert.equal(f.calls[1].payload.options.install,true);
   await f.install(); assert.equal(f.calls.length,2);
   f.pending[1].resolve({ok:true,installed:'sample.conf',config:'fixture config'}); await install;
@@ -147,7 +147,7 @@ test('close or late response cannot resurrect preview evidence; failure stays in
 
 test('modal owns focus, traps Tab and restores prior inert state on Escape', () => {
   const f=fixture();
-  f.get('openRouteModal').emit('click');
+  f.openLegacy();
   assert.equal(f.doc.activeElement,f.get('routeProjectTitle'));
   assert.equal(f.header.inert,true);
   assert.equal(f.content.inert,true);
@@ -158,7 +158,7 @@ test('modal owns focus, traps Tab and restores prior inert state on Escape', () 
   key('Tab');
   assert.equal(f.doc.activeElement,f.get('closeRouteModal'));
   key('Escape');
-  assert.equal(f.doc.activeElement,f.get('openRouteModal'));
+  assert.deepEqual(f.redirects,['/status']);
   assert.equal(f.header.inert,false);
   assert.equal(f.content.inert,true);
 });

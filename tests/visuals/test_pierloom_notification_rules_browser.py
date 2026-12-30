@@ -110,7 +110,7 @@ class NotificationRulesBrowser(unittest.TestCase):
         if bridge:
             extra = "sessionStorage.setItem('devproxy-notifications-pairing-tab','synthetic-pairing-token-0123456789abcdef');"
         page = session.open(
-            "/status/status.html", width, height, "light", ready="header", extra_init=extra,
+            "/status/status.html?view=technical", width, height, "light", ready="header", extra_init=extra,
         )
         page.locator("#apps article.app-card", has_text=ROUTE).first.wait_for(timeout=8000)
         return session, page

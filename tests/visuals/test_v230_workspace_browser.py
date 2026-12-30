@@ -16,14 +16,12 @@ DESTINATIONS = (
     ("Apps", "/status"),
     ("Health", "/health"),
     ("Reports", "/reports"),
-    ("Routes", "/dashboard/"),
     ("Settings", "/status/settings.html"),
 )
 PAGES = (
     ("/status/status.html", "header", "Apps"),
     ("/status/health.html", "header", "Health"),
     ("/status/reports.html", "header", "Reports"),
-    ("/dashboard/", "dashboard", "Routes"),
     ("/status/settings.html", "header", "Settings"),
 )
 WIDTHS = (320, 360, 390, 430)
@@ -69,12 +67,12 @@ class WorkspaceExperience(unittest.TestCase):
             self.assertEqual(page.locator("#settingsCard").count(), 0 if path != "/status/settings.html" else 1)
 
     def test_one_same_window_new_route_on_applications(self):
-        page = self._open("/status/status.html")
+        page = self._open("/status/status.html?view=technical")
         page.wait_for_selector("#openRouteCreatorFromStatus", timeout=8000)
         found = page.evaluate(
             """() => [...document.querySelectorAll('a, button')].filter((el) => {
               const text = (el.innerText || '').replace(/\\s+/g, ' ').trim();
-              if (!/^(New route|Create Route)$/.test(text)) return false;
+              if (!/^(Connect an app|New route|Create Route)$/.test(text)) return false;
               const box = el.getBoundingClientRect();
               return box.width > 0 && box.height > 0;
             }).map((el) => ({
@@ -84,20 +82,15 @@ class WorkspaceExperience(unittest.TestCase):
         )
         self.assertEqual(len(found), 1)
         self.assertEqual(found[0]["target"], "")
-        self.assertEqual(found[0]["href"], "/dashboard/#create-route")
+        self.assertEqual(found[0]["href"], "/dashboard/#connect-app")
 
-    def test_dashboard_has_one_primary_new_route(self):
-        page = self._open("/dashboard/")
-        found = page.evaluate(
-            """() => [...document.querySelectorAll('a, button')].filter((el) => {
-              const text = (el.innerText || '').replace(/\\s+/g, ' ').trim();
-              if (!/^(New route|Create Route|Open Route Creator)$/.test(text)) return false;
-              const box = el.getBoundingClientRect();
-              return box.width > 0 && box.height > 0 && el.classList.contains('primary');
-            }).map((el) => (el.innerText || '').replace(/\\s+/g, ' ').trim())"""
-        )
-        self.assertEqual(found, ["New route"])
-        self.assertEqual(page.locator('body > header a', has_text="Create Route").count(), 0)
+    def test_retired_dashboard_returns_to_apps(self):
+        page = self.session.open("/dashboard/", 820, 850, "light", ready="dom")
+        page.wait_for_url("**/status")
+        page.locator(".library-connect").click()
+        page.locator("#routeModal.open").wait_for()
+        page.locator("#closeRouteModal").click()
+        page.wait_for_url("**/status")
 
     def test_compact_scroll_keeps_the_toolbar_pinned(self):
         for width in WIDTHS:
@@ -155,15 +148,15 @@ class WorkspaceExperience(unittest.TestCase):
             })"""
         )
         self.assertIn("report", labels["refresh"].lower())
-        self.assertIn("view", labels["view"].lower())
+        self.assertEqual(labels["view"], "")
         self.assertIn("theme", labels["theme"].lower())
         self.assertIn("Calliope", labels["calliope"])
 
     def test_reports_catalog_is_distinct_from_the_selected_report(self):
         page = self._open("/status/reports.html", reports="pair")
         page.wait_for_selector('[data-report-catalog="populated"]', timeout=8000)
-        scope = page.locator("[data-report-scope]").inner_text()
-        self.assertIn("Historical", scope)
+        self.assertEqual(page.locator("[data-report-scope]").count(), 0)
+        scope = page.locator("main").inner_text()
         self.assertIn("not live health", scope.lower())
         self.assertIn("UTC", page.locator("[data-report-time]").first.inner_text())
         self.assertIn("Showing 1-3 of 3", page.locator("[data-report-total]").inner_text())

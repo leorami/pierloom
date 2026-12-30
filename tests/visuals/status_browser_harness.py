@@ -634,7 +634,8 @@ class StatusBrowser:
             return (_content_type(target), target.read_bytes()) if target is not None else None
         if path == "/admin/check":
             return "application/json", _json({"authenticated": False})
-        target = _status_file(self.repo, path)
+        # Mirror the canonical Apps route so home links exercise their normal destination.
+        target = _status_file(self.repo, "/status/status.html" if path == "/status" else path)
         if target is not None:
             return _content_type(target), target.read_bytes()
         dashboard = _dashboard_file(self.repo, path)

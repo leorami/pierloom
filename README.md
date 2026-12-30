@@ -29,6 +29,7 @@ Illustrative routes only; no actual public endpoints or access grants.
 
 - **Connect your apps.** Compose per-app nginx route snippets into a shared proxy, with overrides and conflict diagnostics.
 - **Share intentionally.** Use a configured ngrok tunnel to reach routes you intend to expose. Private applications need their own appropriate access controls.
+- **Navigate Pierloom.** Use Apps, Health, Reports and Settings. Choose + in Apps to connect an application. Old Routes bookmarks return to Apps.
 - **Understand your workspace.** Inspect routes, upstream observations and historical health reports in the authenticated management experience.
 - **Ask Calliope.** Investigate known apps and documented configuration without treating suggestions as permission to change infrastructure.
 
@@ -72,5 +73,7 @@ A simpler path from local work to a shared, understandable workspace: clearer on
 ## Open source
 
 The existing source remains under the [MIT license](LICENSE). Ideas, reproducible bug reports and thoughtful contributions are welcome. Please do not include credentials, private domains, logs or application data in public reports.
+
+Toolbar and navigation use [Solar Bold Duotone icons by 480 Design](https://www.figma.com/community/file/1166831539721848736) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Pierloom bundles the SVG symbols locally and applies its own theme colors.
 
 **Historical reference:** The previous README and older setup/repair examples remain in repository history. They are not current secure-mode authority. Follow reviewed release documentation rather than replaying historical commands.

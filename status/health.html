@@ -12,7 +12,7 @@
     <script src="/status/vendor/lucide.min.js"></script>
     <script src="/status/config.js"></script>
     <script src="/status/calliope-actions.js"></script>
-    <script src="/status/common.v230-1e84234c6ec2.js"></script>
+    <script src="/status/common.v230-94dd7b4a586c.js"></script>
     <style>
       :root{
         --bg:#0b1220;--bg2:#0e1627;--panel:#111a2b;--panelGlass:rgba(17,26,43,.92);--muted:#5b6b8a;--text:#d9e2f1;--heading:#cfe0ff;--accent:#6aa6ff;--ok:#16c784;--warn:#f59e0b;--err:#ef4444;--chip:#1b2640;
@@ -130,9 +130,12 @@ body[data-page="health"] [data-evidence-label="unavailable"]{border-style:dashed
       }
       body > header { box-shadow: none; }
     </style>
+    <link rel="stylesheet" href="/status/mobile-workspace.css?v=4">
+    <link rel="stylesheet" href="/status/workspace-surfaces.css?v=5">
+    <script defer src="/status/workspace-toolbar.js"></script>
   </head>
   <body data-page="health">
-    <script>window.addEventListener('DOMContentLoaded', function(){ try{ window.DTP && DTP.attachHeader && DTP.attachHeader('health'); }catch{} try{ window.DTP && DTP.attachCalliope && DTP.attachCalliope(); }catch{} try{ window.DTP && DTP.initTheme && DTP.initTheme(); }catch{} try{ window.DTP && DTP.registerHeaderRefresh && DTP.registerHeaderRefresh({ label: 'Re-read health and the last scan report', run: function(status){ return refreshHealth(status); } }); }catch{} });</script>
+    <script>window.addEventListener('DOMContentLoaded', function(){ try{ window.DTP && DTP.attachHeader && DTP.attachHeader('health'); }catch{} const announcement = document.getElementById('headerRefreshStatus'); if (announcement) document.querySelector('.container').prepend(announcement); try{ window.DTP && DTP.attachCalliope && DTP.attachCalliope(); }catch{} try{ window.DTP && DTP.initTheme && DTP.initTheme(); }catch{} try{ window.DTP && DTP.registerHeaderRefresh && DTP.registerHeaderRefresh({ label: 'Re-read health and the last scan report', run: function(status){ return refreshHealth(status); } }); }catch{} });</script>
     <header style="display:none">
       <div class="header-row">
         <h1>
@@ -143,7 +146,6 @@ body[data-page="health"] [data-evidence-label="unavailable"]{border-style:dashed
           <a class="btn tab" href="/status" title="Open status dashboard">Status</a>
           <a class="btn tab active" href="/health" title="Health dashboard">Health</a>
           <a class="btn tab" href="/reports" title="Browse generated reports">Reports</a>
-          <a class="btn tab" href="/dashboard/" target="_blank" rel="noopener">Dashboard</a>
           <span class="divider" aria-hidden="true"></span>
           <button class="btn action" id="reloadConfigs" title="Re-read health and the last scan report">Re-read</button>
           <button class="btn action" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">Theme</button>
@@ -152,11 +154,6 @@ body[data-page="health"] [data-evidence-label="unavailable"]{border-style:dashed
       </div>
     </header>
     <main class="container" data-health-state="pending">
-      <div class="health-intro">
-        <p class="health-eyebrow">WORKSPACE EVIDENCE</p>
-        <h1>Health</h1>
-        <p>Understand what the proxy returned, what was measured in the last scan, and where evidence is missing.</p>
-      </div>
       <p id="health-read-summary" role="status" aria-live="polite" class="health-read-summary">Reading evidence. No scan or configuration change.</p>
       <p id="system-health" data-system-health="pending" class="health-read-summary">Checking system health. Missing reports stay unknown.</p>
       <div class="grid health-evidence-grid">

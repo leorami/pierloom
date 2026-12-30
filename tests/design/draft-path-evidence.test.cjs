@@ -22,8 +22,6 @@ function setup(read=async()=>({ok:true,json:async()=>saved})){
 test('existing successful inventory read provides historical exact path evidence',async()=>{
  const h=setup();h.edit('/studio');assert.equal(h.state(),'unknown');await h.loadRoutes();
  assert.equal(h.calls(),1);assert.equal(h.state(),'listed');assert.equal(h.time(),'Report time (UTC): '+when);
- const option=h.select.options.flatMap(group=>group.children||[]).find(el=>el.value==='/studio/');
- assert.equal(option.dataset.sourceFile,'apps/studio.conf');assert.equal(option.dataset.upstream,'http://studio.invalid:5173');
  h.edit('/studio/');assert.equal(h.state(),'listed');h.edit('/studio/extra/');assert.equal(h.state(),'related');assert.match(h.message(),/no exact match/);assert.equal(h.ids.routeDraftPathParents.textContent,'/studio');
  h.edit('/Studio/');assert.equal(h.state(),'unlisted');assert.equal(h.calls(),1);
 });

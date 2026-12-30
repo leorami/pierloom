@@ -12,7 +12,7 @@
     <script src="/status/vendor/lucide.min.js"></script>
     <script src="/status/config.js"></script>
     <script src="/status/calliope-actions.js"></script>
-    <script src="/status/common.v230-1e84234c6ec2.js"></script>
+    <script src="/status/common.v230-94dd7b4a586c.js"></script>
     <style>
       :root{
         --bg:#0b1220;--bg2:#0e1627;--panel:#111a2b;--panelGlass:rgba(17,26,43,.92);--muted:#8a9bb7;--text:#d9e2f1;--heading:#cfe0ff;--ok:#16c784;--warn:#f59e0b;--err:#ef4444;--chip:#1b2640;
@@ -27,7 +27,7 @@
       .container{max-width:1120px;margin:24px auto;padding:0 16px}
       .settings-intro h1{margin:0 0 6px;font-size:20px;color:var(--heading)}
       .settings-intro p{margin:0 0 16px;color:var(--muted);font-size:14px}
-      .settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+      .settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
       .settings-subcard{background:var(--appBgGlass);border:1px solid var(--border);border-radius:12px;padding:16px}
       .settings-subcard h2{margin:0 0 10px;font-size:16px;color:var(--heading);display:flex;align-items:center;gap:8px}
       #workspace-nav a {
@@ -41,15 +41,14 @@
       .modal{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;color:var(--text)}
       .btn{appearance:none;border:1px solid var(--btnBorder);background:var(--btnBg);color:var(--btnText);border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600}
     </style>
+    <link rel="stylesheet" href="/status/mobile-workspace.css?v=4">
+    <link rel="stylesheet" href="/status/workspace-surfaces.css?v=5">
+    <script defer src="/status/workspace-toolbar.js"></script>
   </head>
   <body data-page="settings">
     <script>window.addEventListener('DOMContentLoaded', function(){ try{ window.DTP && DTP.attachHeader && DTP.attachHeader('settings'); }catch{} try{ window.DTP && DTP.attachCalliope && DTP.attachCalliope(); }catch{} try{ window.DTP && DTP.initTheme && DTP.initTheme(); }catch{} });</script>
     <header style="display:none"></header>
     <main class="container">
-      <div class="settings-intro">
-        <h1>Settings</h1>
-        <p>Notifications, logging, and automatic route scans. These controls stay on this page.</p>
-      </div>
       <section class="card" id="settingsCard" aria-labelledby="settingsTitle">
         <h2 id="settingsTitle" class="card-title" hidden>Settings</h2>
         <div class="settings-grid">
@@ -58,14 +57,10 @@
               <span title="Desktop notifications for route health changes"><i data-lucide="bell" stroke-width="2.5" style="width:20px;height:20px;"></i> Notifications</span>
             </h2>
             <div id="notificationsServiceStatus" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 32px;">
-              <span id="notificationsServiceText" style="flex: 1; font-size: 13px; color: var(--muted);">Checking...</span>
-              <div style="display: flex; gap: 6px; align-items: center;">
-                <div class="chip" id="notificationsServiceChip" style="cursor: pointer; user-select: none; font-size: 13px; padding: 8px 14px;">
-                  <span>Loading...</span>
-                </div>
-                <div class="chip" id="notificationsLogsChip" style="cursor: pointer; user-select: none; display: none; font-size: 13px; padding: 8px 14px;" title="View notification logs">
-                  <span>Logs</span>
-                </div>
+              <span id="notificationsServiceText" >Checking...</span>
+              <div class="notification-actions">
+                <button type="button" class="btn chip" id="notificationsServiceChip" disabled>Loading…</button>
+                <button type="button" class="btn chip" id="notificationsLogsChip" style="display:none" aria-label="View notification logs" disabled>Logs</button>
               </div>
             </div>
           </div>
@@ -74,8 +69,9 @@
           </div>
         </div>
       </section>
+      <footer class="workspace-credits"><a href="https://www.figma.com/community/file/1166831539721848736" target="_blank" rel="noopener noreferrer">Solar icons by 480 Design</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></footer>
     </main>
-    <script src="/status/monitoring-settings.v231-6b5ddbce9f52.js"></script>
+    <script src="/status/monitoring-settings.v232-483ce9469a46.js"></script>
     <script src="/status/settings-page.js"></script>
   </body>
 </html>

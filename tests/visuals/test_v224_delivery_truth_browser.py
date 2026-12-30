@@ -75,7 +75,7 @@ class DeliveryTruth(unittest.TestCase):
         page.screenshot(path=str(Path(CAPTURE) / name), full_page=False)
 
     def test_mixed_observation_names_both_targets_and_keeps_diagnose(self):
-        page = self.session.open("/status/status.html", 1280, 900, "light")
+        page = self.session.open("/status/status.html?view=technical", 1280, 900, "light")
         page.wait_for_selector(".app-card", timeout=8000)
         card = page.locator(".app-card", has_text="delta tunnel")
         text = card.inner_text()
@@ -91,12 +91,12 @@ class DeliveryTruth(unittest.TestCase):
         self.assertNotIn("Reported reachable", text)
         self._shot(page, "SOURCE_RECONSTRUCTED_PREVIEW-v224-mixed-desktop-light.png")
         self.session.close_page()
-        dark = self.session.open("/status/status.html", 390, 844, "dark")
+        dark = self.session.open("/status/status.html?view=technical", 390, 844, "dark")
         dark.wait_for_selector(".app-card", timeout=8000)
         self._shot(dark, "SOURCE_RECONSTRUCTED_PREVIEW-v224-mixed-mobile-dark.png")
 
     def test_required_mcp_transport_error_warns_and_keeps_diagnose(self):
-        page = self.session.open("/status/status.html", 1365, 900, "light")
+        page = self.session.open("/status/status.html?view=technical", 1365, 900, "light")
         page.wait_for_selector(".app-card", timeout=8000)
         card = page.locator(".app-card", has_text="mcp app")
         text = card.inner_text()
@@ -109,14 +109,14 @@ class DeliveryTruth(unittest.TestCase):
         self.assertIn("transport problem", card.inner_text())
 
     def test_unsafe_route_has_no_open_anchor(self):
-        page = self.session.open("/status/status.html", 1280, 900, "dark")
+        page = self.session.open("/status/status.html?view=technical", 1280, 900, "dark")
         page.wait_for_selector(".app-card", timeout=8000)
         card = page.locator(".app-card", has_text="//evil.example/app")
         self.assertEqual(card.locator("a", has_text="Open").count(), 0)
         self.assertIn("//evil.example/app", card.inner_text())
 
     def test_lookup_reaches_a_route_outside_the_grouped_window(self):
-        page = self.session.open("/status/status.html", 1280, 900, "light")
+        page = self.session.open("/status/status.html?view=technical", 1280, 900, "light")
         found = page.evaluate(
             """() => {
               const metadata = {};
@@ -141,7 +141,7 @@ class DeliveryTruth(unittest.TestCase):
 
 
     def test_application_workspace_surfaces_exact_integration_and_honors_target_filters(self):
-        page = self.session.open("/status/status.html", 1365, 900, "light")
+        page = self.session.open("/status/status.html?view=technical", 1365, 900, "light")
         page.wait_for_selector(".app-card", timeout=8000)
         card = page.locator(".app-card", has_text="mcp app")
         self.assertIn("/mcp-app/mcp", card.locator(".app-card-issue").inner_text(timeout=1000))
@@ -167,7 +167,7 @@ class DeliveryTruth(unittest.TestCase):
         self.assertEqual(self.session.external(), [])
 
     def test_attention_order_survives_masonry_and_workspace_is_accessible(self):
-        page = self.session.open("/status/status.html", 1365, 900, "light")
+        page = self.session.open("/status/status.html?view=technical", 1365, 900, "light")
         page.wait_for_selector(".app-card", timeout=8000)
         page.wait_for_timeout(500)
         first = page.locator(".app-card").first
@@ -188,7 +188,7 @@ class DeliveryTruth(unittest.TestCase):
 
 
     def test_historical_conflict_summary_keeps_application_actions_in_the_desktop_first_fold(self):
-        page = self.session.open("/status/status.html", 1365, 900, "light")
+        page = self.session.open("/status/status.html?view=technical", 1365, 900, "light")
         page.wait_for_selector(".app-card", timeout=8000)
         page.wait_for_timeout(250)
         conflict = page.locator("#conflictCard")
