@@ -55,6 +55,43 @@ def audit(body, *, status):
     }
 
 
+ROUTES = ("/alpha-web/", "/beta-api/")
+NO_CHANGE = "This check did not change anything."
+NOT_ASKED = "No model was asked about this check, so no cause is suggested."
+NOT_USABLE = "A model answer was attempted but was refused or unavailable. No cause is shown."
+
+
+def audit(body, *, status):
+    """Same codes and ok values as utils/rc2-secure-http-audit.cjs, without httpStatus."""
+    if not isinstance(body, dict) or sorted(body) != ["timeout", "url", "wait"]:
+        return 400, {"ok": False, "code": "INVALID_AUDIT_TARGET"}
+    route = next((item for item in ROUTES if str(body.get("url", "")).endswith(item)), None)
+    if route is None:
+        return 400, {"ok": False, "code": "INVALID_AUDIT_TARGET"}
+    flags = {
+        "report": None,
+        "routeModified": False,
+        "productionChangeAuthorized": False,
+        "liveAttested": False,
+        "ownerUatApproved": False,
+    }
+    summary = {
+        "mode": "LOCAL_HTTP_HEAD_ONLY",
+        "browserAudited": False,
+        "healingPerformed": False,
+        "redirectFollowed": False,
+    }
+    if status is None:
+        return 503, {"ok": False, "code": "LOCAL_HTTP_PROBE_UNAVAILABLE", "summary": summary, **flags}
+    success = 200 <= status < 300
+    return 200, {
+        "ok": success,
+        "code": "LOCAL_HTTP_OK" if success else "LOCAL_HTTP_NOT_GREEN",
+        "summary": {**summary, "route": route, "status": status, "reachable": success},
+        **flags,
+    }
+
+
 class IntelligentRecoveryBrowser(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

@@ -113,9 +113,7 @@
     return sync;
   }
 
-  const route = document.getElementById('auditRoute');
   const preset = document.getElementById('routePreset');
-  enhanceChoice(route);
   const syncPreset = enhanceChoice(preset);
   document.getElementById('routeModal').addEventListener('pierloom:restore-draft', syncPreset);
 })();
