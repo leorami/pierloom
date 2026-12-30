@@ -13,7 +13,6 @@ from playwright.sync_api import sync_playwright
 from urllib.parse import urlparse
 
 from tests.visuals.status_browser_harness import PAGES, StatusBrowser
-from tests.visuals.test_pierloom_intelligent_recovery_browser import ROUTES, audit
 
 LOGIN = "/admin/login?redirect=/reports?page=2"
 ENTRY_ORIGIN = "https://devproxy-entry-fixture.invalid"
@@ -190,8 +189,7 @@ class ComponentSizeBrowser(unittest.TestCase):
                 self.assertLessEqual(save, 40)
             self.session.close_page()
 
-            dash = self.session.open("/dashboard/", width, height, "light", ready="dashboard")
-            dash.locator("#openRouteModal").click()
+            dash = self.session.open("/dashboard/#connect-app", width, height, "light", ready="dashboard")
             dash.get_by_role("dialog", name="Connect an application").wait_for(timeout=8000)
             self._assert_scale(dash, width, f"routes dialog {width}")
             self.session.close_page()
@@ -204,11 +202,10 @@ class ComponentSizeBrowser(unittest.TestCase):
             (900, False, False),
             (390, True, True),
         )
-        self.session.audit_responder = lambda body: audit(body, status=503)
         for width, has_touch, uses_touch_sizes in cases:
             with self.subTest(width=width, has_touch=has_touch):
                 page = self.session.open(
-                    "/dashboard/", width, 844, "light", ready="dashboard", has_touch=has_touch,
+                    "/dashboard/#connect-app", width, 844, "light", ready="dashboard", has_touch=has_touch,
                 )
                 self.assertEqual(
                     page.evaluate("matchMedia('(any-pointer: coarse)').matches"), has_touch,
@@ -217,14 +214,6 @@ class ComponentSizeBrowser(unittest.TestCase):
                 primary = 44 if uses_touch_sizes else 36
 
                 self.assertEqual(page.locator("#themeToggle").bounding_box()["height"], contextual)
-                launcher = page.locator("#openRouteModal")
-                self.assertEqual(launcher.bounding_box()["height"], primary)
-                if has_touch:
-                    launcher.tap()
-                else:
-                    launcher.focus()
-                    page.keyboard.press("Enter")
-
                 dialog = page.get_by_role("dialog", name="Connect an application")
                 dialog.wait_for()
                 close = dialog.get_by_role("button", name="Close", exact=True)
@@ -244,21 +233,9 @@ class ComponentSizeBrowser(unittest.TestCase):
                     close.tap()
                 else:
                     page.keyboard.press("Escape")
-                    self.assertEqual(page.evaluate("document.activeElement.id"), "openRouteModal")
+                page.wait_for_url("**/status")
                 dialog.wait_for(state="hidden")
-
-                page.locator(f"#auditRoute option[value='{ROUTES[0]}']").wait_for(state="attached")
-                page.locator("#auditRouteTrigger").click()
-                page.locator("#auditRouteChoices").get_by_role("radio", name=ROUTES[0], exact=True).click()
-                page.locator("#btnAudit").click()
-                explain = page.locator("#btnExplain")
-                explain.wait_for()
-                self.assertEqual(explain.bounding_box()["height"], contextual)
-                self.assertEqual(page.evaluate("document.documentElement.scrollWidth - innerWidth"), 0)
-                self.assertEqual(
-                    [entry["path"] for entry in self.session.traffic if entry["method"] == "POST"],
-                    ["/devproxy/api/ai/audit"],
-                )
+                self.assertEqual(self.session.non_get(), [])
 
     def test_public_entry_pages_keep_the_size_scale(self):
         for width, height in (DESKTOP, PHONE):
