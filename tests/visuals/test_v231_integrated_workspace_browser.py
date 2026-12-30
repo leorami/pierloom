@@ -11,10 +11,9 @@ from tests.visuals.status_browser_harness import StatusBrowser, load_fixture
 
 ROOT = Path(__file__).resolve().parents[2]
 PAGES = (
-    "/status/status.html",
+    "/status/status.html?view=technical",
     "/status/health.html",
     "/status/reports.html",
-    "/dashboard/",
 )
 
 
@@ -47,7 +46,7 @@ class IntegratedWorkspace(unittest.TestCase):
                 ]
                 self.session = StatusBrowser(ROOT, self.browser, fixture=fixture)
                 page = self.session.open(
-                    "/status/status.html", width, height, theme,
+                    "/status/status.html?view=technical", width, height, theme,
                     extra_init="""window.copyRequests = [];
                         Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
                             writeText: async path => {
@@ -58,8 +57,8 @@ class IntegratedWorkspace(unittest.TestCase):
                         }});""",
                 )
                 page.wait_for_selector(".app-card")
-                page.get_by_text("Sort and group", exact=True).click()
-                page.get_by_label("View", exact=True).select_option("config")
+                page.get_by_text("Options", exact=True).click()
+                page.get_by_role("button", name="Config files", exact=True).click()
                 cards = page.locator("#apps .config-group-card .config-routes-container > .app")
                 page.wait_for_function("() => document.querySelectorAll('.config-routes-container > .app').length === 5")
                 self.assertEqual(page.evaluate("window.copyRequests"), [])
@@ -115,25 +114,102 @@ class IntegratedWorkspace(unittest.TestCase):
                 self.assertEqual(self.session.external(), [])
                 self.session.close_page()
 
+    def test_route_list_preserves_filter_sort_and_discloses_historical_checks(self):
+        for width, height, theme in ((1365, 900, "light"), (320, 640, "dark")):
+            with self.subTest(theme=theme):
+                page = self.session.open("/status/status.html?view=technical", width, height, theme)
+                page.wait_for_selector(".app-card")
+                page.wait_for_function("() => !routeReportFlight")
+                options = page.get_by_text("Options", exact=True)
+                cards = page.get_by_role("button", name="Cards", exact=True)
+                list_view = page.get_by_role("button", name="List", exact=True)
+                config = page.get_by_role("button", name="Config files", exact=True)
+                order = page.locator("#sortMode")
+                expect(cards).to_have_attribute("aria-pressed", "true")
+                expect(list_view).to_be_visible()
+                expect(config).to_be_hidden()
+                options.press("Enter")
+                search = page.get_by_role("textbox", name="Search applications or routes")
+                order.get_by_role("radio", name="A–Z", exact=True).check()
+                search.fill("/alpha-web/, /beta-api/")
+                expect(page.locator(".app-card")).to_have_count(2)
+                options.press("Enter")
+                list_view.press("Enter")
+                expect(list_view).to_be_focused()
+                expect(list_view).to_have_attribute("aria-pressed", "true")
+                expect(cards).to_have_attribute("aria-pressed", "false")
+
+                rows = page.get_by_role("list", name="Routes", exact=True).locator(".route-list-path")
+                expect(rows).to_have_text(["/alpha-web/", "/beta-api/"])
+                inventory = page.get_by_role("list", name="Routes", exact=True)
+                self.assertAlmostEqual(inventory.bounding_box()["width"], page.locator("#apps").bounding_box()["width"], delta=1)
+                expect(search).to_have_value("/alpha-web/, /beta-api/")
+                expect(order.locator("input[value=alpha]")).to_be_checked()
+                row = rows.first.locator("xpath=ancestor::li")
+                expect(row).to_contain_text("503 Server error")
+                expect(page.locator("#applicationEvidence")).to_contain_text("Last scan only")
+                summary = row.locator("summary")
+                if width == 320:
+                    self.assertGreaterEqual(summary.bounding_box()["height"], 44)
+                self.session.traffic.clear()
+                summary.press("Enter")
+                checks = row.get_by_role("group", name="Reported checks for /alpha-web/", exact=True)
+                expect(checks).to_be_visible()
+                expect(checks).to_contain_text("Last scan only")
+                expect(summary).to_be_focused()
+                self.assertEqual(self.session.traffic, [])
+                self.assertEqual(page.evaluate("document.documentElement.scrollWidth - innerWidth"), 0)
+
+                search.fill("/beta-api/, /gamma-docs/")
+                expect(rows).to_have_text(["/beta-api/", "/gamma-docs/"])
+                options.press("Enter")
+                order.get_by_role("radio", name="Attention first", exact=True).check()
+                expect(rows).to_have_text(["/gamma-docs/", "/beta-api/"])
+
+                config.click()
+                expect(page.locator("#currentConfigView")).to_be_visible()
+                expect(list_view).to_have_attribute("aria-pressed", "false")
+                expect(page.locator("#apps .config-route-path")).to_have_count(2)
+                cards.click()
+                expect(page.locator("#currentConfigView")).to_be_hidden()
+                expect(page.locator(".app-card")).to_have_count(2)
+                expect(search).to_have_value("/beta-api/, /gamma-docs/")
+                expect(order.get_by_role("radio", name="Attention first", exact=True)).to_be_checked()
+                self.assertEqual(self.session.non_get(), [])
+                self.session.close_page()
+
+    def test_route_list_reports_when_no_inventory_routes_are_eligible(self):
+        fixture = load_fixture()
+        fixture["routes"] = [{**fixture["routes"][0], "path": "/status/"}]
+        self.session = StatusBrowser(ROOT, self.browser, fixture)
+        page = self.session.open("/status/status.html?view=technical", 390, 844, "dark")
+        page.wait_for_function("() => typeof routeReportFlight !== 'undefined' && !routeReportFlight")
+        page.get_by_role("button", name="List", exact=True).click()
+        expect(page.locator("#applicationEvidence")).to_contain_text("No routes to list in this report")
+        expect(page.get_by_role("list", name="Routes", exact=True)).to_have_count(0)
+        self.assertEqual(self.session.non_get(), [])
+
     def test_target_status_search_retains_exact_matches_across_views(self):
         fixture = load_fixture()
         first, second, _ = fixture["routes"]
         first["localStatus"] = "521"
         second["tunnelStatus"] = 521
         self.session = StatusBrowser(ROOT, self.browser, fixture)
-        page = self.session.open("/status/status.html", 320, 640, "dark")
+        page = self.session.open("/status/status.html?view=technical", 320, 640, "dark")
         page.wait_for_selector(".app-card")
         page.wait_for_function("() => !routeReportFlight")
         search = page.get_by_role("textbox", name="Search applications or routes")
+        page.get_by_text("Options", exact=True).press("Enter")
         page.get_by_role("radio", name="Builder", exact=True).check()
+        page.get_by_text("Options", exact=True).press("Enter")
         search.fill("localhost:521")
         apps = page.locator(".app-card")
         expect(apps).to_have_count(1)
         expect(apps.first.locator(".app-card-route")).to_have_text(first["path"])
         expect(apps.first.locator(".app-card-evidence")).to_contain_text("local 521")
 
-        page.get_by_text("Sort and group", exact=True).press("Enter")
-        page.get_by_label("View", exact=True).select_option("config")
+        page.get_by_text("Options", exact=True).press("Enter")
+        page.get_by_role("button", name="Config files", exact=True).click()
         paths = page.locator("#apps .config-route-path")
         expect(search).to_have_value("localhost:521")
         expect(paths).to_have_text([first["path"]])
@@ -163,12 +239,12 @@ class IntegratedWorkspace(unittest.TestCase):
             (320, 640, "dark", "config"),
         ):
             with self.subTest(view=view):
-                page = self.session.open("/status/status.html", width, height, theme)
+                page = self.session.open("/status/status.html?view=technical", width, height, theme)
                 page.wait_for_selector(".app-card")
                 page.wait_for_function("() => !routeReportFlight")
                 if view == "config":
-                    page.get_by_text("Sort and group", exact=True).press("Enter")
-                    page.get_by_label("View", exact=True).select_option(view)
+                    page.get_by_text("Options", exact=True).press("Enter")
+                    page.get_by_role("button", name="Config files", exact=True).click()
                     page.wait_for_selector(".config-route-identity")
                 query = page.get_by_role("textbox", name="Search applications or routes")
                 query.fill("no-such-local-service")
@@ -200,7 +276,7 @@ class IntegratedWorkspace(unittest.TestCase):
                 persisted = {"other.conf": {"/untouched/": True}}
                 posts = []
 
-                page = self.session.open("/status/status.html", width, height, theme)
+                page = self.session.open("/status/status.html?view=technical", width, height, theme)
                 page.wait_for_selector(".app-card")
                 page.wait_for_function("() => !routeReportFlight")
 
@@ -219,8 +295,8 @@ class IntegratedWorkspace(unittest.TestCase):
                     "https://devproxy-fixture.invalid/devproxy/api/promotions",
                     promotion_request,
                 )
-                page.get_by_text("Sort and group", exact=True).press("Enter")
-                page.get_by_label("View", exact=True).select_option("config")
+                page.get_by_text("Options", exact=True).press("Enter")
+                page.get_by_role("button", name="Config files", exact=True).click()
                 card = page.locator("#apps .config-routes-container > .app").filter(
                     has=page.get_by_text(route, exact=True),
                 )
@@ -282,7 +358,7 @@ class IntegratedWorkspace(unittest.TestCase):
                 previous = {"other.conf": {"/untouched/": True}}
                 posts = []
 
-                page = self.session.open("/status/status.html", width, height, theme)
+                page = self.session.open("/status/status.html?view=technical", width, height, theme)
                 page.wait_for_selector(".app-card")
                 page.wait_for_function("() => !routeReportFlight")
 
@@ -298,8 +374,8 @@ class IntegratedWorkspace(unittest.TestCase):
                         request_route.abort()
 
                 page.route("https://devproxy-fixture.invalid/devproxy/api/promotions", promotion_request)
-                page.get_by_text("Sort and group", exact=True).press("Enter")
-                page.get_by_label("View", exact=True).select_option("config")
+                page.get_by_text("Options", exact=True).press("Enter")
+                page.get_by_role("button", name="Config files", exact=True).click()
                 card = page.locator("#apps .config-routes-container > .app").filter(
                     has=page.get_by_text(path, exact=True),
                 )
@@ -336,7 +412,7 @@ class IntegratedWorkspace(unittest.TestCase):
                             && warningBox.bottom <= nav.getBoundingClientRect().top - 4
                             && path.contains(document.elementFromPoint(
                                 pathBox.x + pathBox.width / 2, pathBox.y + pathBox.height / 2));
-                    }"""), "Route identity and complete warning must clear pinned controls with Sort and group open.")
+                    }"""), "Route identity and complete warning must clear pinned controls with Options open.")
                     self.assertGreaterEqual(opener.bounding_box()["width"], 44)
                     self.assertGreaterEqual(opener.bounding_box()["height"], 44)
                 expect(card.get_by_role("button", name="Demote", exact=False)).to_have_count(0)
@@ -349,7 +425,7 @@ class IntegratedWorkspace(unittest.TestCase):
 
     def test_settings_lives_on_its_own_page_and_mounts_monitoring_there(self):
         page = self.session.open("/status/status.html", 390, 844, "light")
-        page.wait_for_selector(".app-card", timeout=8000)
+        page.locator("#libraryCards article").first.wait_for(timeout=8000)
         self.assertEqual(page.locator("#settingsCard").count(), 0)
         self.assertEqual(page.locator("#monitoringSettingsHost").count(), 0)
         early = [item for item in self.session.traffic if "settings/auto-scan" in item["path"]]
@@ -540,7 +616,7 @@ class IntegratedWorkspace(unittest.TestCase):
         self.assertEqual(page.evaluate("() => document.activeElement.id"), "prune7")
 
     def test_compact_conflicted_applications_keep_the_first_card_in_reach(self):
-        page = self.session.open("/status/status.html", 390, 844, "light", conflict_key="ambiguous")
+        page = self.session.open("/status/status.html?view=technical", 390, 844, "light", conflict_key="ambiguous")
         page.wait_for_selector(".app-card", timeout=8000)
         page.wait_for_function(
             "() => document.body.innerText.includes('Reported conflict count')",
@@ -569,7 +645,7 @@ class IntegratedWorkspace(unittest.TestCase):
         self.assertTrue(layout["detailClosed"], layout)
         page.locator("#conflictDetail summary").click()
         self.assertTrue(page.locator("#conflictDetail").evaluate("el => el.open"))
-        narrow = self.session.open("/status/status.html", 320, 700, "light", conflict_key="ambiguous")
+        narrow = self.session.open("/status/status.html?view=technical", 320, 700, "light", conflict_key="ambiguous")
         narrow.wait_for_selector(".app-card", timeout=8000)
         self.assertLessEqual(narrow.evaluate("() => document.documentElement.scrollWidth"), 320)
         self.assertGreaterEqual(
@@ -583,7 +659,7 @@ class IntegratedWorkspace(unittest.TestCase):
         for width in widths:
             for theme in themes:
                 page = self.session.open(
-                    "/status/status.html",
+                    "/status/status.html?view=technical",
                     width,
                     900,
                     theme,

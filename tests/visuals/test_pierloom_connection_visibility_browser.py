@@ -62,9 +62,10 @@ class ConnectionVisibilityBrowser(unittest.TestCase):
         return page
 
     def choose(self, page, route):
-        page.locator("#auditRoute").focus()
-        self.assertEqual(page.evaluate("() => document.activeElement && document.activeElement.id"), "auditRoute")
-        page.locator("#auditRoute").select_option(route)
+        page.locator("#auditRouteTrigger").focus()
+        self.assertEqual(page.evaluate("() => document.activeElement && document.activeElement.id"), "auditRouteTrigger")
+        page.locator("#auditRouteTrigger").click()
+        page.locator("#auditRouteChoices").get_by_role("radio", name=route, exact=True).click()
         page.locator("#btnAudit").focus()
         self.assertEqual(page.evaluate("() => document.activeElement && document.activeElement.id"), "btnAudit")
         page.wait_for_function(
@@ -97,7 +98,7 @@ class ConnectionVisibilityBrowser(unittest.TestCase):
             page = self.open(width, height, theme)
             self.choose(page, "/alpha-web/")
             page.keyboard.press("Shift+Tab")
-            self.assertEqual(page.evaluate("() => document.activeElement.id"), "auditRoute")
+            self.assertEqual(page.evaluate("() => document.activeElement.id"), "auditRouteTrigger")
             page.keyboard.press("Tab")
             self.assertEqual(page.evaluate("() => document.activeElement.id"), "btnAudit")
             self.assertEqual(page.locator("#routeConnectionState").inner_text(), "Configured")

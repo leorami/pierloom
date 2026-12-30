@@ -264,11 +264,13 @@ def main() -> None:
             page = session.open("/status/status.html", width, height, theme, ready="header")
             page.wait_for_selector(".app-card", timeout=8000)
             if level != "essentials":
+                page.get_by_text("Options", exact=True).click()
                 page.locator(f"#detailLevel input[value='{level}']").check()
                 page.wait_for_function(
                     "(level) => document.querySelector('#apps').dataset.detailLevel === level",
                     arg=level,
                 )
+                page.get_by_text("Options", exact=True).click()
             page.evaluate("(name) => { document.documentElement.dataset.captureName = name }", name)
             shoot(page, out, source, "/status/status.html", width, height, theme, frames)
             session.close_page()

@@ -24,6 +24,7 @@ PHONE = (390, 844)
 
 MEASURE_JS = """() => {
   const visible = (el) => {
+    if (!el.checkVisibility()) return false;
     const rect = el.getBoundingClientRect();
     const style = getComputedStyle(el);
     return rect.width > 1 && rect.height > 1 && style.visibility !== 'hidden' && style.display !== 'none' && style.opacity !== '0';
@@ -46,6 +47,7 @@ MEASURE_JS = """() => {
   });
   return {
     header: header ? Math.round(header.getBoundingClientRect().height * 10) / 10 : null,
+    workspaceHeader: header?.classList.contains("workspace-header"),
     controls,
     small: small.slice(0, 8),
     overflow: document.documentElement.scrollWidth - window.innerWidth,
@@ -113,7 +115,9 @@ class ComponentSizeBrowser(unittest.TestCase):
         self.assertIsNotNone(state["header"], label)
         self.assertLessEqual(state["overflow"], 1, (label, state["overflow"]))
         self.assertEqual(state["small"], [], (label, state["small"]))
-        if width >= 900:
+        if state["workspaceHeader"]:
+            self.assertEqual(state["header"], 46 if width >= 900 else 49, (label, state["header"]))
+        elif width >= 900:
             self.assertGreaterEqual(state["header"], 50, (label, state["header"]))
             self.assertLessEqual(state["header"], 54, (label, state["header"]))
         else:
@@ -140,7 +144,8 @@ class ComponentSizeBrowser(unittest.TestCase):
         for width, height in (DESKTOP, PHONE):
             for theme in ("light", "dark"):
                 for name, path in PAGES.items():
-                    page = self.session.open(path, width, height, theme)
+                    destination = path + "?view=technical" if name == "status" else path
+                    page = self.session.open(destination, width, height, theme)
                     if name == "status":
                         page.wait_for_selector(".app-card", timeout=8000)
                     self._assert_scale(page, width, f"{name} {width} {theme}")
@@ -148,7 +153,7 @@ class ComponentSizeBrowser(unittest.TestCase):
 
     def test_drawer_dialog_and_settings_keep_the_size_scale(self):
         for width, height in (DESKTOP, PHONE):
-            page = self.session.open(PAGES["status"], width, height, "dark")
+            page = self.session.open(PAGES["status"] + "?view=technical", width, height, "dark")
             page.wait_for_selector(".app-card", timeout=8000)
             page.locator("#calliopeOpen").click()
             page.wait_for_function(
@@ -225,6 +230,8 @@ class ComponentSizeBrowser(unittest.TestCase):
                 close = dialog.get_by_role("button", name="Close", exact=True)
                 close_box = close.bounding_box()
                 self.assertEqual((close_box["width"], close_box["height"]), (contextual, contextual))
+                self.assertEqual(dialog.get_by_role("button", name="Continue", exact=True).bounding_box()["height"], primary)
+                dialog.get_by_role("button", name="Advanced connection settings").click()
                 self.assertEqual(dialog.locator("#btnPreviewRoute").bounding_box()["height"], primary)
                 self.assertEqual(dialog.locator("#routeChecklistNext").bounding_box()["height"], contextual)
                 self.assertTrue(dialog.locator("#btnCreateRoute").is_disabled())
@@ -241,7 +248,8 @@ class ComponentSizeBrowser(unittest.TestCase):
                 dialog.wait_for(state="hidden")
 
                 page.locator(f"#auditRoute option[value='{ROUTES[0]}']").wait_for(state="attached")
-                page.locator("#auditRoute").select_option(ROUTES[0])
+                page.locator("#auditRouteTrigger").click()
+                page.locator("#auditRouteChoices").get_by_role("radio", name=ROUTES[0], exact=True).click()
                 page.locator("#btnAudit").click()
                 explain = page.locator("#btnExplain")
                 explain.wait_for()

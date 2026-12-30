@@ -78,6 +78,8 @@ test('historical server errors stay observations from that scan',()=>{
   assert.doesNotMatch(fn,/upstream service issue/);
   assert.match(fn,/textContent = 'Last scan only'/);
   assert.match(fn,/textContent = ', from the last scan'/);
-  assert.match(fn,/server: \['Server error', 'err'\]/);
-  assert.match(fn,/none: \['No response', 'warn'\]/);
+  const phrases=region('const ROUTE_REPORT_PHRASES = {','function addStatusChips');
+  assert.match(fn,/const phrase = ROUTE_REPORT_PHRASES\[view.kind\]/);
+  assert.match(phrases,/server: \['Server error', 'err'\]/);
+  assert.match(phrases,/none: \['No response', 'warn'\]/);
 });

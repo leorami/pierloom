@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 HEADER_LIMIT_PX = 128
 CONTROL_MIN_PX = 44
 NAV_LABELS = ("Apps", "Health", "Reports", "Routes", "Settings")
-TOOL_IDS = ("reloadConfigs", "viewToggle", "themeToggle", "calliopeOpen")
+TOOL_IDS = ("reloadConfigs", "themeToggle", "calliopeOpen")
 
 
 class StatusUxBrowser(unittest.TestCase):
@@ -36,7 +36,7 @@ class StatusUxBrowser(unittest.TestCase):
         self.session.close_page()
 
     def test_visible_refresh_rereads_the_last_scan_once_and_interprets(self):
-        page = self.session.open(PAGES["status"], 1365, 900, "light")
+        page = self.session.open(PAGES["status"] + "?view=technical", 1365, 900, "light")
         self._wait_status(page)
         button = page.locator("body > header #reloadConfigs")
         title = button.get_attribute("title") or ""
@@ -61,7 +61,7 @@ class StatusUxBrowser(unittest.TestCase):
         self.assertEqual(page.evaluate("() => performance.getEntriesByType('navigation').length"), 1)
 
     def test_fast_double_click_rereads_the_report_once(self):
-        page = self.session.open(PAGES["status"], 1365, 900, "dark")
+        page = self.session.open(PAGES["status"] + "?view=technical", 1365, 900, "dark")
         self._wait_status(page)
         self.session.traffic.clear()
         page.evaluate(
@@ -81,7 +81,7 @@ class StatusUxBrowser(unittest.TestCase):
             for theme in ("light", "dark"):
                 for conflict_key in ("ambiguous", "decoded"):
                     page = self.session.open(
-                        PAGES["status"], width, 844, theme, conflict_key=conflict_key,
+                        PAGES["status"] + "?view=technical", width, 844, theme, conflict_key=conflict_key,
                     )
                     self._wait_status(page)
                     page.locator("#conflictCard").scroll_into_view_if_needed()
@@ -101,7 +101,7 @@ class StatusUxBrowser(unittest.TestCase):
                 for name in ("status", "health", "reports"):
                     page = self.session.open(PAGES[name], width, height, theme)
                     if name == "status":
-                        self._wait_status(page)
+                        page.locator("#libraryCards article").first.wait_for()
                     header_height = page.evaluate(
                         "() => document.querySelector('body > header').getBoundingClientRect().height"
                     )
@@ -124,7 +124,7 @@ class StatusUxBrowser(unittest.TestCase):
                     self.assertEqual(cramped, [], f"{name} {width} {theme} {cramped}")
 
     def test_desktop_header_stays_one_row_and_conflict_actions_stay_on_the_title_row(self):
-        page = self.session.open(PAGES["status"], 1365, 900, "light")
+        page = self.session.open(PAGES["status"] + "?view=technical", 1365, 900, "light")
         self._wait_status(page)
         layout = page.evaluate(
             """() => {

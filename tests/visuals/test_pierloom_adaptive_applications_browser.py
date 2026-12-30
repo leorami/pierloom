@@ -113,9 +113,10 @@ class AdaptiveApplications(unittest.TestCase):
     def open(self, fixture, width, height, theme, extra_init=""):
         self.session = StatusBrowser(ROOT, self.browser, fixture)
         page = self.session.open(
-            "/status/status.html", width, height, theme, extra_init=extra_init
+            "/status/status.html?view=technical", width, height, theme, extra_init=extra_init
         )
         page.wait_for_selector(".app-card", timeout=8000)
+        page.get_by_text("Options", exact=True).click()
         return page
 
     def test_child_warning_opens_the_exact_reported_checks_without_a_new_read(self):
@@ -138,6 +139,10 @@ class AdaptiveApplications(unittest.TestCase):
                 path_row = card.locator(".app-route-issue").filter(has_text=second)
                 action = path_row.get_by_role("button", name="View reported checks", exact=True)
                 expect(action).to_be_visible(timeout=2500)
+                expect(path_row.locator("code")).to_have_text(second)
+                expect(path_row.locator('svg[aria-hidden="true"]').first).to_be_visible()
+                expect(action).to_have_accessible_description("Route " + second + " · local 502")
+                self.assertLessEqual(path_row.locator(".app-route-type").bounding_box()["width"], 1)
                 self.assertEqual(card.get_by_role("button", name="View reported checks", exact=True).count(), 2)
                 if width == 320:
                     self.assertGreaterEqual(action.bounding_box()["height"], 44)
@@ -203,14 +208,13 @@ class AdaptiveApplications(unittest.TestCase):
             self.assertGreater(page.locator(".app-card").first.locator("details[open]").count(), 0)
             self.assertTrue(page.locator(".app-card").first.locator(".app-card-issue").is_visible())
 
-        page.locator(".app-secondary-controls > summary").click()
-        page.locator("#sortMode").select_option("alpha")
+        page.locator("#sortMode input[value=alpha]").check()
         page.wait_for_timeout(200)
         ordered = [card["name"] for card in inventory(page)]
         self.assertEqual(ordered, ["alpha web", "beta api", "gamma docs"])
         page.locator("#detailLevel input[value='builder']").check()
         page.wait_for_function("() => document.querySelector('#apps').dataset.detailLevel === 'builder'")
-        self.assertEqual(page.locator("#sortMode").input_value(), "alpha")
+        self.assertTrue(page.locator("#sortMode input[value=alpha]").is_checked())
         self.assertEqual([card["name"] for card in inventory(page)], ordered)
 
         page.locator("#routeFilter").fill("beta")
@@ -255,6 +259,9 @@ class AdaptiveApplications(unittest.TestCase):
             self.assertIn("Transport problem", health.inner_text())
             self.assertTrue(health.inner_text().startswith("Older scan:"))
             self.assertEqual(health.get_attribute("data-attention"), "stale")
+            expect(health).to_have_attribute("data-observation", "transport")
+            expect(health.locator('svg[aria-hidden="true"]')).to_have_count(1)
+            expect(page.locator('#workspace-nav .workspace-bottom-link svg[aria-hidden="true"]')).to_have_count(5)
             self.assertNotIn("Down", health.inner_text())
             self.assertNotIn("Healthy", health.inner_text())
             issue = page.locator(".app-card", has_text="alpha web").locator(".app-card-issue")

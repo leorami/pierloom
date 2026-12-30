@@ -30,12 +30,11 @@
 <style>
 :host{display:block;min-width:0;color:var(--text,#15243d);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;container-type:inline-size}
 *,*::before,*::after{box-sizing:border-box}
-.panel{--ms-paper:#fff;--ms-ink:#15243d;--ms-muted:#52637b;--ms-line:#dce3ed;--ms-surface:#f7f9fc;--ms-accent:#255cc2;--ms-on:#fff;--ms-tint:#edf3ff;--ms-warn:#79521a;--ms-warn-bg:#fff4df;--ms-bad:#9b2834;--ms-bad-bg:#fff0f1;color:var(--ms-ink);background:var(--ms-paper);border:1px solid var(--ms-line);border-radius:12px;padding:16px;min-width:0}
-@media(prefers-color-scheme:dark){.panel{--ms-paper:#15233a;--ms-ink:#eef4ff;--ms-muted:#b7c5db;--ms-line:#30435e;--ms-surface:#0d1729;--ms-accent:#6aa6ff;--ms-on:#10203b;--ms-tint:#203b62;--ms-warn:#f9cf87;--ms-warn-bg:#3b3025;--ms-bad:#ffbfc4;--ms-bad-bg:#392330}}
-:host-context(html[data-theme="light"]) .panel{--ms-paper:#fff;--ms-ink:#15243d;--ms-muted:#52637b;--ms-line:#dce3ed;--ms-surface:#f7f9fc;--ms-accent:#255cc2;--ms-on:#fff;--ms-tint:#edf3ff;--ms-warn:#79521a;--ms-warn-bg:#fff4df;--ms-bad:#9b2834;--ms-bad-bg:#fff0f1}
-:host-context(html[data-theme="dark"]) .panel{--ms-paper:#15233a;--ms-ink:#eef4ff;--ms-muted:#b7c5db;--ms-line:#30435e;--ms-surface:#0d1729;--ms-accent:#6aa6ff;--ms-on:#10203b;--ms-tint:#203b62;--ms-warn:#f9cf87;--ms-warn-bg:#3b3025;--ms-bad:#ffbfc4;--ms-bad-bg:#392330}
+.panel{--ms-paper:#fff;--ms-ink:#15243d;--ms-muted:#52637b;--ms-line:#6c819c;--ms-surface:#f7f9fc;--ms-accent:#255cc2;--ms-on:#fff;--ms-tint:#edf3ff;--ms-warn:#79521a;--ms-warn-bg:#fff4df;--ms-bad:#9b2834;--ms-bad-bg:#fff0f1;color:var(--ms-ink);background:var(--ms-paper);border:1px solid var(--ms-line);border-radius:12px;padding:16px;min-width:0}
+@media(prefers-color-scheme:dark){.panel{--ms-paper:#15233a;--ms-ink:#eef4ff;--ms-muted:#b7c5db;--ms-line:#748baa;--ms-surface:#0d1729;--ms-accent:#6aa6ff;--ms-on:#10203b;--ms-tint:#203b62;--ms-warn:#f9cf87;--ms-warn-bg:#3b3025;--ms-bad:#ffbfc4;--ms-bad-bg:#392330}}
+:host-context(html[data-theme="light"]) .panel{--ms-paper:#fff;--ms-ink:#15243d;--ms-muted:#52637b;--ms-line:#6c819c;--ms-surface:#f7f9fc;--ms-accent:#255cc2;--ms-on:#fff;--ms-tint:#edf3ff;--ms-warn:#79521a;--ms-warn-bg:#fff4df;--ms-bad:#9b2834;--ms-bad-bg:#fff0f1}
+:host-context(html[data-theme="dark"]) .panel{--ms-paper:#15233a;--ms-ink:#eef4ff;--ms-muted:#b7c5db;--ms-line:#748baa;--ms-surface:#0d1729;--ms-accent:#6aa6ff;--ms-on:#10203b;--ms-tint:#203b62;--ms-warn:#f9cf87;--ms-warn-bg:#3b3025;--ms-bad:#ffbfc4;--ms-bad-bg:#392330}
 h2,h3,p{margin:0}h2{font-size:16px;letter-spacing:-.035em;line-height:1.25}h3{font-size:15px;line-height:1.3;letter-spacing:-.015em}
-.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ms-accent);margin-bottom:5px}
 .heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .mark{width:32px;height:32px;display:grid;place-items:center;color:var(--ms-accent);background:var(--ms-tint);border-radius:10px;flex:none}
 .mark svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -48,11 +47,15 @@ form{margin-top:19px}
 fieldset{margin:0;border:0;padding:0;min-width:0}
 legend{padding:0;font-size:12px;font-weight:700;color:var(--ms-muted);letter-spacing:.05em;text-transform:uppercase;margin-bottom:4px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;border-bottom:1px solid var(--ms-line);padding:8px 0}
-.row label{display:block;font-weight:650;font-size:14px;line-height:1.35}
+.row label:not(.switch){display:block;font-weight:650;font-size:14px;line-height:1.35}
 .row small{display:block;color:var(--ms-muted);font-size:12px;margin-top:4px;max-width:48ch}
 .switch{display:flex;align-items:center;gap:7px;min-height:32px;cursor:pointer;font-size:13px;font-weight:650}
-input[type=checkbox]{width:22px;height:22px;accent-color:var(--ms-accent);margin:0}
-input[type=number]{width:88px;min-height:36px;max-width:100%;padding:5px 10px;border:1px solid var(--ms-line);background:var(--ms-surface);color:var(--ms-ink);font:inherit;border-radius:9px}
+input[type=checkbox]{appearance:none;display:grid;align-items:center;flex:none;width:42px;height:24px;padding:2px;margin:0;border:1px solid var(--ms-line);border-radius:20px;background:var(--ms-surface);color:var(--ms-line);cursor:inherit}
+input[type=checkbox]::before{content:"";width:16px;height:16px;border-radius:50%;background:currentColor}
+input[type=checkbox]:checked{justify-items:end;border-color:var(--ms-accent);background:var(--ms-accent);color:var(--ms-on)}
+@media(forced-colors:active){input[type=checkbox]{appearance:auto;width:22px;height:22px}input[type=checkbox]::before{display:none}}
+input[type=number]{appearance:textfield;width:88px;min-height:36px;max-width:100%;padding:5px 10px;border:1px solid var(--ms-line);background:var(--ms-surface);color:var(--ms-ink);font:inherit;border-radius:9px}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{appearance:none;margin:0}
 input:disabled{opacity:.65}input[aria-invalid="true"]{border-color:var(--ms-bad)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--ms-accent);outline-offset:3px}
 .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px}
@@ -73,9 +76,9 @@ code{font-size:12px;overflow-wrap:anywhere;background:var(--ms-surface);padding:
 @container(max-width:460px){.panel{padding:16px;border-radius:12px}.evidence{grid-template-columns:1fr;gap:8px;margin-top:15px}.row{gap:8px;padding:12px 0}.actions{display:grid;grid-template-columns:1fr 1fr}.actions .primary,.actions #autoScanRead{grid-column:1/-1}.actions button{padding-inline:8px}h2{font-size:19px}}
 @container(max-width:300px){.row{grid-template-columns:minmax(0,1fr)}.switch{justify-self:start}.actions{grid-template-columns:1fr}}
 </style>
-<section class="panel" aria-labelledby="monitoring-title">
+<section class="panel" part="surface" aria-labelledby="monitoring-title">
   <div class="heading">
-    <div><p class="eyebrow">Monitoring</p><h2 id="monitoring-title">Automatic route scans</h2><p class="lead">Choose how often the proxy checks routes. Changes are saved separately from the running service.</p></div>
+    <div><h2 id="monitoring-title">Automatic route scans</h2><p class="lead">Choose how often the proxy checks routes. Changes are saved separately from the running service.</p></div>
     <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>
   </div>
   <div class="evidence" aria-label="Configuration and runtime evidence">
@@ -86,7 +89,7 @@ code{font-size:12px;overflow-wrap:anywhere;background:var(--ms-surface);padding:
   <form id="autoScanForm" novalidate>
     <fieldset>
       <legend id="autoScanEditLegend">Edit preferences</legend>
-      <div class="row"><div><label for="autoScanEnabled">Automatic route scans</label><small>Check configured routes on a recurring schedule.</small></div><div class="switch"><input id="autoScanEnabled" type="checkbox" disabled><span id="autoScanEnabledLabel">Unknown</span></div></div>
+      <div class="row"><div><label for="autoScanEnabled">Automatic route scans</label><small>Check configured routes on a recurring schedule.</small></div><label for="autoScanEnabled" class="switch"><input id="autoScanEnabled" type="checkbox" role="switch" disabled><span id="autoScanEnabledLabel" aria-hidden="true">Unknown</span></label></div>
       <div class="row"><div><label for="autoScanInterval">Scan interval (seconds)</label><small>Whole seconds, from 5 to 300. Used when scans are enabled.</small></div><input id="autoScanInterval" type="number" inputmode="numeric" min="5" max="300" step="1" aria-describedby="autoScanValidation" disabled></div>
       <p id="autoScanValidation" class="validation" hidden>Enter a whole number from 5 to 300.</p>
     </fieldset>

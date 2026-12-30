@@ -84,7 +84,8 @@ class IntelligentRecoveryBrowser(unittest.TestCase):
     def check(self, page, status, route="/alpha-web/"):
         self.session.audit_responder = lambda body: audit(body, status=status)
         page.wait_for_selector(f"#auditRoute option[value='{route}']", state="attached", timeout=8000)
-        page.locator("#auditRoute").select_option(route)
+        page.locator("#auditRouteTrigger").click()
+        page.locator("#auditRouteChoices").get_by_role("radio", name=route, exact=True).click()
         page.locator("#btnAudit").click()
         self.wait_for_review(page)
 
@@ -165,9 +166,11 @@ class IntelligentRecoveryBrowser(unittest.TestCase):
         page = self.open_dashboard(1365, 900, "light")
         review = page.locator("#routeRecovery")
         self.check(page, 200)
-        page.locator("#auditRoute").select_option("/beta-api/")
+        page.locator("#auditRouteTrigger").click()
+        page.locator("#auditRouteChoices").get_by_role("radio", name="/beta-api/", exact=True).click()
         self.assertFalse(review.is_visible())
-        page.locator("#auditRoute").select_option("/alpha-web/")
+        page.locator("#auditRouteTrigger").click()
+        page.locator("#auditRouteChoices").get_by_role("radio", name="/alpha-web/", exact=True).click()
         self.assertFalse(review.is_visible())
 
         self.check(page, 502, "/beta-api/")
@@ -195,7 +198,8 @@ class IntelligentRecoveryBrowser(unittest.TestCase):
         with page.expect_request("**/devproxy/api/ai/audit"):
             page.locator("#btnAudit").click()
         self.assertFalse(review.is_visible())
-        page.locator("#auditRoute").select_option("/beta-api/")
+        page.locator("#auditRouteTrigger").click()
+        page.locator("#auditRouteChoices").get_by_role("radio", name="/beta-api/", exact=True).click()
         page.wait_for_timeout(50)
         self.assertEqual(len(held), 1)
         status, payload = audit(held[0].request.post_data_json, status=502)
@@ -220,6 +224,7 @@ class IntelligentRecoveryBrowser(unittest.TestCase):
         self.session.create_route_responder = script
         self.check(page, 502)
         page.locator("#openRouteModal").click()
+        page.locator("#setupAdvanced").click()
         page.locator("#routeName").fill("sample-app")
         page.locator("#routeBase").fill("/sample/")
         page.locator("#routeUpstream").fill("http://sample.invalid:3000")
@@ -269,7 +274,7 @@ class IntelligentRecoveryBrowser(unittest.TestCase):
 
         self.session.close_page()
         self.session = StatusBrowser(ROOT, self.browser)
-        page = self.session.open("/status/status.html", 1365, 900, "dark", conflict_key="ambiguous", ready="header")
+        page = self.session.open("/status/status.html?view=technical", 1365, 900, "dark", conflict_key="ambiguous", ready="header")
         page.wait_for_selector("#reviewRouteConflicts")
         self.assertIn("Review 2 route conflicts", page.locator("#reviewRouteConflicts").inner_text())
         with page.expect_response(lambda r: "routes.json" in r.url or "scan-apps-latest.json" in r.url):

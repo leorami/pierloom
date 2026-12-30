@@ -150,13 +150,14 @@
       return;
     }
     subcard.style.display = 'block';
+    serviceChip.disabled = logsChip.disabled = true;
+    serviceChip.onclick = logsChip.onclick = null;
     const bridgeUp = await probeBridgeHealth();
     if (!bridgeUp) {
       statusText.textContent = 'Notifications bridge is not running. Start it locally with: node macos/notifications-bridge.js';
       serviceChip.style.display = 'flex';
       serviceChip.textContent = 'Not running';
-      serviceChip.className = 'chip';
-      serviceChip.onclick = null;
+      serviceChip.className = 'btn chip';
       logsChip.style.display = 'none';
       return;
     }
@@ -165,7 +166,8 @@
       statusText.textContent = 'Notifications bridge is not yet paired. Pair this browser tab before checking status.';
       serviceChip.style.display = 'flex';
       serviceChip.textContent = 'Pair Bridge';
-      serviceChip.className = 'chip ok';
+      serviceChip.className = 'btn chip ok';
+      serviceChip.disabled = false;
       serviceChip.onclick = async function () {
         if (!getBridgeToken(true)) return;
         const verified = await checkServiceStatus();
@@ -183,8 +185,9 @@
     if (isInstalled && isRunning) {
       statusText.innerHTML = '<strong>Running</strong> as background service';
       serviceChip.innerHTML = '<span>Uninstall</span>';
-      serviceChip.className = 'chip warn';
+      serviceChip.className = 'btn chip warn';
       logsChip.style.display = 'flex';
+      serviceChip.disabled = false;
       serviceChip.onclick = async function () {
         const confirmed = await showDialog({
           type: 'confirm',
@@ -205,8 +208,9 @@
     } else {
       statusText.innerHTML = 'Not installed as background service';
       serviceChip.innerHTML = '<span>Install</span>';
-      serviceChip.className = 'chip ok';
+      serviceChip.className = 'btn chip ok';
       logsChip.style.display = 'none';
+      serviceChip.disabled = false;
       serviceChip.onclick = async function () {
         const confirmed = await showDialog({
           type: 'confirm',
@@ -226,6 +230,7 @@
       };
     }
     if ((status.engine && status.engine.logPath) || (status.bridge && status.bridge.logPath)) {
+      logsChip.disabled = false;
       logsChip.onclick = async function () { await showLogsModal(status); };
     }
   }

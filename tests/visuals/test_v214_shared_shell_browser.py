@@ -15,8 +15,8 @@ ROOT = Path(__file__).resolve().parents[2]
 HEADER_LIMIT_PX = 128
 NARROW_HEADER_LIMIT_PX = 144
 CONTROL_MIN_PX = 44
-NAV_LABELS = ("Apps", "Health", "Reports", "Routes", "Settings")
-ICON_TOOLS = ("reloadConfigs", "viewToggle", "themeToggle")
+NAV_LABELS = ("Apps", "Health", "Reports", "Settings")
+ICON_TOOLS = ("reloadConfigs", "themeToggle")
 WIDTHS = (320, 360, 390, 430)
 
 
@@ -73,8 +73,53 @@ class SharedShellBrowser(unittest.TestCase):
                 missing.append({"page": name, id: "calliopeOpen", **calliope})
         self.assertEqual(missing, [])
 
+    def test_workspace_nav_and_brand_are_consistent_across_destinations(self):
+        paths = (("status", "Apps"), ("health", "Health"), ("reports", "Reports"),
+                 ("settings", "Settings"))
+        for width, theme in ((320, "dark"), (374, "dark"), (375, "light"), (390, "light"),
+                             (639, "dark"), (640, "light"), (1365, "dark")):
+            for name, active in paths:
+                with self.subTest(width=width, theme=theme, page=name):
+                    url = PAGES[name]
+                    page = self.session.open(url, width, 844, theme, ready="header")
+                    page.locator("header .workspace-brand").wait_for()
+                    nav = page.get_by_role("navigation", name="Workspace")
+                    self.assertEqual(nav.locator("a span").all_text_contents(), list(NAV_LABELS))
+                    self.assertEqual(nav.locator('a[aria-current="page"] span').inner_text(), active)
+                    symbols = nav.locator("a svg use").evaluate_all(
+                        "(icons) => icons.map(icon => icon.getAttribute('href').split('#').pop())"
+                    )
+                    self.assertEqual(symbols, ["apps", "health", "reports", "settings"])
+                    page.wait_for_function(
+                        "() => [...document.querySelectorAll('#workspace-nav use')].every(icon => icon.getBBox().width > 0)"
+                    )
+                    self.assertTrue(nav.locator("a").evaluate_all(
+                        "(links) => links.every(link => getComputedStyle(link).flexDirection === 'column' && link.getBoundingClientRect().height >= 44)"
+                    ))
+                    self.assertEqual(page.locator("#viewToggle").count(), 0)
+                    brand = page.get_by_role("link", name="Pierloom Apps", exact=True)
+                    self.assertEqual(brand.get_attribute("href"), "/status")
+                    logo = brand.locator("img").bounding_box()
+                    theme_button = page.locator("#themeToggle").bounding_box()
+                    self.assertAlmostEqual(logo["height"], theme_button["height"], delta=1)
+                    self.assertAlmostEqual(logo["width"], theme_button["width"], delta=1)
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width + 1)
+                    if width == 390:
+                        theme_button = page.locator("#themeToggle")
+                        theme_button.click()
+                        expected_theme = "dark" if theme == "light" else "light"
+                        self.assertEqual(page.locator("html").get_attribute("data-theme"), expected_theme)
+                        glyph = theme_button.locator("svg:visible use").get_attribute("href").split("#")[-1]
+                        self.assertEqual(glyph, "sun" if expected_theme == "dark" else "moon")
+                    if name == "status":
+                        order = page.locator("header .header-tools").evaluate(
+                            "tools => [...tools.querySelectorAll('button')].map(button => button.id)"
+                        )
+                        self.assertEqual(order, ["reloadConfigs", "canvasTrigger", "themeToggle", "calliopeOpen"])
+
+
     def test_status_refresh_keeps_the_icon_button_still_and_reads_once(self):
-        page = self.session.open(PAGES["status"], 1365, 900, "light")
+        page = self.session.open(PAGES["status"] + "?view=technical", 1365, 900, "light")
         self._wait_status(page)
         # The status page probes the local notification bridge once it finishes
         # drawing. Let that pre-existing read settle so it is not blamed on refresh.
@@ -246,7 +291,7 @@ class SharedShellBrowser(unittest.TestCase):
         self.assertIn("unknown", page.locator("#targets").inner_text().lower())
 
     def test_dismiss_toast_shows_the_message_rather_than_the_type(self):
-        page = self.session.open(PAGES["status"], 1365, 900, "light")
+        page = self.session.open(PAGES["status"] + "?view=technical", 1365, 900, "light")
         self._wait_status(page)
         page.locator("#conflictAckBtn").click()
         toast = page.locator(".toast").inner_text().strip()
@@ -304,23 +349,17 @@ class SharedShellBrowser(unittest.TestCase):
                 for name in ("status", "health", "reports"):
                     page = self.session.open(PAGES[name], width, 844, theme)
                     if name == "status":
-                        self._wait_status(page)
+                        page.locator("#libraryCards article").first.wait_for()
                     state = page.evaluate(_FIT_JS, {"limit": limit, "min": CONTROL_MIN_PX})
                     if not state["ok"]:
                         problems.append({"page": name, "width": width, "theme": theme, **state})
         self.assertEqual(problems, [])
 
-    def test_dashboard_header_keeps_its_destinations(self):
+    def test_setup_has_no_dashboard_navigation(self):
         html = (ROOT / "dashboard" / "public" / "index.html").read_text(encoding="utf-8")
-        header = html[html.index("<header>"):html.index("</header>")]
-        nav = html[html.index('id="workspace-nav"'):html.index('document.body.classList.add')]
-        for label in NAV_LABELS:
-            self.assertIn(label, nav)
-        self.assertIn('href="/status"', nav)
-        self.assertIn('href="/health"', nav)
-        self.assertIn('href="/reports"', nav)
-        self.assertIn('href="/dashboard/"', nav)
-        self.assertIn('href="/status/settings.html"', nav)
+        header = html[html.index('<header class="workspace-header">'):html.index("</header>")]
+        self.assertNotIn('id="workspace-nav"', html)
+        self.assertIn("location.replace('/status')", html)
         self.assertIn('id="themeToggle"', header)
         self.assertNotIn("attachHeader", header)
         self.assertNotIn("workspace-menu", header)
@@ -477,7 +516,7 @@ _FIT_JS = """({limit, min}) => {
   }
   const nav = document.querySelector('#workspace-nav');
   const labels = [...(nav ? nav.querySelectorAll('a') : [])].map((link) => link.textContent.trim());
-  if (labels.join('|') !== 'Apps|Health|Reports|Routes|Settings') {
+  if (labels.join('|') !== 'Apps|Health|Reports|Settings') {
     problems.push({kind: 'labels', labels});
   }
   const navRect = nav ? nav.getBoundingClientRect() : {top: 0, bottom: 0, left: 0, right: 0};

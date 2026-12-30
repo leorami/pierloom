@@ -44,7 +44,7 @@ class FirstUseRecovery(unittest.TestCase):
     def open(self, routes="report", width=1365, height=900, theme="light", hold=(), clock=False):
         self.session = StatusBrowser(ROOT, self.browser)
         return self.session.open(
-            "/status/status.html", width, height, theme,
+            "/status/status.html?view=technical", width, height, theme,
             routes=routes, ready="header", hold_once=hold, install_clock=clock,
         )
 
@@ -98,7 +98,7 @@ class FirstUseRecovery(unittest.TestCase):
                 self.assertTrue(page.locator("#workspace-nav a[href='/status']").is_visible())
                 self.assertEqual(page.locator("#workspace-nav a[href='/status']").count(), 1)
                 self.assertTrue(page.locator("#routeFilter").is_enabled())
-                self.assertTrue(page.locator("#sortMode").is_enabled())
+                self.assertTrue(page.get_by_role("button", name="List", exact=True).is_enabled())
                 box = retry.bounding_box()
                 self.assertIsNotNone(box, mode)
                 self.assertGreaterEqual(box["y"], 0)
@@ -267,8 +267,8 @@ class FirstUseRecovery(unittest.TestCase):
         expect(search).to_be_focused()
         expect(page.locator(".app-card").first).to_be_visible()
         expect(evidence).to_have_text(prior)
-        page.get_by_text("Sort and group", exact=True).press("Enter")
-        page.get_by_label("View", exact=True).select_option("config")
+        page.get_by_text("Options", exact=True).press("Enter")
+        page.get_by_role("button", name="Config files", exact=True).click()
         expect(page.locator(".config-route-identity").first).to_be_visible()
         expect(evidence).to_have_text(prior)
         self.session.routes_mode = "report"
