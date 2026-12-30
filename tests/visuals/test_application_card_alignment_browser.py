@@ -70,7 +70,7 @@ class ApplicationCardAlignment(unittest.TestCase):
 
     def open(self, width, height, theme):
         self.session = StatusBrowser(ROOT, self.browser, application_fixture())
-        page = self.session.open("/status/status.html", width, height, theme)
+        page = self.session.open("/status/status.html?view=technical", width, height, theme)
         page.wait_for_selector(".app-card", timeout=8000)
         return page
 

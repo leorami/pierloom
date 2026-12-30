@@ -418,7 +418,7 @@ class ConnectContrastBrowser(unittest.TestCase):
         self.assertEqual(script.install_count(), 0)
         self.assertTrue(page.locator("#btnCreateRoute").is_disabled())
         self.assertFalse(consent.is_checked())
-        self.assertEqual(page.locator("#output").inner_text().strip()[:12], "Ready to use")
+        self.assertEqual(page.locator("#output").count(), 0)
 
     def collect(self, page, label, *, check_authority, script):
         failures = []

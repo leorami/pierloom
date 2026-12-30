@@ -204,7 +204,9 @@ function workspaceDestinations(root, commit) {
       immutable: true,
       referenced: referenced.has(source),
     }));
-  const extra = ['status/monitoring-settings.js', 'status/notification-rules.js', 'status/intelligent-recovery.js', 'status/calliope-actions.js', 'status/settings-page.js'].flatMap((component) => (
+  const extra = ['status/monitoring-settings.js', 'status/notification-rules.js', 'status/intelligent-recovery.js', 'status/calliope-actions.js', 'status/settings-page.js',
+    'status/mobile-workspace.css', 'status/workspace-surfaces.css', 'status/workspace-toolbar.js',
+    'status/workspace-choice-picker.js'].flatMap((component) => (
     git(root, ['ls-files', '--', component]) === component
       ? [{
         path: component,
