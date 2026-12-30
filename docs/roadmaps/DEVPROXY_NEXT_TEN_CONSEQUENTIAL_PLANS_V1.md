@@ -1,5 +1,11 @@
 # Dev Tunnel Proxy — ten consequential plans (Origin-style product/engineering program)
 
+## December 30, 2026 · Unified workspace
+
+Applications search and child-route investigation merged (#498). The unified workspace and removal of the separate Routes page are in review (#500). Qualify navigation, exact route identity, and rollback on the canonical workspace before activation.
+
+Evidence: [#498](https://github.com/leorami/pierloom/pull/498), [#500](https://github.com/leorami/pierloom/pull/500).
+
 **Owner direction:** execute the next consequential milestones under CTO-first, GitHub-native, one primary Cursor Engineer-I; source/trust boundaries and owner UAT outrank speed. This is the **priority roadmap**, not authorization to merge, restart live infrastructure, install credentials, publish a package, expose ngrok or spend money.
 
 ## Actual starting truth
