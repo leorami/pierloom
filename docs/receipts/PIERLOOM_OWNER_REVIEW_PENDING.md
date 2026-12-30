@@ -1,0 +1,33 @@
+# Pierloom changes awaiting owner review
+
+Development accepted. Owner review pending. None of these items are OWNER UAT PASS.
+
+Canonical local app: `http://127.0.0.1:8080`
+
+`origin/main` remains `ae549951efdfab20c7ffbf6413b1b73ef1f6bf98`. These branches are local and unmerged. Production was not changed.
+
+## 1. Reports catalog search
+
+- Branch: `cto/pierloom-reports-search-20261230`
+- Worktree: `/private/tmp/pierloom-reports-search-20261230`
+- Receipt: `docs/receipts/PIERLOOM_REPORTS_SEARCH.md`
+- Live: search is active on the canonical Reports page
+- Evidence: health search returned 6 files; `2026-11-03` returned 164 and kept the query on page 2; invalid path query returned 400; report count remained 330,629
+- Risk: directory listing cost remains; retention/deletion was not performed
+- Rollback: restore preimages in `activation-receipt-reports-search-20261230` and restart `dev-proxy-config-api`
+
+## 2. Retired Routes bookmarks return to Apps
+
+- Branch: `cto/pierloom-routes-bookmark-20261230`
+- Commit: `c4297b3ff5711cf469d88d55bb2d956258f40934`
+- Worktree: `/private/tmp/pierloom-routes-bookmark-20261230`
+- Receipt: `docs/receipts/PIERLOOM_ROUTES_BOOKMARK_RETURN.md`
+- Live: signed-in `/routes` and login return from `/routes` land on Apps; `/routes.json` remains JSON
+- Risk: clients that fetched `/routes` as inventory JSON must use `/routes.json`
+- Rollback: restore preimages in `activation-receipt-routes-bookmark-20261230`, `nginx -t`, `nginx -s reload`
+
+## Not done
+
+- Report retention or deletion of the 330,629 saved files
+- Merge of PR 501 or other open pull requests
+- Production deploy
