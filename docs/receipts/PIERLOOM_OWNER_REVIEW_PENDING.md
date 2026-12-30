@@ -9,6 +9,7 @@ Canonical local app: `http://127.0.0.1:8080`
 ## 1. Reports catalog search
 
 - Branch: `cto/pierloom-reports-search-20261230`
+- Commit: `c2452d3c03a2c6e931c162ee01857a7095c4cfdd`
 - Worktree: `/private/tmp/pierloom-reports-search-20261230`
 - Receipt: `docs/receipts/PIERLOOM_REPORTS_SEARCH.md`
 - Live: search is active on the canonical Reports page
