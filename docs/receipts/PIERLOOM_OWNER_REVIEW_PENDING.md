@@ -6,7 +6,18 @@ Canonical local app: `http://127.0.0.1:8080`
 
 `origin/main` remains `ae549951efdfab20c7ffbf6413b1b73ef1f6bf98`. These branches are local and unmerged. Production was not changed.
 
-## 1. Reports catalog search
+## 1. Compact workspace inputs use 44px touch size
+
+- Branch: `cto/pierloom-mobile-input-touch-20261230`
+- Commit: `e9e70a1f39d7abef23b4d9e2723933bbb83ca949`
+- Worktree: `/private/tmp/pierloom-mobile-input-touch-20261230`
+- Receipt: `docs/receipts/PIERLOOM_MOBILE_INPUT_TOUCH.md`
+- Live: Apps search measured 44px at 390px and 1365px; Reports search remained available
+- Evidence: `/tmp/pierloom-inspect-20261230/mobile-input-touch-verify.json`
+- Risk: tabs that cached the previous hashed CSS keep 36px fields until reload
+- Rollback: restore the four HTML preimages in `activation-receipt-mobile-input-touch-20261230`
+
+## 2. Reports catalog search
 
 - Branch: `cto/pierloom-reports-search-20261230`
 - Commit: `c2452d3c03a2c6e931c162ee01857a7095c4cfdd`
@@ -17,7 +28,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: directory listing cost remains; retention/deletion was not performed
 - Rollback: restore preimages in `activation-receipt-reports-search-20261230` and restart `dev-proxy-config-api`
 
-## 2. Retired Routes bookmarks return to Apps
+## 3. Retired Routes bookmarks return to Apps
 
 - Branch: `cto/pierloom-routes-bookmark-20261230`
 - Commit: `c4297b3ff5711cf469d88d55bb2d956258f40934`
