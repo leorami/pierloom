@@ -10,7 +10,7 @@
     <script src="/status/vendor/lucide.min.js"></script>
     <script src="/status/config.js"></script>
     <script src="/status/calliope-actions.js"></script>
-    <script src="/status/common.v234-94dd7b4a586c.js"></script>
+    <script src="/status/common.v230-94dd7b4a586c.js"></script>
     <style>
       .container{max-width:1120px;margin:24px auto;padding:0 16px}
       .card{background:var(--panelGlass);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:none;margin-bottom:16px}
@@ -114,7 +114,7 @@ body[data-page="reports"] .reports-layout > #reportCatalog { align-self: start; 
     </style>
     <link rel="stylesheet" href="/status/mobile-workspace.css?v=4">
     <link rel="stylesheet" href="/status/workspace-surfaces.css?v=5">
-    <script defer src="/status/workspace-toolbar.js?v=2"></script>
+    <script defer src="/status/workspace-toolbar.js"></script>
   </head>
   <body data-page="reports">
     <script>window.addEventListener('DOMContentLoaded', function(){ try{ window.DTP && DTP.attachHeader && DTP.attachHeader('reports'); }catch{} const announcement = document.getElementById('headerRefreshStatus'); if (announcement) document.querySelector('.container').prepend(announcement); try{ window.DTP && DTP.attachCalliope && DTP.attachCalliope(); }catch{} try{ window.DTP && DTP.initTheme && DTP.initTheme(); }catch{} try{ window.DTP && DTP.registerHeaderRefresh && DTP.registerHeaderRefresh({ label: 'Re-read the report list', run: function(status){ return refreshReportList(status); } }); }catch{} });</script>

@@ -43,18 +43,20 @@ def main() -> None:
             ("reports-desktop-light", "/status/reports.html", 1365, 900, "light", "header", "pair", False),
             ("reports-empty", "/status/reports.html", 1365, 900, "light", "header", "empty", False),
             ("reports-compact-dark", "/status/reports.html", 390, 844, "dark", "header", "pair", True),
-            ("routes-desktop-light", "/dashboard/", 1365, 900, "light", "dashboard", "empty", False),
-            ("routes-compact-menu", "/dashboard/", 390, 844, "dark", "dashboard", "empty", True),
+            ("connect-desktop-light", "/dashboard/#connect-app", 1365, 900, "light", "dashboard", "empty", False),
+            ("connect-compact-menu", "/dashboard/#connect-app", 390, 844, "dark", "dashboard", "empty", True),
         ]
         for name, path, width, height, theme, ready, reports, open_menu in shots:
             page = session.open(path, width, height, theme, ready=ready, reports=reports)
+            if path.startswith("/dashboard"):
+                page.wait_for_selector("#routeModal.open", timeout=8000)
             if path.endswith("status.html"):
-                page.wait_for_selector(".app-card", timeout=8000)
+                page.wait_for_selector("#libraryCards article", timeout=8000)
             if reports == "pair":
                 page.wait_for_selector("[data-report-catalog='populated']", timeout=8000)
             if reports == "empty" and "reports" in path:
                 page.wait_for_selector("[data-report-catalog='empty']", timeout=8000)
-            if path.startswith("/status/") or path.startswith("/dashboard"):
+            if path.startswith("/status/"):
                 page.wait_for_selector("#workspace-nav.workspace-bottom-nav", timeout=8000)
                 if open_menu:
                     page.locator("#workspace-nav.workspace-bottom-nav a[aria-label='Settings']").wait_for(timeout=8000)

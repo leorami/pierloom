@@ -12,7 +12,7 @@
     <script src="/status/vendor/lucide.min.js"></script>
     <script src="/status/config.js"></script>
     <script src="/status/calliope-actions.js"></script>
-    <script src="/status/common.v234-94dd7b4a586c.js"></script>
+    <script src="/status/common.v230-94dd7b4a586c.js"></script>
     <style>
       :root{
         --bg:#0b1220;--bg2:#0e1627;--panel:#111a2b;--panelGlass:rgba(17,26,43,.92);--muted:#5b6b8a;--text:#d9e2f1;--heading:#cfe0ff;--accent:#6aa6ff;--ok:#16c784;--warn:#f59e0b;--err:#ef4444;--chip:#1b2640;
@@ -132,7 +132,7 @@ body[data-page="health"] [data-evidence-label="unavailable"]{border-style:dashed
     </style>
     <link rel="stylesheet" href="/status/mobile-workspace.css?v=4">
     <link rel="stylesheet" href="/status/workspace-surfaces.css?v=5">
-    <script defer src="/status/workspace-toolbar.js?v=2"></script>
+    <script defer src="/status/workspace-toolbar.js"></script>
   </head>
   <body data-page="health">
     <script>window.addEventListener('DOMContentLoaded', function(){ try{ window.DTP && DTP.attachHeader && DTP.attachHeader('health'); }catch{} const announcement = document.getElementById('headerRefreshStatus'); if (announcement) document.querySelector('.container').prepend(announcement); try{ window.DTP && DTP.attachCalliope && DTP.attachCalliope(); }catch{} try{ window.DTP && DTP.initTheme && DTP.initTheme(); }catch{} try{ window.DTP && DTP.registerHeaderRefresh && DTP.registerHeaderRefresh({ label: 'Re-read health and the last scan report', run: function(status){ return refreshHealth(status); } }); }catch{} });</script>
