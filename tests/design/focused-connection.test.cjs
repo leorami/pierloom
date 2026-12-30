@@ -8,7 +8,7 @@ const source=fs.readFileSync(path.join(__dirname,'../../dashboard/public/index.h
 const slice=(a,b)=>{const start=source.indexOf(a),end=source.indexOf(b,start);assert(start>=0&&end>start);return source.slice(start,end)};
 const required=slice('<div class="modal-grid route-required-grid">','<details class="route-advanced"');
 const options=slice('<details class="route-advanced"','<section class="draft-path-evidence"');
-const consent=slice('<section class="route-authorization input-group"','<div class="modal-footer">');
+const consent=slice('<section class="route-authorization input-group"','<div class="modal-footer"');
 test('required details remain visible before optional settings',()=>{
  for(const id of ['routeName','routeBase','routeUpstream'])assert(required.includes('id="'+id+'"'));
  assert(!/<details\b/.test(required));
@@ -47,7 +47,7 @@ test('collapsed routing disclosure exposes all three actual default option value
  assert.match(source,/@media\(forced-colors:active\)\{#routeModal \.route-option-summary span\{border-color:CanvasText/);
 });
 test('summary mirrors the exact draft payload in all eight combinations without editing it or activating review',()=>{
- const collect=slice('      function collectRoutePayload(','      function showRouteResult(');
+ const collect=slice('      function collectRoutePayload(','      function scrollToCreateRouteIfNeeded(');
  const sync=slice('      function syncRouteOptionSummary()','      function syncRouteIllustration()');
  const ids=Object.fromEntries(['routeName','routeBase','routeUpstream','routeRedirect','routeWebsockets','routePrefixHeader','routeOptionSummary','routeOptionRedirect','routeOptionRedirectValue','routeOptionWebsockets','routeOptionWebsocketsValue','routeOptionPrefix','routeOptionPrefixValue'].map(id=>[id,{value:'',checked:false,dataset:{},textContent:''}]));
  const api=new Function('document','routeField',collect+sync+'return {collectRoutePayload,syncRouteOptionSummary}')( {getElementById:id=>ids[id]},id=>ids[id]);

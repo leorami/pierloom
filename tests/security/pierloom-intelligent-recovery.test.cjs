@@ -196,10 +196,6 @@ test('a model that was never asked stays distinct from one that was refused', as
 
 test('the Dashboard offers no apply or authorization step for a route check', () => {
   const html = require('node:fs').readFileSync(path.join(__dirname, '../../dashboard/public/index.html'), 'utf8');
-  const card = html.slice(html.indexOf('<!-- Check Route ('), html.indexOf('<!-- Self-Check Tool -->'));
-  assert.match(card, /id="routeRecoveryComparison"/);
-  assert.match(card, /Check Route is read-only: it reports what it observed and does not change a route\./);
-  assert.doesNotMatch(card, /authori|succeeded|recovery verified/i);
-  assert.equal((card.match(/<button/g) || []).length, 1);
+  assert.doesNotMatch(html, /routeRecoveryComparison|btnAudit|ai\/audit/);
   assert.doesNotMatch(html, /recoveryAuthorizedRoute|routeRecoveryAuthorize|routeRecoveryOutcome|recoveryOutcome\(/);
 });

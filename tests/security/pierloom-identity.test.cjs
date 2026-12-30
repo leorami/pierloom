@@ -19,7 +19,7 @@ test('current shell, titles, and mark use Pierloom without moving runtime identi
   assert.match(health, /<title>Pierloom \| Health<\/title>/);
   assert.match(read('status/status.html'), /<title>Pierloom \| Applications<\/title>/);
   assert.match(read('status/reports.html'), /<title>Pierloom \| Reports<\/title>/);
-  assert.match(read('dashboard/public/index.html'), /<title>Pierloom \| Routes<\/title>/);
+  assert.match(read('dashboard/public/index.html'), /<title>Pierloom \| Connect an app<\/title>/);
   assert.match(shared, /<span class="brand">pierloom<\/span>/);
   assert.doesNotMatch(shared, /Dev Tunnel Proxy/);
   assert.match(read('status/status.html'), /Application Support\/Dev Tunnel Proxy\//);

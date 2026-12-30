@@ -6,7 +6,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'../../dashboard/public/index.html'),'utf8');
 function block(a,b){const start=source.indexOf(a),end=source.indexOf(b,start);assert(start>=0&&end>start);return source.slice(start,end)}
-const collect=block('      function collectRoutePayload(','      function showRouteResult(');
+const collect=block('      function collectRoutePayload(','      function scrollToCreateRouteIfNeeded(');
 const review=block('      // Route creator — review is a UI intent boundary','      function uncertainRouteMessage()');
 const handler=block("      document.getElementById('btnPreviewRoute').onclick", "      document.getElementById('btnCreateRoute').onclick");
 function setup(respond){

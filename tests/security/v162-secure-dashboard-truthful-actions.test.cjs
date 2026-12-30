@@ -74,22 +74,6 @@ test('RED: no enabled Audit+Heal / Advanced Heal / Reindex tool cards', () => {
   assert.doesNotMatch(html, />\s*Reindex Now\s*</);
 });
 
-test('RED: one clear Check Route action remains bound only to ai/audit', () => {
-  const html = readDashboard();
-  assert.match(html, /id="btnAudit"/);
-  assert.match(html, /post\(\s*['"]ai\/audit['"]/);
-  // Honest observation helper + btnAudit wiring (not unconditional Complete).
-  const checkStart = html.indexOf('function showRouteCheckObservation');
-  assert.ok(checkStart > 0, 'showRouteCheckObservation helper missing');
-  const auditHandlerStart = html.indexOf("getElementById('btnAudit')");
-  assert.ok(auditHandlerStart > checkStart);
-  const region = html.slice(checkStart, auditHandlerStart + 900);
-  assert.match(region, /healingPerformed/);
-  assert.match(region, /showRouteCheckObservation\(\s*res\s*\)/);
-  assert.doesNotMatch(region, /showResult\(\s*res\s*,\s*['"]success['"]\s*\)/);
-  assert.match(html, /Needs attention — no repair attempted/);
-});
-
 test('RED: Create Route copy does not promise install before owner intent', () => {
   const html = readDashboard();
   // Card + modal must not say "install it" as the default workflow pitch.
@@ -103,90 +87,14 @@ test('RED: Create Route copy does not promise install before owner intent', () =
   assert.match(html, /id="btnCreateRoute"/);
 });
 
-test('source: Self-Check stays observation-only; no heal marketing', () => {
+test('retired Routes tools are unreachable from setup and the shared workspace', () => {
   const html = readDashboard();
-  assert.match(html, /id="btnSelfCheck"/);
-  assert.match(html, /post\(\s*['"]ai\/self-check['"]/);
-  const selfStart = html.indexOf("getElementById('btnSelfCheck')");
-  assert.ok(selfStart > 0);
-  const selfHandler = html.slice(selfStart, selfStart + 700);
-  assert.match(selfHandler, /heal:\s*false/);
-  assert.match(selfHandler, /healingPerformed/);
-  assert.doesNotMatch(html, /identify and fix system issues/i);
-});
-
-
-test('route check evidence stays bound to the requested route and prevents duplicate pending requests', async () => {
-  const source = readDashboard();
-  assert.match(source, /id="routeCheckEvidence"[^>]*role="status"/);
-  const begin = source.indexOf('      // Check Route — bounded authenticated ai/audit only; never claim repair.');
-  const end = source.indexOf('      // Self-Check', begin);
-  assert.ok(begin >= 0 && end > begin, 'route check source boundaries');
-  const els = {
-    btnAudit: { disabled: false },
-    auditRoute: { value: '/alpha/' },
-    routeCheckEvidence: { hidden: true, textContent: '', dataset: {} },
-    routeConnection: { hidden: true, dataset: {} },
-    routeConnectionState: { textContent: '' },
-    routeConnectionNext: { textContent: '' },
-    'routeConnection-app': { textContent: '' },
-    'routeConnection-app-state': { textContent: '' },
-    'routeConnection-route': { textContent: '' },
-    'routeConnection-route-state': { textContent: '' },
-    'routeConnection-proxy': { textContent: '' },
-    'routeConnection-proxy-state': { textContent: '' },
-    'routeConnection-destination': { textContent: '' },
-    'routeConnection-destination-state': { textContent: '' }
-  };
-  const pending = [], posts = [], statuses = [];
-  const output = { style: {} };
-  const document = { getElementById: id => els[id] };
-  const post = (path, body) => {
-    posts.push({ path, body });
-    return new Promise((resolve, reject) => pending.push({ resolve, reject }));
-  };
-  new Function('document', 'window', 'output', 'setStatus', 'showToast', 'showError', 'showLoading', 'post', source.slice(begin, end))(
-    document, { location: { origin: 'https://example.invalid' } }, output,
-    (...args) => statuses.push(args), () => {}, () => {}, () => {}, post
-  );
-  const click = els.btnAudit.onclick;
-  const first = click();
-  assert.equal(els.btnAudit.disabled, true);
-  assert.equal(els.routeCheckEvidence.hidden, false);
-  assert.equal(els.routeCheckEvidence.dataset.observation, 'pending');
-  assert.match(els.routeCheckEvidence.textContent, /\/alpha\//);
-  els.auditRoute.value = '/beta/';
-  await click();
-  assert.equal(posts.length, 1);
-  assert.equal(posts[0].body.url, 'https://example.invalid/alpha/');
-  pending.shift().resolve({ ok: true, summary: { reachable: true } });
-  await first;
-  assert.equal(els.btnAudit.disabled, false);
-  assert.equal(els.routeCheckEvidence.textContent, 'Route /alpha/: Reachable — no repair attempted');
-  assert.equal(els.routeCheckEvidence.dataset.observation, 'reachable');
-  assert.equal(els.routeConnection.dataset.connectionState, 'observed');
-  assert.notEqual(els.routeConnection.dataset.connectionState, 'verified');
-  assert.match(els.routeConnectionNext.textContent, /not a verified local HEAD/);
-  const second = click();
-  pending.shift().resolve({ ok: false, summary: { reachable: true } });
-  await second;
-  assert.equal(els.routeCheckEvidence.textContent, 'Route /beta/: Needs attention — no repair attempted');
-  assert.equal(els.routeCheckEvidence.dataset.observation, 'attention');
-  const third = click();
-  pending.shift().resolve({ healingPerformed: true, ok: true, summary: { reachable: true } });
-  await third;
-  assert.match(els.routeCheckEvidence.textContent, /Unexpected response — the check reported a repair/);
-  assert.equal(els.routeCheckEvidence.dataset.observation, 'unexpected');
-  assert.equal(els.routeConnection.dataset.connectionState, 'observed');
-  assert.match(els.routeConnectionNext.textContent, /reported a repair, which it must never do/);
-  assert.equal(els.btnAudit.disabled, false);
-  const fourth = click();
-  pending.shift().reject(Error('network unavailable'));
-  await fourth;
-  assert.match(els.routeCheckEvidence.textContent, /\/beta\/: Check unavailable/);
-  assert.equal(els.routeCheckEvidence.dataset.observation, 'unavailable');
-  assert.equal(els.routeConnection.dataset.connectionState, 'unavailable');
-  assert.equal(els['routeConnection-destination-state'].textContent, 'Unknown');
-  assert.equal(els.btnAudit.disabled, false);
-  assert.ok(posts.every(x => x.path === 'ai/audit' && Object.keys(x.body).sort().join(',') === 'timeout,url,wait'));
+  assert.match(html, /location\.replace\('\/status'\)/);
+  assert.doesNotMatch(html, /id="(?:btnAudit|btnSelfCheck|btnClearThoughts|routeCheckEvidence)"/);
+  assert.deepEqual([...html.matchAll(/await post\('([^']+)'/g)].map(match => match[1]),
+    ['apps/create-route', 'apps/create-route']);
+  const shared = fs.readFileSync(path.join(ROOT, 'status/common.v230-94dd7b4a586c.js'), 'utf8');
+  const entries = shared.slice(shared.indexOf('function workspaceItems()'), shared.indexOf('function buildBottomNav'));
+  assert.deepEqual([...entries.matchAll(/\['[^']+', '[^']+', '([^']+)'/g)].map(match => match[1]),
+    ['Apps', 'Health', 'Reports', 'Settings']);
 });

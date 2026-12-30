@@ -6,7 +6,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'../../dashboard/public/index.html'),'utf8');
 const start=source.indexOf('      // User-selected manifest only.');
-const end=source.indexOf('      function openRouteModal(){',start);
+const end=source.indexOf('      function openRouteModal(guided = false){',start);
 assert(start>=0&&end>start);
 function setup(){
   const ids=Object.fromEntries(['routeProjectProposal','routeProjectApply','routeProjectName','routeProjectPath','routeProjectFramework','routeProjectStatus','routeProjectFile','routeManualEntry','routeProjectAddressAssist','routeProjectPort','routeProjectHost','routeProjectAddressApply','routeProjectAddressStatus','routeProjectAddressPreview','routeProjectAddressPreviewLabel','routeProjectAddressPreviewValue','routeName','routeBase','routeUpstream'].map(id=>[id,{value:'',textContent:'',dataset:{},hidden:false,disabled:false,addEventListener(){}}]));
