@@ -39,6 +39,7 @@
       "tests/security/dev-proxy-mcp-app-policy.test.mjs",
       "tests/security/dev-proxy-mcp.test.mjs",
       "tests/security/pierloom-autoscan-deadline.test.cjs",
+      "tests/security/pierloom-settings-draft-guard.test.cjs",
       "tests/security/pierloom-identity.test.cjs",
       "tests/security/pierloom-mobile-input-touch.test.cjs",
       "tests/security/pierloom-local-mcp-discovery-ui.test.cjs",

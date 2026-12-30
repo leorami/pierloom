@@ -69,6 +69,9 @@ button:disabled{cursor:default;opacity:.52}
 .state[data-tone=error]{background:var(--ms-bad-bg);color:var(--ms-bad)}
 .state #autoScanRead{margin-top:10px;border-color:var(--ms-accent);color:var(--ms-accent);background:var(--ms-paper)}
 .state strong{display:block;font-size:14px}.state p{font-size:13px;margin-top:3px}
+.leave{margin-top:16px;border:1px solid var(--ms-line);border-radius:10px;padding:12px 13px;background:var(--ms-warn-bg);color:var(--ms-warn)}
+.leave p{font-size:13px;margin-top:4px}
+.leave .actions{margin-top:12px}
 .restart{font-size:12px;color:var(--ms-muted);margin-top:13px;line-height:1.55}
 code{font-size:12px;overflow-wrap:anywhere;background:var(--ms-surface);padding:2px 4px;border-radius:4px}
 .validation{font-size:12px;color:var(--ms-bad);margin-top:7px}
@@ -96,12 +99,45 @@ code{font-size:12px;overflow-wrap:anywhere;background:var(--ms-surface);padding:
     <div class="actions"><button id="autoScanSave" class="primary" type="submit" disabled>Save changes</button><button id="autoScanReset" type="button" disabled>Use defaults</button><button id="autoScanDiscard" type="button" disabled>Discard changes</button></div>
   </form>
   <p class="restart" id="autoScanRestart">The settings service does not verify what the running scanner has applied. No service restart is performed here.</p>
+  <div class="leave" id="autoScanLeave" hidden>
+    <strong>Unsaved scan settings</strong>
+    <p>Leaving this page discards the draft. Nothing has been applied.</p>
+    <div class="actions"><button id="autoScanStay" class="primary" type="button">Stay on Settings</button><button id="autoScanLeaveAnyway" type="button">Leave without saving</button></div>
+  </div>
 </section>`;
     const by=id=>root.getElementById(id);
     const enabled=by('autoScanEnabled'),interval=by('autoScanInterval'),save=by('autoScanSave'),
-      reset=by('autoScanReset'),discard=by('autoScanDiscard'),read=by('autoScanRead'),form=by('autoScanForm');
-    let baseline=null,phase='loading',restartRequired=false,notice='';
+      reset=by('autoScanReset'),discard=by('autoScanDiscard'),read=by('autoScanRead'),form=by('autoScanForm'),
+      leave=by('autoScanLeave'),stay=by('autoScanStay'),leaveAnyway=by('autoScanLeaveAnyway');
+    let baseline=null,phase='loading',restartRequired=false,notice='',pendingLeave='';
     function draft(){return {enabled:enabled.checked,intervalSeconds:interval.value===''?NaN:Number(interval.value)};}
+    function hasUnsavedDraft(){
+      if(!baseline)return false;
+      const value=draft();
+      if(!Number.isFinite(value.intervalSeconds))return true;
+      return !same(value,baseline);
+    }
+    function showLeave(href){
+      pendingLeave=href||'';
+      leave.hidden=false;
+      stay.focus();
+    }
+    function hideLeave(){
+      pendingLeave='';
+      leave.hidden=true;
+    }
+    function workspaceHref(target){
+      const link=target&&target.closest?target.closest('a[href]'):null;
+      if(!link)return '';
+      const href=link.getAttribute('href')||'';
+      if(!href||href.startsWith('#')||link.target==='_blank')return '';
+      try{
+        const url=new URL(href,global.location.origin);
+        if(url.origin!==global.location.origin)return '';
+        if(url.pathname===global.location.pathname&&url.search===global.location.search)return '';
+        return url.pathname+url.search+url.hash;
+      }catch{return '';}
+    }
     function fill(value){enabled.checked=value.enabled;interval.value=String(value.intervalSeconds);}
     function render(){
       const value=draft(),editable=!!baseline&&(phase==='ready'||phase==='saved'),isValid=valid(value);
@@ -212,7 +248,28 @@ code{font-size:12px;overflow-wrap:anywhere;background:var(--ms-surface);padding:
     reset.addEventListener('click',()=>{if(!baseline||!['ready','saved'].includes(phase))return;fill(defaults);changed();});
     discard.addEventListener('click',()=>{if(!baseline||!['ready','saved'].includes(phase))return;fill(baseline);changed();});
     read.addEventListener('click',()=>{void load(['uncertain','check-unavailable'].includes(phase));});
-    const instance=Object.freeze({});mounted.set(host,instance);
+    stay.addEventListener('click',()=>{hideLeave();interval.focus();});
+    leaveAnyway.addEventListener('click',()=>{
+      const href=pendingLeave;
+      hideLeave();
+      baseline=draft();
+      if(href)global.location.assign(href);
+    });
+    if(global.document){
+      global.document.addEventListener('click',event=>{
+        if(!hasUnsavedDraft()||event.defaultPrevented||event.button)return;
+        const href=workspaceHref(event.target);
+        if(!href)return;
+        event.preventDefault();
+        showLeave(href);
+      },true);
+      global.addEventListener('beforeunload',event=>{
+        if(!hasUnsavedDraft())return;
+        event.preventDefault();
+        event.returnValue='';
+      });
+    }
+    const instance=Object.freeze({hasUnsavedDraft});mounted.set(host,instance);
     render();void load();return instance;
   }
   global.DevProxyMonitoringSettings=Object.freeze({mount});
