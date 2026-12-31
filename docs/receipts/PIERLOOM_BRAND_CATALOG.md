@@ -1,6 +1,6 @@
 # Pierloom Origin app brand catalog
 
-**Lifecycle:** DEVELOPMENT ACCEPTED. Owner review pending. Not OWNER UAT PASS.
+**Lifecycle:** OWNER UAT PASS for product `1594a851cec0e54a6515123bdd718c2663add1c2` and receipt `cff0ee48022a53c5eb3842fa7c3dbe88e0499397`.
 
 ## Outcome
 
@@ -55,4 +55,19 @@ Restore `catalog.preimage.json` and `export-aperture-app-profiles-e6e784f.py.pre
 
 ## Owner review
 
-Development accepted. Owner review pending. Do not record OWNER UAT PASS without the owner's actual approval.
+On 2026-12-31 the owner wrote: “I approve and accept the completed plan.” That acceptance binds to this brand-catalog outcome, the last completed plan presented for review, at product `1594a851cec0e54a6515123bdd718c2663add1c2`.
+
+Closeout re-verification on the canonical app `http://127.0.0.1:8080`:
+- 3 exporter checks passed
+- 1 catalog-join browser check passed
+- Live Apps at 1100px dark, 1100px light, and 390px dark showed the 12 branded names and themes
+- Logan.ai’s profile showed the logo, summary, and `#82D4C2` accent
+- Constitution Timeline’s profile showed `#2463EB` and no logo
+- Unauthenticated `/status/app-profiles/catalog.json` still redirected to login
+- `health.json` remained `{"status":"ok"}`
+
+OWNER UAT PASS applies only to this accepted brand-catalog revision. Earlier stacked workspace changes remain DEVELOPMENT ACCEPTED unless separately accepted. A physical phone and a native screen reader were not used; Playwright covered 390px.
+
+## Separate release gates
+
+Owner acceptance does not by itself merge, publish, or recreate the runtime. The owner separately authorized merge, main fast-forward, and production deploy for this closeout.

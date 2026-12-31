@@ -1,23 +1,28 @@
-# Pierloom changes awaiting owner review
-
-Development accepted. Owner review pending. None of these items are OWNER UAT PASS.
+# Pierloom owner review record
 
 Canonical local app: `http://127.0.0.1:8080`
 
-`origin/main` remains `ae549951efdfab20c7ffbf6413b1b73ef1f6bf98`. These branches are local and unmerged. Production was not changed.
+## OWNER UAT PASS
 
-## 1. Apps show each Origin app’s brand logo and theme
+### Apps show each Origin app’s brand logo and theme
 
 - Branch: `cto/pierloom-brand-catalog-20261231`
-- Commit: `1594a851cec0e54a6515123bdd718c2663add1c2`
+- Product commit: `1594a851cec0e54a6515123bdd718c2663add1c2`
+- Receipt commit before closeout: `cff0ee48022a53c5eb3842fa7c3dbe88e0499397`
 - Worktree: `/private/tmp/pierloom-brand-catalog-20261231`
 - Receipt: `docs/receipts/PIERLOOM_BRAND_CATALOG.md`
+- Owner acceptance: 2026-12-31, “I approve and accept the completed plan.”
+- Scope: this brand-catalog outcome only
 - Live: Apps shows authored names, logos, and light/dark accents for the 12 routed Origin apps. Constitution Timeline has a theme and no authored logo.
 - Evidence: `/tmp/pierloom-inspect-20261230/brand-catalog-verify.json`
 - Risk: I Wish, lyra, and MXTK keep the last exported brand because those checkouts are missing; Constitution Timeline has no logo in its brand definition
 - Rollback: restore the catalog and exporter preimages from `activation-receipt-brand-catalog-20261231`
 
-## 2. Health evidence chips are gone, and the app uses Solar icons
+## Still awaiting owner review
+
+These earlier stacked changes remain DEVELOPMENT ACCEPTED. They are ancestors of the accepted brand-catalog tip and are live on the canonical app. They are not OWNER UAT PASS.
+
+## 1. Health evidence chips are gone, and the app uses Solar icons
 
 - Branch: `cto/pierloom-solar-evidence-20261231`
 - Commit: `cb4cdcb9ac96806f499f9184e0f6b1562545a84e`
@@ -28,7 +33,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: Lucide remains vendored for existing shared-shell tests; current pages no longer place Lucide icons
 - Rollback: restore preimages from `activation-receipt-solar-evidence-20261231`
 
-## 3. Workspace cards show an icon, title, and aligned description
+## 2. Workspace cards show an icon, title, and aligned description
 
 - Branch: `cto/pierloom-card-headings-20261231`
 - Commit: `03a36b2b3452659155c616ca9751b2b023cc6dd7`
@@ -39,7 +44,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: Apps application tiles keep their existing name and status layout
 - Rollback: restore HTML, CSS, and monitoring preimages from `activation-receipt-card-headings-20261231`
 
-## 4. Apps side padding matches the vertical gap, and header page titles are gone
+## 3. Apps side padding matches the vertical gap, and header page titles are gone
 
 - Branch: `cto/pierloom-viewport-padding-titles-20261231`
 - Commit: `4e0f037086e717f7ab5350552b9e164357f8a586`
@@ -50,7 +55,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: wider windows still center the 1280px Apps frame; Settings still hides Refresh
 - Rollback: restore HTML, CSS, and toolbar preimages from `activation-receipt-viewport-padding-titles-20261231`
 
-## 5. Wider windows show Refresh, Studio, theme, and Calliope labels beside the icons
+## 4. Wider windows show Refresh, Studio, theme, and Calliope labels beside the icons
 
 - Branch: `cto/pierloom-header-tool-labels-20261231`
 - Commit: `9a9c89a3ea0eb190d72521eb748b7e3abfc5b9d2`
@@ -61,7 +66,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: Settings still hides Refresh; no configuration was changed
 - Rollback: restore HTML and CSS preimages from `activation-receipt-header-tool-labels-20261231`
 
-## 6. Route Conflicts title stays on one line and open detail uses the full card
+## 5. Route Conflicts title stays on one line and open detail uses the full card
 
 - Branch: `cto/pierloom-conflict-card-layout-20261230`
 - Commit: `8c0d4e78165c19174033a28097273b3308bd58a2`
@@ -72,7 +77,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: conflict evidence remains historical; no configuration was changed
 - Rollback: restore `status.html.preimage` from `activation-receipt-conflict-card-layout-20261230`
 
-## 7. Reports catalog keeps names, types, and timestamps on one line
+## 6. Reports catalog keeps names, types, and timestamps on one line
 
 - Branch: `cto/pierloom-reports-catalog-fit-20261230`
 - Commit: `16ae7ac086c80dd45f952c93b8187ada87d5fd33`
@@ -83,7 +88,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: long desktop names are ellipsized; full names remain on the control title
 - Rollback: restore `reports.html.preimage` from `activation-receipt-reports-catalog-fit-20261230`
 
-## 8. Workspace disclosures use right and down chevrons
+## 7. Workspace disclosures use right and down chevrons
 
 - Branch: `cto/pierloom-workspace-chevrons-20261230`
 - Commit: `36bc5155a5a1a0e708a7be804a65f811f084681e`
@@ -94,7 +99,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: cached `?v=5` stylesheets keep the previous markers until reload. Later cycles also updated `status.html` and `reports.html`
 - Rollback: restore CSS from `activation-receipt-workspace-chevrons-20261230`; restore HTML from the latest activation that last wrote each file
 
-## 9. Public landing opens Settings instead of the retired dashboard
+## 8. Public landing opens Settings instead of the retired dashboard
 
 - Branch: `cto/pierloom-landing-settings-20261230`
 - Commit: `878fc833a5ef28ee9a989f2d0b9fc37618e68538`
@@ -105,7 +110,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: `/dashboard/` remains available for connect-app hashes
 - Rollback: restore preimages in `activation-receipt-landing-settings-20261230`
 
-## 10. Login disclosure uses right and down chevrons
+## 9. Login disclosure uses right and down chevrons
 
 - Branch: `cto/pierloom-login-chevron-20261230`
 - Commit: `9ef3616239460959cd1d4e4a2fa2058de984353d`
@@ -116,7 +121,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: later landing cycle also updated login subtitle copy
 - Rollback: restore login preimages only together with the later landing activation
 
-## 11. Settings asks before discarding unsaved scan drafts
+## 10. Settings asks before discarding unsaved scan drafts
 
 - Branch: `cto/pierloom-settings-draft-guard-20261230`
 - Commit: `4feeb36d71cb6a666463b4276534f58a5bf73093`
@@ -126,7 +131,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: tab close uses the native browser prompt. Later cycles also updated `settings.html` to load `workspace-surfaces.css?v=6`
 - Rollback: restore `settings.html` from the latest activation that last wrote it
 
-## 12. Compact workspace inputs use 44px touch size
+## 11. Compact workspace inputs use 44px touch size
 
 - Branch: `cto/pierloom-mobile-input-touch-20261230`
 - Commit: `e9e70a1f39d7abef23b4d9e2723933bbb83ca949`
@@ -137,7 +142,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: tabs that cached the previous hashed CSS keep 36px fields until reload
 - Rollback: restore the four HTML files from the latest activation that last wrote them
 
-## 13. Reports catalog search
+## 12. Reports catalog search
 
 - Branch: `cto/pierloom-reports-search-20261230`
 - Commit: `c2452d3c03a2c6e931c162ee01857a7095c4cfdd`
@@ -148,7 +153,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: directory listing cost remains; retention/deletion was not performed
 - Rollback: restore API preimages in `activation-receipt-reports-search-20261230` and restart `dev-proxy-config-api`; restore `reports.html` from the latest overlay activation
 
-## 14. Retired Routes bookmarks return to Apps
+## 13. Retired Routes bookmarks return to Apps
 
 - Branch: `cto/pierloom-routes-bookmark-20261230`
 - Commit: `c4297b3ff5711cf469d88d55bb2d956258f40934`
@@ -158,9 +163,9 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: clients that fetched `/routes` as inventory JSON must use `/routes.json`
 - Rollback: restore preimages in `activation-receipt-routes-bookmark-20261230`, `nginx -t`, `nginx -s reload`
 
-## 15. Not done
+## 14. Not done
 
 - Report retention or deletion of the 330,629 saved files
-- Merge of PR 501 or other open pull requests
-- Production deploy
+- OWNER UAT PASS for the earlier stacked workspace changes
+- Merge of PR 501 and the older Designer-I / Experience pull requests
 - Notifications bridge remains offline and was not started
