@@ -10,6 +10,7 @@ Apps now shows each routed Origin app’s authored name, logo, and light/dark th
 
 - Base: `cto/pierloom-solar-evidence-20261231` `d90184f9d6bf16b74a2da683ee4c2874f8525481`
 - Branch: `cto/pierloom-brand-catalog-20261231`
+- Commit: `1594a851cec0e54a6515123bdd718c2663add1c2`
 - Worktree: `/private/tmp/pierloom-brand-catalog-20261231`
 - Owner checkout was not edited.
 

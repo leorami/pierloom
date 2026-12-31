@@ -9,6 +9,7 @@ Canonical local app: `http://127.0.0.1:8080`
 ## 1. Apps show each Origin app’s brand logo and theme
 
 - Branch: `cto/pierloom-brand-catalog-20261231`
+- Commit: `1594a851cec0e54a6515123bdd718c2663add1c2`
 - Worktree: `/private/tmp/pierloom-brand-catalog-20261231`
 - Receipt: `docs/receipts/PIERLOOM_BRAND_CATALOG.md`
 - Live: Apps shows authored names, logos, and light/dark accents for the 12 routed Origin apps. Constitution Timeline has a theme and no authored logo.
