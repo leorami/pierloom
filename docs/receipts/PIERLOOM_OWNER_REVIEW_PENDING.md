@@ -18,6 +18,14 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: I Wish, lyra, and MXTK keep the last exported brand because those checkouts are missing; Constitution Timeline has no logo in its brand definition
 - Rollback: restore the catalog and exporter preimages from `activation-receipt-brand-catalog-20261231`
 
+## 0. Reports catalog retries a busy read
+
+- Branch: `cto/pierloom-reports-busy-retry-20261231`
+- Base: `origin/main` `b3d19c9382becc33c287aa1e8da424c0194442bc`
+- Receipt: `docs/receipts/PIERLOOM_REPORTS_BUSY_RETRY.md`
+- Live: Reports shows 330,629 saved files. A second overlapping read keeps the catalog instead of reporting the API unavailable. Refresh after the first read is immediate.
+- Status: DEVELOPMENT ACCEPTED. Owner review pending. Not OWNER UAT PASS.
+
 ## Still awaiting owner review
 
 These earlier stacked changes remain DEVELOPMENT ACCEPTED. They are ancestors of the accepted brand-catalog tip and are live on the canonical app. They are not OWNER UAT PASS.

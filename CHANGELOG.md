@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Apps shows each routed Origin app’s authored name, logo, and light/dark theme from its brand definition.
 - The five-minute profile sync keeps the last valid brand when a checkout is missing or a read fails, and it no longer replaces a populated catalog with an empty one.
+- Reports retries a busy catalog read and reuses an unchanged directory listing, so a second open or refresh does not report the catalog unavailable.
 
 ### Accepted
 - Owner UAT PASS for brand-catalog product `1594a851cec0e54a6515123bdd718c2663add1c2`.

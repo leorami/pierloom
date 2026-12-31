@@ -38,10 +38,19 @@ const admissionState = {
   generation: 0,
 };
 
+const nameCache = {
+  dir: '',
+  mtimeMs: null,
+  names: null,
+};
+
 function resetCatalogAdmissionForTests() {
   admissionState.generation += 1;
   admissionState.active = 0;
   admissionState.outstandingIo = 0;
+  nameCache.dir = '';
+  nameCache.mtimeMs = null;
+  nameCache.names = null;
 }
 
 function getCatalogAdmissionStateForTests() {
@@ -434,26 +443,61 @@ async function listReportsCatalogAdmitted(opts, reportsDir, tracker) {
   }
 
   let names;
-  try {
-    names = await withTimeoutFs(
-      tracker,
-      () => io.readdir(reportsDir),
-      dirTimeoutMs,
-      'REPORTS_READDIR_TIMEOUT'
-    );
-  } catch (err) {
-    if (err && err.code === 'REPORTS_READDIR_TIMEOUT') {
+  const canCacheNames = !opts.fs;
+  let dirMtimeMs = null;
+  if (canCacheNames) {
+    try {
+      const dirStat = await withTimeoutFs(
+        tracker,
+        () => fsp.stat(reportsDir),
+        dirTimeoutMs,
+        'REPORTS_READDIR_TIMEOUT'
+      );
+      dirMtimeMs = dirStat && Number(dirStat.mtimeMs);
+      if (
+        nameCache.dir === reportsDir &&
+        nameCache.mtimeMs === dirMtimeMs &&
+        Array.isArray(nameCache.names)
+      ) {
+        names = nameCache.names.slice();
+      }
+    } catch (err) {
+      if (err && err.code === 'REPORTS_READDIR_TIMEOUT') {
+        return {
+          ok: false,
+          error: sanitizeErrorMessage(err),
+          code: 'REPORTS_READDIR_TIMEOUT',
+        };
+      }
+    }
+  }
+  if (!Array.isArray(names)) {
+    try {
+      names = await withTimeoutFs(
+        tracker,
+        () => io.readdir(reportsDir),
+        dirTimeoutMs,
+        'REPORTS_READDIR_TIMEOUT'
+      );
+    } catch (err) {
+      if (err && err.code === 'REPORTS_READDIR_TIMEOUT') {
+        return {
+          ok: false,
+          error: sanitizeErrorMessage(err),
+          code: 'REPORTS_READDIR_TIMEOUT',
+        };
+      }
       return {
         ok: false,
-        error: sanitizeErrorMessage(err),
-        code: 'REPORTS_READDIR_TIMEOUT',
+        error: sanitizeErrorMessage(err, 'reports_readdir_failed'),
+        code: 'REPORTS_READDIR_FAILED',
       };
     }
-    return {
-      ok: false,
-      error: sanitizeErrorMessage(err, 'reports_readdir_failed'),
-      code: 'REPORTS_READDIR_FAILED',
-    };
+    if (canCacheNames && Number.isFinite(dirMtimeMs) && Array.isArray(names)) {
+      nameCache.dir = reportsDir;
+      nameCache.mtimeMs = dirMtimeMs;
+      nameCache.names = names.slice();
+    }
   }
   if (!Array.isArray(names)) names = [];
   names = filterNamesByQuery(names, nameQuery);

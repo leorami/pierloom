@@ -287,6 +287,34 @@ body[data-page="reports"] .reports-layout > #reportCatalog { align-self: start; 
         return r.json();
       }
 
+      function wait(ms){
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      async function listReports(params){
+        const path = `${window.DTP.config.apiPath('reports/list')}?${params.toString()}`;
+        let lastError = new Error('report_request_failed');
+        for (let attempt = 0; attempt < 6; attempt++) {
+          const response = await fetch(path, {
+            credentials: 'include',
+            headers:{'ngrok-skip-browser-warning':'true','content-type':'application/json'}
+          });
+          let data = null;
+          try { data = await response.json(); } catch (err) { data = null; }
+          if (response.ok) return data;
+          const busy = response.status === 503
+            || (data && (data.code === 'REPORTS_LIST_BUSY' || data.status === 503));
+          if (!busy || attempt === 5) {
+            lastError = new Error('report_request_failed');
+            break;
+          }
+          const note = document.querySelector('[data-report-note]');
+          if (note) note.textContent = 'The report catalog is still reading. Retrying. Nothing was changed.';
+          await wait(350 * (attempt + 1));
+        }
+        throw lastError;
+      }
+
       function fmtSize(n){
         if(!n && n!==0) return '—';
         const kb = n/1024;
@@ -572,7 +600,7 @@ body[data-page="reports"] .reports-layout > #reportCatalog { align-self: start; 
           currentPage = page;
           const params = new URLSearchParams({ page: String(page), limit: String(itemsPerPage) });
           if (currentQuery) params.set('q', currentQuery);
-          const data = await api(`${window.DTP.config.apiPath('reports/list')}?${params.toString()}`);
+          const data = await listReports(params);
           if (read !== reportRead) return 'stale';
           const tbody = document.getElementById('rows');
           if (data && data.ok === false) {

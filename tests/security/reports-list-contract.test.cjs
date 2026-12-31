@@ -1055,3 +1055,29 @@ test('GREEN: reports.html exposes catalog search and keeps the query on list rea
   assert.match(html, /No matching reports/);
   assert.doesNotMatch(html, /innerHTML\s*=\s*.*reportSearch/);
 });
+
+test('GREEN: reports.html retries a busy catalog instead of treating it as an outage', () => {
+  const html = fs.readFileSync(REPORTS_HTML, 'utf8');
+  assert.match(html, /async function listReports\(params\)/);
+  assert.match(html, /REPORTS_LIST_BUSY/);
+  assert.match(html, /response\.status === 503/);
+  assert.match(html, /The report catalog is still reading\. Retrying/);
+  assert.match(html, /const data = await listReports\(params\)/);
+});
+
+test('GREEN: a repeated live-directory listing can reuse the cached names', async () => {
+  const { listReportsCatalog } = loadCatalog();
+  await withTempDir(async (dir) => {
+    await fsp.writeFile(path.join(dir, 'health-latest.json'), '{}\n');
+    await fsp.writeFile(path.join(dir, 'scan-apps-latest.json'), '{}\n');
+    const first = await listReportsCatalog({ reportsDir: dir, query: { page: 1, limit: 10 } });
+    const second = await listReportsCatalog({ reportsDir: dir, query: { page: 1, limit: 10 } });
+    assert.equal(first.ok, true);
+    assert.equal(second.ok, true);
+    assert.deepEqual(second.items.map((item) => item.name).sort(), first.items.map((item) => item.name).sort());
+    await fsp.writeFile(path.join(dir, 'health-2026-12-31T00-00-00-000Z.json'), '{}\n');
+    const third = await listReportsCatalog({ reportsDir: dir, query: { page: 1, limit: 10 } });
+    assert.equal(third.ok, true);
+    assert.equal(third.pagination.total, 3);
+  });
+});
