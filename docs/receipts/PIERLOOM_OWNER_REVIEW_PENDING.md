@@ -6,7 +6,17 @@ Canonical local app: `http://127.0.0.1:8080`
 
 `origin/main` remains `ae549951efdfab20c7ffbf6413b1b73ef1f6bf98`. These branches are local and unmerged. Production was not changed.
 
-## 1. Compact workspace inputs use 44px touch size
+## 1. Settings asks before discarding unsaved scan drafts
+
+- Branch: `cto/pierloom-settings-draft-guard-20261230`
+- Commit: `4feeb36d71cb6a666463b4276534f58a5bf73093`
+- Worktree: `/private/tmp/pierloom-settings-draft-guard-20261230`
+- Receipt: `docs/receipts/PIERLOOM_SETTINGS_DRAFT_GUARD.md`
+- Live: changing the scan interval and clicking Apps stayed on Settings with an in-component prompt; leaving without saving kept the reported 30 s value
+- Risk: tab close uses the native browser prompt
+- Rollback: restore `settings.html.preimage` from `activation-receipt-settings-draft-guard-20261230`
+
+## 2. Compact workspace inputs use 44px touch size
 
 - Branch: `cto/pierloom-mobile-input-touch-20261230`
 - Commit: `e9e70a1f39d7abef23b4d9e2723933bbb83ca949`
@@ -17,7 +27,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: tabs that cached the previous hashed CSS keep 36px fields until reload
 - Rollback: restore the four HTML preimages in `activation-receipt-mobile-input-touch-20261230`
 
-## 2. Reports catalog search
+## 3. Reports catalog search
 
 - Branch: `cto/pierloom-reports-search-20261230`
 - Commit: `c2452d3c03a2c6e931c162ee01857a7095c4cfdd`
@@ -28,7 +38,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: directory listing cost remains; retention/deletion was not performed
 - Rollback: restore preimages in `activation-receipt-reports-search-20261230` and restart `dev-proxy-config-api`
 
-## 3. Retired Routes bookmarks return to Apps
+## 4. Retired Routes bookmarks return to Apps
 
 - Branch: `cto/pierloom-routes-bookmark-20261230`
 - Commit: `c4297b3ff5711cf469d88d55bb2d956258f40934`
