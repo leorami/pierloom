@@ -6,7 +6,18 @@ Canonical local app: `http://127.0.0.1:8080`
 
 `origin/main` remains `ae549951efdfab20c7ffbf6413b1b73ef1f6bf98`. These branches are local and unmerged. Production was not changed.
 
-## 1. Workspace disclosures use right and down chevrons
+## 1. Reports catalog keeps names, types, and timestamps on one line
+
+- Branch: `cto/pierloom-reports-catalog-fit-20261230`
+- Commit: `16ae7ac086c80dd45f952c93b8187ada87d5fd33`
+- Worktree: `/private/tmp/pierloom-reports-catalog-fit-20261230`
+- Receipt: `docs/receipts/PIERLOOM_REPORTS_CATALOG_FIT.md`
+- Live: desktop rows no longer wrap `scan-apps`; exact timestamps are fully visible; catalog still reports 330,629 files; health search returned 6
+- Evidence: `/tmp/pierloom-inspect-20261230/reports-catalog-fit-verify.json`
+- Risk: long desktop names are ellipsized; full names remain on the control title
+- Rollback: restore `reports.html.preimage` from `activation-receipt-reports-catalog-fit-20261230`
+
+## 2. Workspace disclosures use right and down chevrons
 
 - Branch: `cto/pierloom-workspace-chevrons-20261230`
 - Commit: `36bc5155a5a1a0e708a7be804a65f811f084681e`
@@ -15,9 +26,9 @@ Canonical local app: `http://127.0.0.1:8080`
 - Live: Apps Technical details, Studio, Health JSON, and Reports cleanup point right when closed and down when open
 - Evidence: `/tmp/pierloom-inspect-20261230/workspace-chevrons-verify.json`
 - Risk: cached `?v=5` stylesheets keep the previous markers until reload
-- Rollback: restore preimages in `activation-receipt-workspace-chevrons-20261230`
+- Rollback: restore preimages in `activation-receipt-workspace-chevrons-20261230`, then re-apply the later Reports catalog `reports.html` if that later change should stay
 
-## 2. Public landing opens Settings instead of the retired dashboard
+## 3. Public landing opens Settings instead of the retired dashboard
 
 - Branch: `cto/pierloom-landing-settings-20261230`
 - Commit: `878fc833a5ef28ee9a989f2d0b9fc37618e68538`
@@ -28,7 +39,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: `/dashboard/` remains available for connect-app hashes
 - Rollback: restore preimages in `activation-receipt-landing-settings-20261230`
 
-## 3. Login disclosure uses right and down chevrons
+## 4. Login disclosure uses right and down chevrons
 
 - Branch: `cto/pierloom-login-chevron-20261230`
 - Commit: `9ef3616239460959cd1d4e4a2fa2058de984353d`
@@ -39,17 +50,17 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: later landing cycle also updated login subtitle copy
 - Rollback: restore login preimages only together with the later landing activation
 
-## 4. Settings asks before discarding unsaved scan drafts
+## 5. Settings asks before discarding unsaved scan drafts
 
 - Branch: `cto/pierloom-settings-draft-guard-20261230`
 - Commit: `4feeb36d71cb6a666463b4276534f58a5bf73093`
 - Worktree: `/private/tmp/pierloom-settings-draft-guard-20261230`
 - Receipt: `docs/receipts/PIERLOOM_SETTINGS_DRAFT_GUARD.md`
 - Live: changing the scan interval and clicking Apps stayed on Settings with an in-component prompt; leaving without saving kept the reported 30 s value
-- Risk: tab close uses the native browser prompt. The later chevron cycle also updated `settings.html` to load `workspace-surfaces.css?v=6`
-- Rollback: restore `settings.html` from the latest activation that last wrote it, currently `activation-receipt-workspace-chevrons-20261230`
+- Risk: tab close uses the native browser prompt. Later cycles also updated `settings.html` to load `workspace-surfaces.css?v=6`
+- Rollback: restore `settings.html` from the latest activation that last wrote it
 
-## 5. Compact workspace inputs use 44px touch size
+## 6. Compact workspace inputs use 44px touch size
 
 - Branch: `cto/pierloom-mobile-input-touch-20261230`
 - Commit: `e9e70a1f39d7abef23b4d9e2723933bbb83ca949`
@@ -60,7 +71,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: tabs that cached the previous hashed CSS keep 36px fields until reload
 - Rollback: restore the four HTML files from the latest activation that last wrote them
 
-## 6. Reports catalog search
+## 7. Reports catalog search
 
 - Branch: `cto/pierloom-reports-search-20261230`
 - Commit: `c2452d3c03a2c6e931c162ee01857a7095c4cfdd`
@@ -71,7 +82,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: directory listing cost remains; retention/deletion was not performed
 - Rollback: restore API preimages in `activation-receipt-reports-search-20261230` and restart `dev-proxy-config-api`; restore `reports.html` from the latest overlay activation
 
-## 7. Retired Routes bookmarks return to Apps
+## 8. Retired Routes bookmarks return to Apps
 
 - Branch: `cto/pierloom-routes-bookmark-20261230`
 - Commit: `c4297b3ff5711cf469d88d55bb2d956258f40934`
