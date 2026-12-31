@@ -1107,7 +1107,7 @@
     </style>
     <script src="/status/config.js"></script>
     <script src="/status/calliope-actions.js"></script>
-    <script src="/status/common.v230-bd118ca65eba.js"></script>
+    <script src="/status/common.v230-e2cf678dba88.js"></script>
   
     <style>
       :root { --app-surface:#192b42; --app-edge:#65809f; --app-field:#203853; --app-secondary:#b9cce3; --app-primary:#b9d7ff; --app-primary-text:#142840; }
@@ -1279,8 +1279,8 @@
         #aiDrawer .ai-content{padding:8px;gap:6px}
       }
     </style>
-    <link rel="stylesheet" href="/status/mobile-workspace.css?v=4">
-    <link rel="stylesheet" href="/status/workspace-surfaces.css?v=6">
+    <link rel="stylesheet" href="/status/mobile-workspace.css?v=5">
+    <link rel="stylesheet" href="/status/workspace-surfaces.css?v=7">
     <script defer src="/status/workspace-toolbar.js"></script>
   </head>
   <body data-page="status" data-app-view="library">
@@ -1329,10 +1329,10 @@
           </nav>
           <span class="divider" aria-hidden="true"></span>
           <div class="header-tools">
-            <button class="btn action" id="reloadConfigs" title="Re-read the last scan report"><svg class="workspace-icon" aria-hidden="true" focusable="false"><use href="/status/assets/workspace-solar.svg#refresh"></use></svg></button>
-            <button class="btn action" id="themeToggle" title="Toggle theme" aria-label="Toggle theme"><svg class="workspace-icon workspace-moon" aria-hidden="true" focusable="false"><use href="/status/assets/workspace-solar.svg#moon"></use></svg><svg class="workspace-icon workspace-sun" aria-hidden="true" focusable="false"><use href="/status/assets/workspace-solar.svg#sun"></use></svg></button>
+            <button class="btn action" id="reloadConfigs" title="Re-read the last scan report"><svg class="workspace-icon" aria-hidden="true" focusable="false"><use href="/status/assets/workspace-solar.svg#refresh"></use></svg><span class="header-tool-label">Refresh</span></button>
+            <button class="btn action" id="themeToggle" title="Toggle theme" aria-label="Toggle theme, Light mode"><svg class="workspace-icon workspace-moon" aria-hidden="true" focusable="false"><use href="/status/assets/workspace-solar.svg#moon"></use></svg><svg class="workspace-icon workspace-sun" aria-hidden="true" focusable="false"><use href="/status/assets/workspace-solar.svg#sun"></use></svg><span class="header-tool-label">Light mode</span></button>
             <button class="btn action" id="calliopeOpen" title="Toggle Calliope" aria-label="Toggle Calliope" aria-pressed="false">
-              <img src="/status/assets/calliope_heart_stethoscope.svg" alt="" class="workspace-icon">
+              <img src="/status/assets/calliope_heart_stethoscope.svg" alt="" class="workspace-icon"><span class="header-tool-label">Calliope</span>
             </button>
           </div>
         </div>

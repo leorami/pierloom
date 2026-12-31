@@ -102,7 +102,10 @@ class SharedShellBrowser(unittest.TestCase):
                     logo = brand.locator("img").bounding_box()
                     theme_button = page.locator("#themeToggle").bounding_box()
                     self.assertAlmostEqual(logo["height"], theme_button["height"], delta=1)
-                    self.assertAlmostEqual(logo["width"], theme_button["width"], delta=1)
+                    if width < 900:
+                        self.assertAlmostEqual(logo["width"], theme_button["width"], delta=1)
+                    else:
+                        self.assertGreater(theme_button["width"], logo["width"] + 8)
                     self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width + 1)
                     if width == 390:
                         theme_button = page.locator("#themeToggle")

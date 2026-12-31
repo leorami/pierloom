@@ -12,7 +12,7 @@
     <script src="/status/vendor/lucide.min.js"></script>
     <script src="/status/config.js"></script>
     <script src="/status/calliope-actions.js"></script>
-    <script src="/status/common.v230-bd118ca65eba.js"></script>
+    <script src="/status/common.v230-e2cf678dba88.js"></script>
     <style>
       :root{
         --bg:#0b1220;--bg2:#0e1627;--panel:#111a2b;--panelGlass:rgba(17,26,43,.92);--muted:#5b6b8a;--text:#d9e2f1;--heading:#cfe0ff;--accent:#6aa6ff;--ok:#16c784;--warn:#f59e0b;--err:#ef4444;--chip:#1b2640;
@@ -130,8 +130,8 @@ body[data-page="health"] [data-evidence-label="unavailable"]{border-style:dashed
       }
       body > header { box-shadow: none; }
     </style>
-    <link rel="stylesheet" href="/status/mobile-workspace.css?v=4">
-    <link rel="stylesheet" href="/status/workspace-surfaces.css?v=6">
+    <link rel="stylesheet" href="/status/mobile-workspace.css?v=5">
+    <link rel="stylesheet" href="/status/workspace-surfaces.css?v=7">
     <script defer src="/status/workspace-toolbar.js"></script>
   </head>
   <body data-page="health">
@@ -147,9 +147,9 @@ body[data-page="health"] [data-evidence-label="unavailable"]{border-style:dashed
           <a class="btn tab active" href="/health" title="Health dashboard">Health</a>
           <a class="btn tab" href="/reports" title="Browse generated reports">Reports</a>
           <span class="divider" aria-hidden="true"></span>
-          <button class="btn action" id="reloadConfigs" title="Re-read health and the last scan report">Re-read</button>
-          <button class="btn action" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">Theme</button>
-          <button class="btn action" id="calliopeOpen" title="Toggle Calliope" aria-label="Toggle Calliope" aria-pressed="false"><img src="/status/assets/calliope_heart_stethoscope.svg" alt="Calliope" style="width:16px;height:16px;vertical-align:middle;"></button>
+          <button class="btn action" id="reloadConfigs" title="Re-read health and the last scan report"><span class="header-tool-label">Refresh</span></button>
+          <button class="btn action" id="themeToggle" title="Toggle theme" aria-label="Toggle theme, Light mode"><span class="header-tool-label">Light mode</span></button>
+          <button class="btn action" id="calliopeOpen" title="Toggle Calliope" aria-label="Toggle Calliope" aria-pressed="false"><img src="/status/assets/calliope_heart_stethoscope.svg" alt="Calliope" style="width:16px;height:16px;vertical-align:middle;"><span class="header-tool-label">Calliope</span></button>
         </div>
       </div>
     </header>

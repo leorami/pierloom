@@ -22,7 +22,7 @@ test('workspace disclosures use a right chevron when closed and a down chevron w
 
 test('workspace pages load the updated disclosure stylesheet', () => {
   for (const html of pages) {
-    assert.match(html, /workspace-surfaces\.css\?v=6/);
-    assert.equal(html.includes('workspace-surfaces.css?v=5'), false);
+    assert.match(html, /workspace-surfaces\.css\?v=7/);
+    assert.equal(html.includes('workspace-surfaces.css?v=6'), false);
   }
 });

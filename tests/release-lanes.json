@@ -29,6 +29,7 @@
       "tests/security/pierloom-workspace-chevrons.test.cjs",
       "tests/security/pierloom-reports-catalog-fit.test.cjs",
       "tests/security/pierloom-conflict-card-layout.test.cjs",
+      "tests/security/pierloom-header-tool-labels.test.cjs",
       "tests/security/login-redirect-same-origin.test.mjs",
       "tests/security/management-perimeter.test.mjs",
       "tests/security/nginx-readonly-startup.test.mjs",

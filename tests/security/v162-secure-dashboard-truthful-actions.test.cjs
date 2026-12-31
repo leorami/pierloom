@@ -93,7 +93,7 @@ test('retired Routes tools are unreachable from setup and the shared workspace',
   assert.doesNotMatch(html, /id="(?:btnAudit|btnSelfCheck|btnClearThoughts|routeCheckEvidence)"/);
   assert.deepEqual([...html.matchAll(/await post\('([^']+)'/g)].map(match => match[1]),
     ['apps/create-route', 'apps/create-route']);
-  const shared = fs.readFileSync(path.join(ROOT, 'status/common.v230-bd118ca65eba.js'), 'utf8');
+  const shared = fs.readFileSync(path.join(ROOT, 'status/common.v230-e2cf678dba88.js'), 'utf8');
   const entries = shared.slice(shared.indexOf('function workspaceItems()'), shared.indexOf('function buildBottomNav'));
   assert.deepEqual([...entries.matchAll(/\['[^']+', '[^']+', '([^']+)'/g)].map(match => match[1]),
     ['Apps', 'Health', 'Reports', 'Settings']);
