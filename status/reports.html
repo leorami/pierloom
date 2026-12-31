@@ -125,9 +125,9 @@ body[data-page="reports"] .reports-layout > #reportCatalog { align-self: start; 
       }
       body > header { box-shadow: none; }
     </style>
-    <link rel="stylesheet" href="/status/mobile-workspace.css?v=5">
+    <link rel="stylesheet" href="/status/mobile-workspace.css?v=6">
     <link rel="stylesheet" href="/status/workspace-surfaces.css?v=7">
-    <script defer src="/status/workspace-toolbar.js"></script>
+    <script defer src="/status/workspace-toolbar.js?v=2"></script>
   </head>
   <body data-page="reports">
     <script>window.addEventListener('DOMContentLoaded', function(){ try{ window.DTP && DTP.attachHeader && DTP.attachHeader('reports'); }catch{} const announcement = document.getElementById('headerRefreshStatus'); if (announcement) document.querySelector('.container').prepend(announcement); try{ window.DTP && DTP.attachCalliope && DTP.attachCalliope(); }catch{} try{ window.DTP && DTP.initTheme && DTP.initTheme(); }catch{} try{ window.DTP && DTP.registerHeaderRefresh && DTP.registerHeaderRefresh({ label: 'Re-read the report list', run: function(status){ return refreshReportList(status); } }); }catch{} });</script>

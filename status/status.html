@@ -1116,7 +1116,6 @@
       body[data-app-view="library"] .overviewCard, body[data-app-view="library"] #appsCard, body[data-app-view="profile"] .overviewCard { display:none }
       #appsToolbarTitle { display:none; }
       body:not([data-app-view="technical"]) > header .header-row { position:relative; }
-      body:not([data-app-view="technical"]) #appsToolbarTitle { display:inline-flex; align-items:center; gap:7px; color:var(--text); font-weight:700; text-decoration:none; min-height:var(--toolbar-size, 32px); }
       #appsToolbarTitle svg { width:16px; height:16px; }
       #appWorkspace { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; padding-block:16px; align-items:start; }
       #appLibrary { padding:12px; min-width:0; }
@@ -1279,9 +1278,9 @@
         #aiDrawer .ai-content{padding:8px;gap:6px}
       }
     </style>
-    <link rel="stylesheet" href="/status/mobile-workspace.css?v=5">
+    <link rel="stylesheet" href="/status/mobile-workspace.css?v=6">
     <link rel="stylesheet" href="/status/workspace-surfaces.css?v=7">
-    <script defer src="/status/workspace-toolbar.js"></script>
+    <script defer src="/status/workspace-toolbar.js?v=2"></script>
   </head>
   <body data-page="status" data-app-view="library">
     <script>
@@ -1297,7 +1296,7 @@
           leading.className = 'app-header-leading';
           brand.before(leading);
           leading.append(sidebarButton, brand);
-          tools.before(appsTitle);
+          if (appsTitle) appsTitle.hidden = true;
           if (window.lucide) lucide.createIcons();
           const measureHeader = () => {
             document.documentElement.style.setProperty('--headerH', header.getBoundingClientRect().height + 'px');

@@ -41,7 +41,7 @@ test('workspace pages load the labeled header assets', () => {
   const { name } = currentSharedJs();
   for (const html of pages) {
     assert.match(html, new RegExp(name.replace('.', '\\.')));
-    assert.match(html, /mobile-workspace\.css\?v=5/);
+    assert.match(html, /mobile-workspace\.css\?v=6/);
     assert.match(html, /workspace-surfaces\.css\?v=7/);
     assert.equal(html.includes('common.v230-bd118ca65eba.js'), false);
   }

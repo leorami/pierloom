@@ -180,10 +180,20 @@ body[data-page="status"]:not([data-app-view="technical"]) > header {
 }
 body[data-page="status"]:not([data-app-view="technical"]) > header > .header-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 12px;
 }
+.workspace-page-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+body > header .workspace-title,
+body > header #appsToolbarTitle { display: none !important; }
 body[data-page="status"] .app-header-leading {
   display: flex;
   align-items: center;
@@ -226,7 +236,7 @@ body[data-page="status"] .profile-address-text {
 @media (min-width: 820px) {
   body[data-page="status"]:not([data-app-view="technical"]) {
     --app-frame-width: 1280px;
-    --app-frame-gutter: 16px;
+    --app-frame-gutter: 8px;
     --app-toolbar-gutter: 20px;
   }
   body[data-page="status"]:not([data-app-view="technical"]) > header {

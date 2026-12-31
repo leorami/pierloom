@@ -130,9 +130,9 @@ body[data-page="health"] [data-evidence-label="unavailable"]{border-style:dashed
       }
       body > header { box-shadow: none; }
     </style>
-    <link rel="stylesheet" href="/status/mobile-workspace.css?v=5">
+    <link rel="stylesheet" href="/status/mobile-workspace.css?v=6">
     <link rel="stylesheet" href="/status/workspace-surfaces.css?v=7">
-    <script defer src="/status/workspace-toolbar.js"></script>
+    <script defer src="/status/workspace-toolbar.js?v=2"></script>
   </head>
   <body data-page="health">
     <script>window.addEventListener('DOMContentLoaded', function(){ try{ window.DTP && DTP.attachHeader && DTP.attachHeader('health'); }catch{} const announcement = document.getElementById('headerRefreshStatus'); if (announcement) document.querySelector('.container').prepend(announcement); try{ window.DTP && DTP.attachCalliope && DTP.attachCalliope(); }catch{} try{ window.DTP && DTP.initTheme && DTP.initTheme(); }catch{} try{ window.DTP && DTP.registerHeaderRefresh && DTP.registerHeaderRefresh({ label: 'Re-read health and the last scan report', run: function(status){ return refreshHealth(status); } }); }catch{} });</script>

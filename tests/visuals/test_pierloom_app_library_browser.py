@@ -192,29 +192,22 @@ class AppLibraryBrowser(unittest.TestCase):
                 for name in ('Apps', 'Health', 'Reports', 'Settings'):
                     path = '/status/' + ('status' if name == 'Apps' else name.lower()) + '.html'
                     page = session.open(path, 820, 850, theme, ready='header')
-                    title = page.locator('body > header .workspace-title')
-                    expect(title).to_have_text(name)
-                    expect(title.locator('svg use')).to_have_attribute('href', '/status/assets/workspace-solar.svg#' + name.lower())
+                    expect(page.locator('body > header .workspace-title')).to_have_count(0)
+                    expect(page.locator('#workspacePageHeading')).to_have_text(name)
+                    self.assertEqual(page.locator('#workspace-nav [aria-current="page"]').inner_text().strip(), name)
                     if name == 'Apps':
-                        divider = page.locator('#sidebarDivider')
-                        for key in ('Home', 'End'):
-                            divider.press(key)
-                            page.wait_for_function("Math.abs(document.querySelector('.workspace-title').getBoundingClientRect().x - document.querySelector('#appProfile').getBoundingClientRect().x) < 1")
                         page.locator('#sidebarToggle').click()
                     for width in (1365, 820, 390, 320):
                         with self.subTest(name=name, theme=theme, width=width):
                             page.set_viewport_size(dict(width=width, height=850))
-                            page.wait_for_function("""() => {
-                                const r = document.querySelector('.workspace-title').getBoundingClientRect();
-                                return Math.abs(r.x + r.width / 2 - innerWidth / 2) < 1;
-                            }""", timeout=2000)
-                            expect(title).to_be_visible()
-                            self.assertTrue(title.evaluate("""el => {
-                                const t = el.getBoundingClientRect();
-                                return [...document.querySelectorAll('body > header button,.workspace-brand')].every(b => {
-                                    const r = b.getBoundingClientRect();
-                                    return !r.width || r.right <= t.left || r.left >= t.right;
-                                });
+                            self.assertEqual(page.locator('body > header .workspace-title').count(), 0)
+                            self.assertTrue(page.evaluate("""() => {
+                                const tools = document.querySelector('body > header .header-tools');
+                                const brand = document.querySelector('body > header .workspace-brand');
+                                if (!tools || !brand) return false;
+                                const t = tools.getBoundingClientRect();
+                                const b = brand.getBoundingClientRect();
+                                return b.right <= t.left + 1;
                             }"""))
                     page.locator('#canvasTrigger').click()
                     page.locator('.canvas-choice').filter(has_text='Mist').click()
