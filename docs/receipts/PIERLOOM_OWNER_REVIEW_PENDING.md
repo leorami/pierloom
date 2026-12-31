@@ -6,7 +6,18 @@ Canonical local app: `http://127.0.0.1:8080`
 
 `origin/main` remains `ae549951efdfab20c7ffbf6413b1b73ef1f6bf98`. These branches are local and unmerged. Production was not changed.
 
-## 1. Public landing opens Settings instead of the retired dashboard
+## 1. Workspace disclosures use right and down chevrons
+
+- Branch: `cto/pierloom-workspace-chevrons-20261230`
+- Commit: `36bc5155a5a1a0e708a7be804a65f811f084681e`
+- Worktree: `/private/tmp/pierloom-workspace-chevrons-20261230`
+- Receipt: `docs/receipts/PIERLOOM_WORKSPACE_CHEVRONS.md`
+- Live: Apps Technical details, Studio, Health JSON, and Reports cleanup point right when closed and down when open
+- Evidence: `/tmp/pierloom-inspect-20261230/workspace-chevrons-verify.json`
+- Risk: cached `?v=5` stylesheets keep the previous markers until reload
+- Rollback: restore preimages in `activation-receipt-workspace-chevrons-20261230`
+
+## 2. Public landing opens Settings instead of the retired dashboard
 
 - Branch: `cto/pierloom-landing-settings-20261230`
 - Commit: `878fc833a5ef28ee9a989f2d0b9fc37618e68538`
@@ -17,7 +28,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: `/dashboard/` remains available for connect-app hashes
 - Rollback: restore preimages in `activation-receipt-landing-settings-20261230`
 
-## 2. Login disclosure uses right and down chevrons
+## 3. Login disclosure uses right and down chevrons
 
 - Branch: `cto/pierloom-login-chevron-20261230`
 - Commit: `9ef3616239460959cd1d4e4a2fa2058de984353d`
@@ -26,19 +37,19 @@ Canonical local app: `http://127.0.0.1:8080`
 - Live: closed password-help disclosure shows `>`; open shows `v` at 1365px and 390px
 - Evidence: `/tmp/pierloom-inspect-20261230/login-chevron-verify.json`
 - Risk: later landing cycle also updated login subtitle copy
-- Rollback: restore `api-login.html.preimage` and `login.html.preimage` from `activation-receipt-login-chevron-20261230` only if the later landing activation is also rolled back
+- Rollback: restore login preimages only together with the later landing activation
 
-## 3. Settings asks before discarding unsaved scan drafts
+## 4. Settings asks before discarding unsaved scan drafts
 
 - Branch: `cto/pierloom-settings-draft-guard-20261230`
 - Commit: `4feeb36d71cb6a666463b4276534f58a5bf73093`
 - Worktree: `/private/tmp/pierloom-settings-draft-guard-20261230`
 - Receipt: `docs/receipts/PIERLOOM_SETTINGS_DRAFT_GUARD.md`
 - Live: changing the scan interval and clicking Apps stayed on Settings with an in-component prompt; leaving without saving kept the reported 30 s value
-- Risk: tab close uses the native browser prompt
-- Rollback: restore `settings.html.preimage` from `activation-receipt-settings-draft-guard-20261230`
+- Risk: tab close uses the native browser prompt. The later chevron cycle also updated `settings.html` to load `workspace-surfaces.css?v=6`
+- Rollback: restore `settings.html` from the latest activation that last wrote it, currently `activation-receipt-workspace-chevrons-20261230`
 
-## 4. Compact workspace inputs use 44px touch size
+## 5. Compact workspace inputs use 44px touch size
 
 - Branch: `cto/pierloom-mobile-input-touch-20261230`
 - Commit: `e9e70a1f39d7abef23b4d9e2723933bbb83ca949`
@@ -47,9 +58,9 @@ Canonical local app: `http://127.0.0.1:8080`
 - Live: Apps search measured 44px at 390px and 1365px; Reports search remained available
 - Evidence: `/tmp/pierloom-inspect-20261230/mobile-input-touch-verify.json`
 - Risk: tabs that cached the previous hashed CSS keep 36px fields until reload
-- Rollback: restore the four HTML preimages in `activation-receipt-mobile-input-touch-20261230`
+- Rollback: restore the four HTML files from the latest activation that last wrote them
 
-## 5. Reports catalog search
+## 6. Reports catalog search
 
 - Branch: `cto/pierloom-reports-search-20261230`
 - Commit: `c2452d3c03a2c6e931c162ee01857a7095c4cfdd`
@@ -58,9 +69,9 @@ Canonical local app: `http://127.0.0.1:8080`
 - Live: search is active on the canonical Reports page
 - Evidence: health search returned 6 files; `2026-11-03` returned 164 and kept the query on page 2; invalid path query returned 400; report count remained 330,629
 - Risk: directory listing cost remains; retention/deletion was not performed
-- Rollback: restore preimages in `activation-receipt-reports-search-20261230` and restart `dev-proxy-config-api`
+- Rollback: restore API preimages in `activation-receipt-reports-search-20261230` and restart `dev-proxy-config-api`; restore `reports.html` from the latest overlay activation
 
-## 6. Retired Routes bookmarks return to Apps
+## 7. Retired Routes bookmarks return to Apps
 
 - Branch: `cto/pierloom-routes-bookmark-20261230`
 - Commit: `c4297b3ff5711cf469d88d55bb2d956258f40934`
