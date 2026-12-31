@@ -17,8 +17,8 @@ window.addEventListener('DOMContentLoaded', () => {
   row.querySelector('#themeToggle').insertAdjacentHTML('beforebegin', `
 <div class="canvas-picker" id="canvasPicker">
   <button type="button" class="btn" id="canvasTrigger" aria-label="Canvas appearance, Studio" title="Canvas appearance" aria-expanded="false" aria-controls="canvasOptions">
-    <svg class="workspace-icon canvas-palette" aria-hidden="true" focusable="false"><use href="/status/assets/workspace-solar.svg#canvas"></use></svg>
-    <strong id="canvasCurrent">Studio</strong><svg class="workspace-icon canvas-chevron" aria-hidden="true" focusable="false"><use href="/status/assets/workspace-solar.svg#expand"></use></svg>
+    <svg class="workspace-icon canvas-palette" aria-hidden="true" focusable="false"><use href="/status/assets/workspace-solar.svg?v=2#canvas"></use></svg>
+    <strong id="canvasCurrent">Studio</strong><svg class="workspace-icon canvas-chevron" aria-hidden="true" focusable="false"><use href="/status/assets/workspace-solar.svg?v=2#expand"></use></svg>
   </button>
   <fieldset id="canvasOptions" hidden>
     <legend class="canvas-legend">Canvas appearance</legend>

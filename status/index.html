@@ -61,8 +61,7 @@
     .node.core {border-color:#608bcd;background:#203b62}
     .node .symbol {width:35px;height:35px;display:grid;place-items:center;
       border-radius:9px;background:#ffffff13;flex:none;color:#b9d6ff}
-    .symbol svg,.feature-icon svg {width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;
-      stroke-linecap:round;stroke-linejoin:round}
+    .symbol svg,.feature-icon svg {width:21px;height:21px;fill:currentColor}
     .node strong {display:block;font-size:15px;line-height:1.2}
     .node small {display:block;font-size:12px;line-height:1.45;color:var(--hero-muted);margin-top:3px}
     .connector {height:18px;margin-left:31px;border-left:1px solid #7e9cc4}
@@ -139,17 +138,17 @@
         <p class="eyebrow">How routing fits together</p>
         <h2 id="diagram-title">Local to reachable</h2>
         <div class="node">
-          <span class="symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg></span>
+          <span class="symbol" aria-hidden="true"><svg class="workspace-icon" aria-hidden="true" focusable="false" style="width:21px;height:21px"><use href="/status/assets/workspace-solar.svg?v=2#monitor"></use></svg></span>
           <div><strong>Local services</strong><small>Applications in your development environment</small></div>
         </div>
         <div class="connector" aria-hidden="true"></div>
         <div class="node core">
-          <span class="symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h6m4 0h6M10 8l4 4-4 4M14 4h5v5m-5 11h5v-5"/></svg></span>
+          <span class="symbol" aria-hidden="true"><svg class="workspace-icon" aria-hidden="true" focusable="false" style="width:21px;height:21px"><use href="/status/assets/workspace-solar.svg?v=2#routes"></use></svg></span>
           <div><strong>Pierloom</strong><small>Configured routes and upstreams</small></div>
         </div>
         <div class="connector" aria-hidden="true"></div>
         <div class="node">
-          <span class="symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4 4 4 14 0 18-4-4-4-14 0-18Z"/></svg></span>
+          <span class="symbol" aria-hidden="true"><svg class="workspace-icon" aria-hidden="true" focusable="false" style="width:21px;height:21px"><use href="/status/assets/workspace-solar.svg?v=2#global"></use></svg></span>
           <div><strong>Configured tunnel</strong><small>Reach services through authorized paths</small></div>
         </div>
         <p class="diagram-note">Conceptual overview, not a live connection or health reading.</p>
@@ -159,17 +158,17 @@
       <div class="section-title"><h2 id="work-title">Know what is happening.</h2><span>Private workspace · admin sign-in required</span></div>
       <div class="features">
         <article class="feature">
-          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+          <span class="feature-icon" aria-hidden="true"><svg class="workspace-icon" aria-hidden="true" focusable="false" style="width:21px;height:21px"><use href="/status/assets/workspace-solar.svg?v=2#apps"></use></svg></span>
           <h3>Applications</h3><p>Find your applications and inspect their configured routes, targets and reported observations.</p>
           <a href="/admin/login?redirect=/status">Open applications <span aria-hidden="true">&nbsp;→</span></a>
         </article>
         <article class="feature">
-          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>
+          <span class="feature-icon" aria-hidden="true"><svg class="workspace-icon" aria-hidden="true" focusable="false" style="width:21px;height:21px"><use href="/status/assets/workspace-solar.svg?v=2#health"></use></svg></span>
           <h3>Health &amp; reports</h3><p>Review proxy responses and historical checks. Separate available evidence from unknown or stale results.</p>
           <a href="/admin/login?redirect=/health">Open health <span aria-hidden="true">&nbsp;→</span></a>
         </article>
         <article class="feature">
-          <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3v18M12 3v18M18 3v18M3 8h6m0 8h6m0-5h6"/></svg></span>
+          <span class="feature-icon" aria-hidden="true"><svg class="workspace-icon" aria-hidden="true" focusable="false" style="width:21px;height:21px"><use href="/status/assets/workspace-solar.svg?v=2#settings"></use></svg></span>
           <h3>Settings</h3><p>Review scan preferences and notification status before changing how the workspace runs.</p>
           <a href="/admin/login?redirect=/status/settings.html">Open settings <span aria-hidden="true">&nbsp;→</span></a>
         </article>
@@ -177,7 +176,7 @@
     </section>
     <section class="assistant" aria-labelledby="assistant-title">
       <div class="copy">
-        <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l2.3 6.7L21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3L12 3Z"/></svg></span>
+        <span class="feature-icon" aria-hidden="true"><svg class="workspace-icon" aria-hidden="true" focusable="false" style="width:21px;height:21px"><use href="/status/assets/workspace-solar.svg?v=2#star"></use></svg></span>
         <div><h2 id="assistant-title">Calliope · contextual assistance</h2><p>Read-only help with routing evidence and configuration questions, where a qualified provider is available. Requests require consent; Calliope does not automatically change your configuration.</p></div>
       </div>
       <a class="button" href="/admin/login?redirect=/status">Open workspace</a>

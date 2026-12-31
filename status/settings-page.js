@@ -44,19 +44,22 @@
   }
 
   function createIcon(name, size) {
-    const i = document.createElement('i');
-    i.setAttribute('data-lucide', name);
-    i.setAttribute('stroke-width', '2.5');
-    i.style.width = (size || 16) + 'px';
-    i.style.height = (size || 16) + 'px';
-    i.style.display = 'inline-block';
-    i.style.verticalAlign = 'middle';
-    return i;
+    const solar = { 'file-text': 'document', search: 'search', bell: 'bell' };
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'workspace-icon');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    svg.style.width = (size || 16) + 'px';
+    svg.style.height = (size || 16) + 'px';
+    svg.style.display = 'inline-block';
+    svg.style.verticalAlign = 'middle';
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', '/status/assets/workspace-solar.svg?v=2#' + (solar[name] || name));
+    svg.appendChild(use);
+    return svg;
   }
 
-  function refreshIcons() {
-    if (window.lucide) window.lucide.createIcons();
-  }
+  function refreshIcons() {}
 
   function isMacOS() {
     return navigator.platform.toUpperCase().indexOf('MAC') >= 0;

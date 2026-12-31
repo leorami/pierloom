@@ -491,11 +491,8 @@ body[data-page="status"] .ai-consent-note[open] > summary::after {
 .card-heading-icon svg {
   width: 18px;
   height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.55;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  fill: currentColor;
+  color: inherit;
 }
 .card-heading-copy { min-width: 0; flex: 1; }
 .card-heading :is(h2, .card-heading-title) {
@@ -518,6 +515,8 @@ body[data-page="status"] .ai-consent-note[open] > summary::after {
 }
 body[data-page="health"] .evidence-heading { align-items: flex-start; margin-bottom: 12px; }
 body[data-page="health"] .evidence-heading h2 { margin: 0; }
-body[data-page="health"] .evidence-state-label { margin-top: 6px; }
+body[data-page="health"] .card-heading-icon svg,
+body[data-page="reports"] .card-heading-icon svg,
+body[data-page="settings"] .card-heading-icon svg { fill: currentColor; }
 body[data-page="health"] .json-panel > summary .card-heading { margin: 0; flex: 1; }
 body[data-page="settings"] #notificationsSubcard .card-heading { margin-block-end: 12px; }
