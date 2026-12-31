@@ -582,7 +582,7 @@
       .conflict-review:hover{text-decoration:underline;text-underline-offset:3px}
       .conflict-review:focus-visible{outline:2px solid var(--accent,#6aa6ff);outline-offset:3px}
       #workspaceEvidenceTitle,#applicationsTitle{scroll-margin-top:calc(var(--headerH,64px) + 16px);width:fit-content;max-width:100%}
-      #conflictCardTitle{scroll-margin-top:calc(var(--headerH,64px) + 16px);margin:0;width:fit-content;max-width:100%}
+      #conflictCardTitle{scroll-margin-top:calc(var(--headerH,64px) + 16px);margin:0;width:fit-content;max-width:100%;white-space:nowrap}
       .route-checks{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
       .route-check{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 8px;position:relative;max-width:100%;min-width:0;padding:6px 9px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:12px;line-height:1.4;box-sizing:border-box;overflow-wrap:anywhere}
       .route-check-scan{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
@@ -777,14 +777,17 @@
         body[data-page="status"] #workspaceMeta>summary::before,body[data-page="status"] #conflictDetail>summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);flex:0 0 auto}
         body[data-page="status"] #workspaceMeta[open]>summary::before,body[data-page="status"] #conflictDetail[open]>summary::before{transform:rotate(45deg)}
         body[data-page="status"] #conflictCard{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-        body[data-page="status"] #conflictCard .card-header-row{margin:0;flex:1 1 280px}
+        body[data-page="status"] #conflictCard .card-header-row{margin:0;flex:1 1 280px;min-width:min(100%,280px)}
+        body[data-page="status"] #conflictCard .header-main{flex:0 0 auto;min-width:max-content}
         body[data-page="status"] #conflictSummary{flex:1 1 220px}
         body[data-page="status"] #conflictDetail{flex:0 0 auto}
+        body[data-page="status"] #conflictDetail[open]{flex:1 1 100%;min-width:0}
       }
       body[data-page="status"] .overviewCard .card-subtitle{font-size:12px}
       body[data-page="status"] .overviewCard .summaryChips{gap:6px}
       body[data-page="status"] #conflictCard{padding:8px 12px;border-radius:12px;box-shadow:none;background:var(--panel);margin-bottom:8px}
       body[data-page="status"] #conflictCard .card-header-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+      body[data-page="status"] #conflictCard .header-main{min-width:max-content}
       body[data-page="status"] #conflictCard .card-subtitle{display:none}
       body[data-page="status"] #conflictCard .header-actions{display:flex;flex-wrap:nowrap}
       body[data-page="status"] #conflictDetail:not([open]) > #conflicts{display:none}
