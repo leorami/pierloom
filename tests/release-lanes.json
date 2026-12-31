@@ -25,6 +25,7 @@
       "tests/security/health-json-confidentiality.test.mjs",
       "tests/security/login-pause-experience.test.mjs",
       "tests/security/pierloom-login-chevron.test.cjs",
+      "tests/security/pierloom-landing-settings.test.cjs",
       "tests/security/login-redirect-same-origin.test.mjs",
       "tests/security/management-perimeter.test.mjs",
       "tests/security/nginx-readonly-startup.test.mjs",

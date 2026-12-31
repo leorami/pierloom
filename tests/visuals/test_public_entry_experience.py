@@ -111,6 +111,8 @@ class PublicEntryExperienceTests(unittest.TestCase):
         self.assertIn("read-only",text.lower())
         self.assertIn("consent",text.lower())
         self.assertTrue(page.get_by_role("link",name="Public health API").is_visible())
+        expect(page.get_by_role("link",name="Open settings")).to_have_attribute("href","/admin/login?redirect=/status/settings.html")
+        self.assertNotIn("Routes & configuration", text)
         self.assertEqual(page.locator("main").count(),1)
         self.assertFalse([r for r in self.traffic if r[2] in ("/status","/reports","/health","/routes.json","/status.json")])
         self.assert_no_external()
