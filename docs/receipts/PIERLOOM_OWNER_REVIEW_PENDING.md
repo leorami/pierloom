@@ -6,7 +6,18 @@ Canonical local app: `http://127.0.0.1:8080`
 
 `origin/main` remains `ae549951efdfab20c7ffbf6413b1b73ef1f6bf98`. These branches are local and unmerged. Production was not changed.
 
-## 1. Login disclosure uses right and down chevrons
+## 1. Public landing opens Settings instead of the retired dashboard
+
+- Branch: `cto/pierloom-landing-settings-20261230`
+- Commit: `878fc833a5ef28ee9a989f2d0b9fc37618e68538`
+- Worktree: `/private/tmp/pierloom-landing-settings-20261230`
+- Receipt: `docs/receipts/PIERLOOM_LANDING_SETTINGS.md`
+- Live: landing cards are Applications, Health & reports, and Settings; Open settings after sign-in lands on `/status/settings.html`
+- Evidence: `/tmp/pierloom-inspect-20261230/landing-settings-verify.json`
+- Risk: `/dashboard/` remains available for connect-app hashes
+- Rollback: restore preimages in `activation-receipt-landing-settings-20261230`
+
+## 2. Login disclosure uses right and down chevrons
 
 - Branch: `cto/pierloom-login-chevron-20261230`
 - Commit: `9ef3616239460959cd1d4e4a2fa2058de984353d`
@@ -14,10 +25,10 @@ Canonical local app: `http://127.0.0.1:8080`
 - Receipt: `docs/receipts/PIERLOOM_LOGIN_CHEVRON.md`
 - Live: closed password-help disclosure shows `>`; open shows `v` at 1365px and 390px
 - Evidence: `/tmp/pierloom-inspect-20261230/login-chevron-verify.json`
-- Risk: login subtitle still mentions retired routes
-- Rollback: restore `api-login.html.preimage` and `login.html.preimage` from `activation-receipt-login-chevron-20261230`
+- Risk: later landing cycle also updated login subtitle copy
+- Rollback: restore `api-login.html.preimage` and `login.html.preimage` from `activation-receipt-login-chevron-20261230` only if the later landing activation is also rolled back
 
-## 2. Settings asks before discarding unsaved scan drafts
+## 3. Settings asks before discarding unsaved scan drafts
 
 - Branch: `cto/pierloom-settings-draft-guard-20261230`
 - Commit: `4feeb36d71cb6a666463b4276534f58a5bf73093`
@@ -27,7 +38,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: tab close uses the native browser prompt
 - Rollback: restore `settings.html.preimage` from `activation-receipt-settings-draft-guard-20261230`
 
-## 3. Compact workspace inputs use 44px touch size
+## 4. Compact workspace inputs use 44px touch size
 
 - Branch: `cto/pierloom-mobile-input-touch-20261230`
 - Commit: `e9e70a1f39d7abef23b4d9e2723933bbb83ca949`
@@ -38,7 +49,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: tabs that cached the previous hashed CSS keep 36px fields until reload
 - Rollback: restore the four HTML preimages in `activation-receipt-mobile-input-touch-20261230`
 
-## 4. Reports catalog search
+## 5. Reports catalog search
 
 - Branch: `cto/pierloom-reports-search-20261230`
 - Commit: `c2452d3c03a2c6e931c162ee01857a7095c4cfdd`
@@ -49,7 +60,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: directory listing cost remains; retention/deletion was not performed
 - Rollback: restore preimages in `activation-receipt-reports-search-20261230` and restart `dev-proxy-config-api`
 
-## 5. Retired Routes bookmarks return to Apps
+## 6. Retired Routes bookmarks return to Apps
 
 - Branch: `cto/pierloom-routes-bookmark-20261230`
 - Commit: `c4297b3ff5711cf469d88d55bb2d956258f40934`
@@ -64,3 +75,4 @@ Canonical local app: `http://127.0.0.1:8080`
 - Report retention or deletion of the 330,629 saved files
 - Merge of PR 501 or other open pull requests
 - Production deploy
+- Notifications bridge is not running
