@@ -10,6 +10,7 @@ Reports keeps the catalog visible when a second list read arrives while the firs
 
 - Base: `origin/main` `b3d19c9382becc33c287aa1e8da424c0194442bc`
 - Branch: `cto/pierloom-reports-busy-retry-20261231`
+- Commit: `96b2a8c49deee591f660c48749d16bc2802d230c`
 - Worktree: `/private/tmp/pierloom-reports-busy-retry-20261231`
 - Owner checkout was not edited.
 - No Engineer-I was launched. CTO-I executed the implementation, tests, and live qualification.

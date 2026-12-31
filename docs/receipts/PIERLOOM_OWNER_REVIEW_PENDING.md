@@ -21,6 +21,7 @@ Canonical local app: `http://127.0.0.1:8080`
 ## 0. Reports catalog retries a busy read
 
 - Branch: `cto/pierloom-reports-busy-retry-20261231`
+- Commit: `96b2a8c49deee591f660c48749d16bc2802d230c`
 - Base: `origin/main` `b3d19c9382becc33c287aa1e8da424c0194442bc`
 - Receipt: `docs/receipts/PIERLOOM_REPORTS_BUSY_RETRY.md`
 - Live: Reports shows 330,629 saved files. A second overlapping read keeps the catalog instead of reporting the API unavailable. Refresh after the first read is immediate.
