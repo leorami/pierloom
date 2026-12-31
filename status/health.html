@@ -131,7 +131,7 @@ body[data-page="health"] [data-evidence-label="unavailable"]{border-style:dashed
       body > header { box-shadow: none; }
     </style>
     <link rel="stylesheet" href="/status/mobile-workspace.css?v=6">
-    <link rel="stylesheet" href="/status/workspace-surfaces.css?v=7">
+    <link rel="stylesheet" href="/status/workspace-surfaces.css?v=8">
     <script defer src="/status/workspace-toolbar.js?v=2"></script>
   </head>
   <body data-page="health">
@@ -158,14 +158,14 @@ body[data-page="health"] [data-evidence-label="unavailable"]{border-style:dashed
       <p id="system-health" data-system-health="pending" class="health-read-summary">Checking system health. Missing reports stay unknown.</p>
       <div class="grid health-evidence-grid">
         <section class="card health-observation" id="health-observation-card" data-evidence-state="pending" aria-labelledby="health-observation-title">
-          <div class="evidence-heading"><span class="evidence-role-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></svg></span><div class="evidence-heading-copy"><h2 id="health-observation-title">Latest proxy check</h2><span class="evidence-state-label" data-evidence-label="pending">Reading evidence</span><span class="evidence-state-label" data-evidence-label="available">Evidence available</span><span class="evidence-state-label" data-evidence-label="partial">Evidence incomplete</span><span class="evidence-state-label" data-evidence-label="unavailable">Evidence unavailable</span></div></div>
+          <div class="evidence-heading card-heading"><span class="evidence-role-icon card-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></svg></span><div class="evidence-heading-copy card-heading-copy"><h2 id="health-observation-title">Latest proxy check</h2><p class="card-heading-desc">Live response from the proxy health endpoint.</p><span class="evidence-state-label" data-evidence-label="pending">Reading evidence</span><span class="evidence-state-label" data-evidence-label="available">Evidence available</span><span class="evidence-state-label" data-evidence-label="partial">Evidence incomplete</span><span class="evidence-state-label" data-evidence-label="unavailable">Evidence unavailable</span></div></div>
           <div class="label">Proxy liveness</div>
           <p class="value" id="observed-health" role="status">—</p>
           <div class="row"><div class="label">Browser check ended</div><time class="value" id="observed-at">—</time></div>
           <p id="liveness-note">This describes the recognized response from /health.json. It is not upstream or application health.</p>
         </section>
         <section class="card" id="routes-report-card" data-evidence-state="pending" aria-labelledby="routes-report-title">
-          <div class="evidence-heading"><span class="evidence-role-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 11h6M9 15h6"/><path d="M3 10v7m18-7v7M3 13h2m14 0h2"/></svg></span><div class="evidence-heading-copy"><h2 id="routes-report-title">Last scan report</h2><span class="evidence-state-label" data-evidence-label="pending">Reading evidence</span><span class="evidence-state-label" data-evidence-label="available">Evidence available</span><span class="evidence-state-label" data-evidence-label="partial">Evidence incomplete</span><span class="evidence-state-label" data-evidence-label="unavailable">Evidence unavailable</span></div></div>
+          <div class="evidence-heading card-heading"><span class="evidence-role-icon card-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 11h6M9 15h6"/><path d="M3 10v7m18-7v7M3 13h2m14 0h2"/></svg></span><div class="evidence-heading-copy card-heading-copy"><h2 id="routes-report-title">Last scan report</h2><p class="card-heading-desc">Saved route scan, not a live health check.</p><span class="evidence-state-label" data-evidence-label="pending">Reading evidence</span><span class="evidence-state-label" data-evidence-label="available">Evidence available</span><span class="evidence-state-label" data-evidence-label="partial">Evidence incomplete</span><span class="evidence-state-label" data-evidence-label="unavailable">Evidence unavailable</span></div></div>
           <div class="row"><div class="label">Historical report</div><div class="value" id="report-available">—</div></div>
           <div class="row"><div class="label">Report time</div><div class="value" id="scan-time">—</div></div>
           <div class="row"><div class="label">Freshness</div><div class="value" id="scan-freshness">—</div></div>
@@ -174,14 +174,17 @@ body[data-page="health"] [data-evidence-label="unavailable"]{border-style:dashed
           <p id="scan-caveat">Last scan only; not live health</p>
         </section>
         <section class="card health-snapshot" id="status-snapshot-card" data-evidence-state="pending" aria-labelledby="status-snapshot-title">
-          <div class="evidence-heading"><span class="evidence-role-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8m-9 5h4"/></svg></span><div class="evidence-heading-copy"><h2 id="status-snapshot-title">Separate status snapshot</h2><span class="evidence-state-label" data-evidence-label="pending">Reading evidence</span><span class="evidence-state-label" data-evidence-label="available">Evidence available</span><span class="evidence-state-label" data-evidence-label="partial">Evidence incomplete</span><span class="evidence-state-label" data-evidence-label="unavailable">Evidence unavailable</span></div></div>
+          <div class="evidence-heading card-heading"><span class="evidence-role-icon card-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8m-9 5h4"/></svg></span><div class="evidence-heading-copy card-heading-copy"><h2 id="status-snapshot-title">Separate status snapshot</h2><p class="card-heading-desc">Separate status document and proxy address.</p><span class="evidence-state-label" data-evidence-label="pending">Reading evidence</span><span class="evidence-state-label" data-evidence-label="available">Evidence available</span><span class="evidence-state-label" data-evidence-label="partial">Evidence incomplete</span><span class="evidence-state-label" data-evidence-label="unavailable">Evidence unavailable</span></div></div>
           <div class="row"><div class="label">Historical proxy</div><div class="value" id="ngrok-url">—</div></div>
           <div class="row"><div class="label">Snapshot source</div><div class="value" id="status-source">—</div></div>
           <div class="row"><div class="label">Snapshot time</div><div class="value" id="status-report-time">—</div></div>
           <p class="health-note">This is a separate status document. Its timestamp and proxy URL do not establish the time or state of the routes report.</p>
         </section>
         <section class="card quick-actions-card">
-          <h2>Evidence sources</h2>
+          <div class="card-heading">
+            <span class="card-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M10 13a5 5 0 0 0 7.07 0l1.41-1.41a5 5 0 0 0-7.07-7.07L10 5.93"/><path d="M14 11a5 5 0 0 0-7.07 0L5.52 12.41a5 5 0 0 0 7.07 7.07L14 18.07"/></svg></span>
+            <div class="card-heading-copy"><h2>Evidence sources</h2><p class="card-heading-desc">Open the raw health, status, route, and report files.</p></div>
+          </div>
           <div class="quick-actions">
             <a class="btn" href="/health.json">Health JSON</a>
             <a class="btn" href="/status.json">Status JSON</a>
@@ -194,11 +197,21 @@ body[data-page="health"] [data-evidence-label="unavailable"]{border-style:dashed
 
       <div class="split">
         <details class="card json-panel">
-          <summary>Latest Status JSON</summary>
+          <summary>
+            <span class="card-heading">
+              <span class="card-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 7h8M8 12h8M8 17h5"/><rect x="4" y="3" width="16" height="18" rx="2"/></svg></span>
+              <span class="card-heading-copy"><span class="card-heading-title">Latest Status JSON</span><span class="card-heading-desc">Saved status document.</span></span>
+            </span>
+          </summary>
           <pre id="status-json">Loading…</pre>
         </details>
         <details class="card json-panel">
-          <summary>Latest Routes JSON</summary>
+          <summary>
+            <span class="card-heading">
+              <span class="card-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 7h16M4 12h10M4 17h13"/></svg></span>
+              <span class="card-heading-copy"><span class="card-heading-title">Latest Routes JSON</span><span class="card-heading-desc">Saved routes report.</span></span>
+            </span>
+          </summary>
           <pre id="routes-json">Loading…</pre>
         </details>
       </div>

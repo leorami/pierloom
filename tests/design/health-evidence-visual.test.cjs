@@ -30,7 +30,7 @@ function fixture(options={}){
   return {'/health.json':{status:options.proxy||'ok'},'/status.json':{ngrok:'https://studio.example.invalid',...(options.partial?{}:{generatedAt:time})},'/routes.json':{generatedAt:time,nginxConflicts:{totalConflicts:2},summary:{local:{},ngrok:{}}}};
 }
 test('all three headings have each exact visible-state label and decorative SVG',()=>{
-  const headings=Array.from(source.matchAll(/<div class="evidence-heading">.*?<\/svg><\/span><div class="evidence-heading-copy"><h2 id="([^"]+)">[^<]+<\/h2>(.*?)<\/div><\/div>/g));
+  const headings=Array.from(source.matchAll(/<div class="evidence-heading card-heading">.*?<\/svg><\/span><div class="evidence-heading-copy card-heading-copy"><h2 id="([^"]+)">[^<]+<\/h2>(.*?)<\/div><\/div>/g));
   assert.equal(headings.length,3);
   assert.deepEqual(headings.map(x=>x[1]),['health-observation-title','routes-report-title','status-snapshot-title']);
   for(const h of headings){

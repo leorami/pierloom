@@ -148,6 +148,8 @@
         margin:2px 0 0 0;
         color:var(--muted);
         font-size:13px;
+        max-width:100%;
+        overflow-wrap:anywhere;
       }
       .icon-badge{
         flex:0 0 36px;
@@ -770,7 +772,7 @@
       @media(min-width:900px){
         body[data-page="status"] .overviewCard{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 12px}
         body[data-page="status"] .overviewCard .card-header-row{margin:0;flex:0 1 auto}
-        body[data-page="status"] .overviewCard .card-subtitle{display:none}
+        body[data-page="status"] .overviewCard .card-subtitle{display:block}
         body[data-page="status"] .overviewCard .summaryChips{flex:1 1 auto;margin:0}
         body[data-page="status"] .overviewCard #workspaceMeta{flex:0 0 auto;margin:0}
         body[data-page="status"] #workspaceMeta>summary,body[data-page="status"] #conflictDetail>summary{min-height:32px;display:flex;align-items:center;gap:6px}
@@ -778,7 +780,7 @@
         body[data-page="status"] #workspaceMeta[open]>summary::before,body[data-page="status"] #conflictDetail[open]>summary::before{transform:rotate(45deg)}
         body[data-page="status"] #conflictCard{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
         body[data-page="status"] #conflictCard .card-header-row{margin:0;flex:1 1 280px;min-width:min(100%,280px)}
-        body[data-page="status"] #conflictCard .header-main{flex:0 0 auto;min-width:max-content}
+        body[data-page="status"] #conflictCard .header-main{flex:1 1 220px;min-width:0}
         body[data-page="status"] #conflictSummary{flex:1 1 220px}
         body[data-page="status"] #conflictDetail{flex:0 0 auto}
         body[data-page="status"] #conflictDetail[open]{flex:1 1 100%;min-width:0}
@@ -787,13 +789,13 @@
       body[data-page="status"] .overviewCard .summaryChips{gap:6px}
       body[data-page="status"] #conflictCard{padding:8px 12px;border-radius:12px;box-shadow:none;background:var(--panel);margin-bottom:8px}
       body[data-page="status"] #conflictCard .card-header-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-      body[data-page="status"] #conflictCard .header-main{min-width:max-content}
-      body[data-page="status"] #conflictCard .card-subtitle{display:none}
+      body[data-page="status"] #conflictCard .header-main{min-width:0}
+      body[data-page="status"] #conflictCard .card-subtitle{display:block}
       body[data-page="status"] #conflictCard .header-actions{display:flex;flex-wrap:nowrap}
       body[data-page="status"] #conflictDetail:not([open]) > #conflicts{display:none}
       body[data-page="status"] #conflictSummary p{margin:0;font-size:13px;line-height:1.35}
       @media (max-width:899px){
-        body[data-page="status"] #appsCard > .card-header-row .card-subtitle{display:none}
+        body[data-page="status"] #appsCard > .card-header-row .card-subtitle{display:block}
         body[data-page="status"] #appsCard > .card-header-row{margin-bottom:6px}
         body[data-page="status"] #conflictCard .card-header-row{flex-wrap:nowrap}
         body[data-page="status"] #conflictCard .header-actions .btn{padding:8px 10px}
@@ -880,7 +882,7 @@
       @media(max-width:899px){
         body[data-page="status"] :is(.app-technical,.app-view-evidence,.app-infrastructure,.app-ungrouped) > summary{min-height:44px}
         body[data-page="status"] .app-card-actions .btn{min-height:44px}
-        body[data-page="status"] .overviewCard .card-subtitle{display:none}
+        body[data-page="status"] .overviewCard .card-subtitle{display:block}
       }
       @media (max-width:899px){
         body[data-page="status"] #apps[data-layout="applications"] .app-card{padding:8px 12px;row-gap:4px}
@@ -1279,7 +1281,7 @@
       }
     </style>
     <link rel="stylesheet" href="/status/mobile-workspace.css?v=6">
-    <link rel="stylesheet" href="/status/workspace-surfaces.css?v=7">
+    <link rel="stylesheet" href="/status/workspace-surfaces.css?v=8">
     <script defer src="/status/workspace-toolbar.js?v=2"></script>
   </head>
   <body data-page="status" data-app-view="library">
