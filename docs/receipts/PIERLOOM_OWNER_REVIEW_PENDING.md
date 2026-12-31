@@ -6,7 +6,18 @@ Canonical local app: `http://127.0.0.1:8080`
 
 `origin/main` remains `ae549951efdfab20c7ffbf6413b1b73ef1f6bf98`. These branches are local and unmerged. Production was not changed.
 
-## 1. Route Conflicts title stays on one line and open detail uses the full card
+## 1. Wider windows show Refresh, Studio, theme, and Calliope labels beside the icons
+
+- Branch: `cto/pierloom-header-tool-labels-20261231`
+- Commit: `9a9c89a3ea0eb190d72521eb748b7e3abfc5b9d2`
+- Worktree: `/private/tmp/pierloom-header-tool-labels-20261231`
+- Receipt: `docs/receipts/PIERLOOM_HEADER_TOOL_LABELS.md`
+- Live: 1365px Apps shows Refresh, Studio, Light mode, and Calliope with icons; 390px keeps icon-only controls
+- Evidence: `/tmp/pierloom-inspect-20261230/header-tool-labels-verify.json`
+- Risk: Settings still hides Refresh; no configuration was changed
+- Rollback: restore HTML and CSS preimages from `activation-receipt-header-tool-labels-20261231`
+
+## 2. Route Conflicts title stays on one line and open detail uses the full card
 
 - Branch: `cto/pierloom-conflict-card-layout-20261230`
 - Commit: `8c0d4e78165c19174033a28097273b3308bd58a2`
@@ -17,7 +28,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: conflict evidence remains historical; no configuration was changed
 - Rollback: restore `status.html.preimage` from `activation-receipt-conflict-card-layout-20261230`
 
-## 2. Reports catalog keeps names, types, and timestamps on one line
+## 3. Reports catalog keeps names, types, and timestamps on one line
 
 - Branch: `cto/pierloom-reports-catalog-fit-20261230`
 - Commit: `16ae7ac086c80dd45f952c93b8187ada87d5fd33`
@@ -28,7 +39,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: long desktop names are ellipsized; full names remain on the control title
 - Rollback: restore `reports.html.preimage` from `activation-receipt-reports-catalog-fit-20261230`
 
-## 3. Workspace disclosures use right and down chevrons
+## 4. Workspace disclosures use right and down chevrons
 
 - Branch: `cto/pierloom-workspace-chevrons-20261230`
 - Commit: `36bc5155a5a1a0e708a7be804a65f811f084681e`
@@ -39,7 +50,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: cached `?v=5` stylesheets keep the previous markers until reload. Later cycles also updated `status.html` and `reports.html`
 - Rollback: restore CSS from `activation-receipt-workspace-chevrons-20261230`; restore HTML from the latest activation that last wrote each file
 
-## 4. Public landing opens Settings instead of the retired dashboard
+## 5. Public landing opens Settings instead of the retired dashboard
 
 - Branch: `cto/pierloom-landing-settings-20261230`
 - Commit: `878fc833a5ef28ee9a989f2d0b9fc37618e68538`
@@ -50,7 +61,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: `/dashboard/` remains available for connect-app hashes
 - Rollback: restore preimages in `activation-receipt-landing-settings-20261230`
 
-## 5. Login disclosure uses right and down chevrons
+## 6. Login disclosure uses right and down chevrons
 
 - Branch: `cto/pierloom-login-chevron-20261230`
 - Commit: `9ef3616239460959cd1d4e4a2fa2058de984353d`
@@ -61,7 +72,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: later landing cycle also updated login subtitle copy
 - Rollback: restore login preimages only together with the later landing activation
 
-## 6. Settings asks before discarding unsaved scan drafts
+## 7. Settings asks before discarding unsaved scan drafts
 
 - Branch: `cto/pierloom-settings-draft-guard-20261230`
 - Commit: `4feeb36d71cb6a666463b4276534f58a5bf73093`
@@ -71,7 +82,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: tab close uses the native browser prompt. Later cycles also updated `settings.html` to load `workspace-surfaces.css?v=6`
 - Rollback: restore `settings.html` from the latest activation that last wrote it
 
-## 7. Compact workspace inputs use 44px touch size
+## 8. Compact workspace inputs use 44px touch size
 
 - Branch: `cto/pierloom-mobile-input-touch-20261230`
 - Commit: `e9e70a1f39d7abef23b4d9e2723933bbb83ca949`
@@ -82,7 +93,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: tabs that cached the previous hashed CSS keep 36px fields until reload
 - Rollback: restore the four HTML files from the latest activation that last wrote them
 
-## 8. Reports catalog search
+## 9. Reports catalog search
 
 - Branch: `cto/pierloom-reports-search-20261230`
 - Commit: `c2452d3c03a2c6e931c162ee01857a7095c4cfdd`
@@ -93,7 +104,7 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: directory listing cost remains; retention/deletion was not performed
 - Rollback: restore API preimages in `activation-receipt-reports-search-20261230` and restart `dev-proxy-config-api`; restore `reports.html` from the latest overlay activation
 
-## 9. Retired Routes bookmarks return to Apps
+## 10. Retired Routes bookmarks return to Apps
 
 - Branch: `cto/pierloom-routes-bookmark-20261230`
 - Commit: `c4297b3ff5711cf469d88d55bb2d956258f40934`
