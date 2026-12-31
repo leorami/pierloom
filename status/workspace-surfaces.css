@@ -169,8 +169,8 @@ body[data-page="status"] #profileTools {
 }
 #profileTools > summary::-webkit-details-marker { display: none; }
 #profileTools > summary svg { width: 18px; height: 18px; color: var(--workspace-accent); }
-#profileTools > summary .disclosure-indicator { margin-inline-start: auto; }
-#profileTools[open] > summary .disclosure-indicator { transform: rotate(180deg); }
+#profileTools > summary .disclosure-indicator { margin-inline-start: auto; transform: rotate(-90deg); }
+#profileTools[open] > summary .disclosure-indicator { transform: none; }
 #profileTools[open] > summary { border-color: var(--surface-edge); }
 #profileTools #appsCard .appsHeader {
   border-radius: 12px;
@@ -323,7 +323,8 @@ body[data-page] #aiDrawer .ai-menu {
 .canvas-picker { position:relative; margin-inline-start:auto; min-width:0; }
 #canvasTrigger { display:flex; align-items:center; gap:8px; min-height:44px; box-shadow:none; color:var(--text); }
 #canvasTrigger svg { width:16px; height:16px; flex:none; }
-#canvasTrigger[aria-expanded="true"] .canvas-chevron { transform:rotate(180deg); }
+#canvasTrigger .canvas-chevron { transform:rotate(-90deg); }
+#canvasTrigger[aria-expanded="true"] .canvas-chevron { transform:none; }
 #canvasOptions { position:absolute; right:0; top:calc(100% + 6px); z-index:25; width:272px; margin:0; padding:8px; border:1px solid var(--app-edge); border-radius:14px; background:var(--app-field); box-shadow:0 12px 28px rgb(3 20 43 / .22); }
 #canvasOptions[hidden] { display:none; }
 .canvas-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
@@ -438,4 +439,33 @@ body.has-bottom-nav #workspace-nav {
   overflow: hidden;
   clip-path: inset(50%);
   border: 0;
+}
+
+/* Origin collapse chevrons: closed >, open v. */
+body[data-page="health"] .json-panel > summary,
+body[data-page="reports"] .report-cleanup > summary,
+body[data-page="status"] .ai-consent-note > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+body[data-page="health"] .json-panel > summary::-webkit-details-marker,
+body[data-page="reports"] .report-cleanup > summary::-webkit-details-marker,
+body[data-page="status"] .ai-consent-note > summary::-webkit-details-marker {
+  display: none;
+}
+body[data-page="health"] .json-panel > summary::after,
+body[data-page="reports"] .report-cleanup > summary::after,
+body[data-page="status"] .ai-consent-note > summary::after {
+  content: ">";
+  font-weight: 500;
+  line-height: 1;
+  color: var(--muted, currentColor);
+}
+body[data-page="health"] .json-panel[open] > summary::after,
+body[data-page="reports"] .report-cleanup[open] > summary::after,
+body[data-page="status"] .ai-consent-note[open] > summary::after {
+  content: "v";
 }
