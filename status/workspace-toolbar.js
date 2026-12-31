@@ -5,23 +5,20 @@ window.addEventListener('DOMContentLoaded', () => {
   const page = document.body.dataset.page;
   const name = {status:'Apps', health:'Health', reports:'Reports', settings:'Settings'}[page];
   if (!name) return;
-  const actions = row.querySelector('.header-actions');
-  let title = row.querySelector('#appsToolbarTitle');
-  if (!title) {
-    title = document.createElement('span');
-    title.setAttribute('role', 'heading');
-    title.setAttribute('aria-level', '1');
-    const icon = document.querySelector('#workspace-nav [aria-current="page"] svg');
-    if (icon) title.append(icon.cloneNode(true));
-    title.append(name);
-    actions.before(title);
+  const existingTitle = row.querySelector('#appsToolbarTitle');
+  if (existingTitle) existingTitle.hidden = true;
+  if (!document.getElementById('workspacePageHeading')) {
+    const heading = document.createElement('h1');
+    heading.id = 'workspacePageHeading';
+    heading.className = 'workspace-page-heading';
+    heading.textContent = name;
+    row.prepend(heading);
   }
-  title.classList.add('workspace-title');
   row.querySelector('#themeToggle').insertAdjacentHTML('beforebegin', `
 <div class="canvas-picker" id="canvasPicker">
   <button type="button" class="btn" id="canvasTrigger" aria-label="Canvas appearance, Studio" title="Canvas appearance" aria-expanded="false" aria-controls="canvasOptions">
-    <svg class="workspace-icon canvas-palette" aria-hidden="true" focusable="false"><use href="/status/assets/workspace-solar.svg#canvas"></use></svg>
-    <strong id="canvasCurrent">Studio</strong><svg class="workspace-icon canvas-chevron" aria-hidden="true" focusable="false"><use href="/status/assets/workspace-solar.svg#expand"></use></svg>
+    <svg class="workspace-icon canvas-palette" aria-hidden="true" focusable="false"><use href="/status/assets/workspace-solar.svg?v=2#canvas"></use></svg>
+    <strong id="canvasCurrent">Studio</strong><svg class="workspace-icon canvas-chevron" aria-hidden="true" focusable="false"><use href="/status/assets/workspace-solar.svg?v=2#expand"></use></svg>
   </button>
   <fieldset id="canvasOptions" hidden>
     <legend class="canvas-legend">Canvas appearance</legend>
@@ -34,18 +31,6 @@ window.addEventListener('DOMContentLoaded', () => {
   </fieldset>
 </div>
 `);
-  const profile = document.getElementById('appProfile');
-  const sidebar = document.getElementById('appLibrary');
-  function alignTitle() {
-    const expanded = sidebar?.getBoundingClientRect().width && profile?.getBoundingClientRect().width
-      && matchMedia('(min-width:820px)').matches;
-    title.style.left = expanded ? (profile.getBoundingClientRect().left - row.getBoundingClientRect().left) + 'px' : '50%';
-    title.style.transform = expanded ? 'none' : 'translateX(-50%)';
-  }
-  const observer = new ResizeObserver(alignTitle);
-  for (const element of [row, profile, sidebar]) if (element) observer.observe(element);
-  alignTitle();
-
   const canvasPicker = document.getElementById('canvasPicker');
   const canvasTrigger = document.getElementById('canvasTrigger');
   const canvasOptions = document.getElementById('canvasOptions');

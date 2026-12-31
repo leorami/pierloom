@@ -180,10 +180,20 @@ body[data-page="status"]:not([data-app-view="technical"]) > header {
 }
 body[data-page="status"]:not([data-app-view="technical"]) > header > .header-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 12px;
 }
+.workspace-page-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+body > header .workspace-title,
+body > header #appsToolbarTitle { display: none !important; }
 body[data-page="status"] .app-header-leading {
   display: flex;
   align-items: center;
@@ -226,7 +236,7 @@ body[data-page="status"] .profile-address-text {
 @media (min-width: 820px) {
   body[data-page="status"]:not([data-app-view="technical"]) {
     --app-frame-width: 1280px;
-    --app-frame-gutter: 16px;
+    --app-frame-gutter: 8px;
     --app-toolbar-gutter: 20px;
   }
   body[data-page="status"]:not([data-app-view="technical"]) > header {
@@ -374,6 +384,11 @@ body > header.workspace-header :is(.header-actions .action, #sidebarToggle):not(
   min-height: var(--toolbar-size);
   padding: 0;
 }
+body > header.workspace-header .header-tool-label {
+  font: 650 13px/1 ui-sans-serif, "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif;
+  white-space: nowrap;
+  color: var(--workspace-ink);
+}
 body > header.workspace-header .header-actions [hidden] { display: none; }
 body > header.workspace-header :is(.header-actions .action, #sidebarToggle, #canvasTrigger):not([hidden]) {
   display: inline-flex;
@@ -396,6 +411,15 @@ body > header.workspace-header #canvasTrigger {
   padding: 0 8px;
   gap: 6px;
   color: var(--toolbar-canvas);
+}
+@media (min-width: 900px) {
+  /* Beat the square toolbar rule, whose :is(..., #sidebarToggle) carries ID strength. */
+  body > header.workspace-header .header-actions :is(#reloadConfigs, #themeToggle, #calliopeOpen):not([hidden]) {
+    width: auto;
+    min-width: var(--toolbar-size);
+    padding: 0 10px;
+    gap: 6px;
+  }
 }
 body > header.workspace-header #canvasTrigger #canvasCurrent { color: var(--workspace-ink); }
 body > header.workspace-header #canvasTrigger .canvas-palette { width: 22px; height: 22px; }
@@ -446,6 +470,12 @@ body.has-bottom-nav #workspace-nav .workspace-bottom-link[aria-current="page"] {
   body > header.workspace-header > .header-row > .header-actions { grid-column: -2; grid-row: 1; }
   body > header.workspace-header .header-tools { gap: 5px; min-width: 0; }
   body > header.workspace-header #canvasTrigger {
+    width: var(--toolbar-size);
+    min-width: var(--toolbar-size);
+    padding: 0;
+  }
+  body > header.workspace-header .header-tool-label { display: none; }
+  body > header.workspace-header .header-actions .action:not([hidden]) {
     width: var(--toolbar-size);
     min-width: var(--toolbar-size);
     padding: 0;

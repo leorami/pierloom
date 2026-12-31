@@ -520,3 +520,7 @@ An authenticated operator opens Notification Settings from the route's bell. Sho
 The existing authenticated notifications API returns `X-Pierloom-Store-State` and `X-Pierloom-Store-Revision` with successful reads and writes. The revision is the same opaque value as the sidecar's original `ETag` and stays exact when compression weakens that HTTP validator. The browser accepts compatible legacy responses with a strong `ETag` if the dedicated header is absent. Invalid revision/state pairs and contradictory strong validators cannot establish write authority. Session, trusted Origin, the synchronous conditional writer, disk format, and delivery permissions remain governed by the existing boundaries. The browser loads the new immutable asset while earlier versions are retained for existing sessions and rollback.
 
 CTO code is pinned at `2589c311c645ba1d2fd3e2e8e1d880f277ff4c0d`. Designer-I reviewed the exact normal entry in an isolated Chromium fixture and preserved the existing dialog layout, copy, and review interaction. [Canonical runtime qualification is the remaining work](../handoffs/PIERLOOM_NOTIFICATION_REVISION_QUALIFICATION.md).
+
+## Origin app brands on Apps (2026-12-31)
+
+Apps shows each routed Origin app’s authored display name, optional logo, and light/dark accent from that app’s brand definition. A missing logo keeps the letter mark. Pierloom does not invent a logo. Owner UAT PASS is recorded for brand-catalog product `1594a851cec0e54a6515123bdd718c2663add1c2`.

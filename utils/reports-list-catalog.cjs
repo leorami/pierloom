@@ -121,6 +121,25 @@ function parsePageLimit(query) {
   return { page, limit };
 }
 
+function parseNameQuery(query) {
+  if (!query || query.q == null || query.q === '') return { q: '' };
+  if (typeof query.q !== 'string') {
+    return { error: 'reports_query_invalid', code: 'REPORTS_QUERY_INVALID' };
+  }
+  const q = query.q.trim();
+  if (!q) return { q: '' };
+  if (q.length > 120 || /[/\\]/.test(q) || q.includes('..') || /[\u0000-\u001f\u007f]/.test(q)) {
+    return { error: 'reports_query_invalid', code: 'REPORTS_QUERY_INVALID' };
+  }
+  return { q };
+}
+
+function filterNamesByQuery(names, q) {
+  if (!q) return names;
+  const needle = q.toLowerCase();
+  return names.filter((name) => String(name).toLowerCase().includes(needle));
+}
+
 function messageLooksPathy(msg) {
   if (!msg || typeof msg !== 'string') return false;
   if (/[/\\]/.test(msg)) return true;
@@ -143,6 +162,7 @@ function sanitizeErrorMessage(err, fallback = 'reports_catalog_failed') {
     REPORTS_DIR_TIMEOUT: 'reports_directory_timeout',
     REPORTS_READDIR_TIMEOUT: 'reports_readdir_timeout',
     REPORTS_LIST_BUSY: 'reports_list_busy',
+    REPORTS_QUERY_INVALID: 'reports_query_invalid',
     REPORTS_META_FAILED: 'reports_metadata_failed',
     REPORTS_DIR_UNREADABLE: 'reports_directory_unreadable',
     REPORTS_READDIR_FAILED: 'reports_readdir_failed',
@@ -327,6 +347,15 @@ async function listReportsCatalog(options) {
     return { ok: false, error: 'reports_dir_required', code: 'REPORTS_DIR_REQUIRED' };
   }
 
+  const parsedQuery = parseNameQuery(opts.query || {});
+  if (parsedQuery.error) {
+    return {
+      ok: false,
+      error: parsedQuery.error,
+      code: parsedQuery.code,
+    };
+  }
+
   const maxConcurrent = Math.max(1, opts.maxConcurrentCatalogs || DEFAULTS.maxConcurrentCatalogs);
   const bypassAdmission = opts.bypassAdmission === true;
   const tracker = createIoTracker();
@@ -360,6 +389,15 @@ async function listReportsCatalogAdmitted(opts, reportsDir, tracker) {
     access: fsp.access.bind(fsp),
   };
   const { page, limit } = parsePageLimit(opts.query || {});
+  const parsedQuery = parseNameQuery(opts.query || {});
+  if (parsedQuery.error) {
+    return {
+      ok: false,
+      error: parsedQuery.error,
+      code: parsedQuery.code,
+    };
+  }
+  const nameQuery = parsedQuery.q;
   const maxEntries = opts.maxEntries;
   const concurrency = Math.max(1, Math.min(32, opts.concurrency || DEFAULTS.concurrency));
   const metaTimeoutMs = opts.metaTimeoutMs || DEFAULTS.metaTimeoutMs;
@@ -418,6 +456,7 @@ async function listReportsCatalogAdmitted(opts, reportsDir, tracker) {
     };
   }
   if (!Array.isArray(names)) names = [];
+  names = filterNamesByQuery(names, nameQuery);
   // Above the ceiling, read metadata for the requested page only.
   let windowed = null;
   if (names.length > maxEntries) {
@@ -522,6 +561,7 @@ async function listReportsCatalogAdmitted(opts, reportsDir, tracker) {
 module.exports = {
   DEFAULTS,
   parsePageLimit,
+  parseNameQuery,
   sanitizeErrorMessage,
   normalizeReportsListPayload,
   listReportsCatalogSyncCurrent,

@@ -38,7 +38,7 @@
       border-radius:20px;padding:32px;box-shadow:var(--shadow)}
     .lock-mark {display:grid;place-items:center;width:42px;height:42px;background:var(--tint);
       border-radius:11px;color:var(--accent);margin-bottom:17px}
-    .lock-mark svg {width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .lock-mark svg {width:23px;height:23px;fill:currentColor}
     .eyebrow {font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
     h1 {font-size:20px;letter-spacing:-.045em;line-height:1.15;margin:6px 0 8px}
     .subtitle {color:var(--muted);font-size:15px}
@@ -60,8 +60,8 @@
     summary {cursor:pointer;min-height:36px;display:flex;align-items:center;justify-content:space-between;gap:10px;
       font-weight:600;font-size:14px;color:var(--ink);list-style:none}
     summary::-webkit-details-marker {display:none}
-    summary::after {content:"+";font-weight:500;font-size:21px;line-height:1;color:var(--muted)}
-    details[open] summary::after {content:"−"}
+    summary::after {content:">";font-weight:500;font-size:16px;line-height:1;color:var(--muted)}
+    details[open] summary::after {content:"v"}
     details p {font-size:13px;color:var(--muted);margin:4px 0 9px}
     code {font-size:12px;overflow-wrap:anywhere;color:var(--ink);background:var(--tint);padding:2px 4px;border-radius:4px}
     .privacy {font-size:12px;line-height:1.5;color:var(--muted);margin-top:17px}
@@ -99,10 +99,10 @@
   </header>
   <main>
     <section class="login-container" aria-labelledby="login-title">
-      <span class="lock-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg></span>
+      <span class="lock-mark" aria-hidden="true"><svg class="workspace-icon" aria-hidden="true" focusable="false" style="width:23px;height:23px"><use href="/status/assets/workspace-solar.svg?v=2#lock"></use></svg></span>
       <p class="eyebrow">Private workspace</p>
       <h1 id="login-title">Admin Login</h1>
-      <p class="subtitle">Sign in to access your applications, routes and reports.</p>
+      <p class="subtitle">Sign in to access your applications, health, reports and settings.</p>
       <div id="error" class="error" role="alert" hidden></div>
       <noscript><p class="error">Sign-in unavailable. JavaScript is required to securely submit your password.</p></noscript>
       <form id="loginForm" method="post" action="/admin/login" aria-busy="false">

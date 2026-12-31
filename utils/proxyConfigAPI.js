@@ -1174,7 +1174,9 @@ async function handle(req, res){
           query: u.query || {},
         });
         if (!catalog.ok) {
-          const status = catalog.code === 'REPORTS_LIST_BUSY' ? 503 : 500;
+          const status = catalog.code === 'REPORTS_LIST_BUSY' ? 503
+            : catalog.code === 'REPORTS_QUERY_INVALID' ? 400
+            : 500;
           return send(res, status, {
             ok: false,
             error: catalog.error || 'reports_list_failed',

@@ -974,4 +974,84 @@ test('SOURCE-EXACT static: proxyConfigAPI reports/list catch uses fixed nonsecre
   assert.match(branch, /REPORTS_LIST_EXCEPTION|reports_list_failed/);
   assert.doesNotMatch(branch, /e\.message\)\s*\?\s*String\(e\.message\)\.replace/);
   assert.match(branch, /REPORTS_LIST_BUSY/);
+  assert.match(branch, /REPORTS_QUERY_INVALID/);
+});
+
+test('GREEN: report name search filters the catalog without reading unmatched files', async () => {
+  const { listReportsCatalog, parseNameQuery } = loadCatalog();
+  assert.deepEqual(parseNameQuery({}), { q: '' });
+  assert.deepEqual(parseNameQuery({ q: '  Health  ' }), { q: 'Health' });
+  assert.equal(parseNameQuery({ q: '../secret' }).code, 'REPORTS_QUERY_INVALID');
+  assert.equal(parseNameQuery({ q: 'a/b' }).code, 'REPORTS_QUERY_INVALID');
+  assert.equal(parseNameQuery({ q: ['health'] }).code, 'REPORTS_QUERY_INVALID');
+  const names = ['health-latest.json', 'scan-apps-latest.json', 'health-2026-12-23.json', 'notes.txt'];
+  const read = [];
+  const fsMock = {
+    access: async () => {},
+    readdir: async () => names,
+    lstat: async (file) => {
+      read.push(path.basename(file));
+      return { isFile: () => true, size: 2, mtimeMs: names.indexOf(path.basename(file)) + 1 };
+    },
+  };
+  const body = await listReportsCatalog({
+    reportsDir: '/tmp/unused',
+    query: { page: 1, limit: 10, q: 'HEALTH' },
+    fs: fsMock,
+  });
+  assert.equal(body.ok, true);
+  assert.deepEqual(body.items.map((item) => item.name).sort(), ['health-2026-12-23.json', 'health-latest.json']);
+  assert.equal(body.pagination.total, 2);
+  assert.deepEqual(read.sort(), ['health-2026-12-23.json', 'health-latest.json']);
+});
+
+test('GREEN: search can bring an over-ceiling directory back under the scan limit', async () => {
+  const { listReportsCatalog } = loadCatalog();
+  const names = Array.from({ length: 12 }, (_, i) => `scan-apps-${i}.json`).concat(['health-latest.json']);
+  const read = [];
+  const fsMock = {
+    access: async () => {},
+    readdir: async () => names,
+    lstat: async (file) => {
+      read.push(path.basename(file));
+      return { isFile: () => true, size: 1, mtimeMs: 1 };
+    },
+  };
+  const body = await listReportsCatalog({
+    reportsDir: '/tmp/unused',
+    query: { page: 1, limit: 10, q: 'health' },
+    maxEntries: 10,
+    fs: fsMock,
+  });
+  assert.equal(body.ok, true);
+  assert.deepEqual(body.items.map((item) => item.name), ['health-latest.json']);
+  assert.equal(body.pagination.total, 1);
+  assert.deepEqual(read, ['health-latest.json']);
+});
+
+test('GREEN: invalid report search is rejected before directory IO', async () => {
+  const { listReportsCatalog } = loadCatalog();
+  let accessed = false;
+  const body = await listReportsCatalog({
+    reportsDir: '/tmp/unused',
+    query: { q: '../etc/passwd' },
+    fs: {
+      access: async () => { accessed = true; },
+      readdir: async () => { throw new Error('should not list'); },
+      lstat: async () => { throw new Error('should not stat'); },
+    },
+  });
+  assert.equal(body.ok, false);
+  assert.equal(body.code, 'REPORTS_QUERY_INVALID');
+  assert.equal(body.error, 'reports_query_invalid');
+  assert.equal(accessed, false);
+});
+
+test('GREEN: reports.html exposes catalog search and keeps the query on list reads', () => {
+  const html = fs.readFileSync(REPORTS_HTML, 'utf8');
+  assert.match(html, /id="reportSearch"/);
+  assert.match(html, /id="reportSearchForm"/);
+  assert.match(html, /params\.set\('q', currentQuery\)/);
+  assert.match(html, /No matching reports/);
+  assert.doesNotMatch(html, /innerHTML\s*=\s*.*reportSearch/);
 });

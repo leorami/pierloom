@@ -1,5 +1,11 @@
 # Dev Tunnel Proxy — ten consequential plans (Origin-style product/engineering program)
 
+## December 31, 2026 · Brand catalog accepted
+
+Apps now shows each routed Origin app’s authored name, logo, and theme. Owner UAT PASS is recorded for product `1594a851cec0e54a6515123bdd718c2663add1c2`. Earlier stacked workspace changes remain DEVELOPMENT ACCEPTED. The next owner-facing outcome is a Reports catalog that stays usable with 330,629 saved files, without deleting those files.
+
+Evidence: [brand catalog receipt](../receipts/PIERLOOM_BRAND_CATALOG.md), [closeout](../receipts/PIERLOOM_BRAND_CATALOG_CLOSEOUT.md).
+
 **Owner direction:** execute the next consequential milestones under CTO-first, GitHub-native, one primary Cursor Engineer-I; source/trust boundaries and owner UAT outrank speed. This is the **priority roadmap**, not authorization to merge, restart live infrastructure, install credentials, publish a package, expose ngrok or spend money.
 
 ## Actual starting truth
@@ -25,7 +31,7 @@ The compact Dashboard controls are active at the accepted revision, with physica
 
 The unified workspace tracks [exact route identity in Config files](../receipts/PIERLOOM_CONFIG_ROUTE_PATH_COPY.md) as a qualified source contribution. The accepted Retry correction remains on its own review branch pending integration.
 
-Exact route paths are active and owner acceptance is recorded. The [keyboard-safe route grouping choice](../receipts/PIERLOOM_ROUTE_GROUPING_CHOICE.md) includes fixture-qualified save recovery for denied and interrupted requests. Canonical activation is pending.
+Exact route paths are active and owner acceptance is recorded. The [keyboard-safe route grouping choice](../receipts/PIERLOOM_ROUTE_GROUPING_CHOICE.md) is present on the canonical Apps page.
 
 ## Sequencing decision
 

@@ -6,23 +6,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/status/assets/favicon.svg" />
     <link rel="stylesheet" href="/status/global.css" />
-    <link rel="stylesheet" href="/status/common.v230-9bcd3b52d554.css" data-dtp-shared-style="v230" />
+    <link rel="stylesheet" href="/status/common.v230-f99c9bdad353.css" data-dtp-shared-style="v230" />
     <script src="/status/vendor/lucide.min.js"></script>
     <script src="/status/config.js"></script>
     <script src="/status/calliope-actions.js"></script>
-    <script src="/status/common.v230-94dd7b4a586c.js"></script>
+    <script src="/status/common.v230-ce6f5b47dc77.js"></script>
     <style>
       .container{max-width:1120px;margin:24px auto;padding:0 16px}
       .card{background:var(--panelGlass);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:none;margin-bottom:16px}
       .card h2{margin:0 0 8px 0;font-size:16px;color:var(--heading);font-weight:700}
       .scope-note{margin:0;color:var(--muted);font-size:13px}
-      .reports-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.8fr);gap:16px}
-      @media (max-width:800px){.reports-layout{grid-template-columns:minmax(0,1fr)}}
+      .reports-layout{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(240px,.7fr);gap:16px}
+      @media (max-width:1100px){.reports-layout{grid-template-columns:minmax(0,1fr)}}
       button{min-height:32px;padding:4px 12px;border:1px solid var(--btnBorder);border-radius:8px;background:var(--btnBg);color:var(--btnText);cursor:pointer;font-weight:600;font-size:14px}
-      table{width:100%;border-collapse:collapse}
+      table{width:100%;border-collapse:collapse;table-layout:fixed}
       th{padding:8px 10px;text-align:left;font-weight:700;color:var(--heading);font-size:13px;border-bottom:2px solid var(--border)}
-      td{padding:8px 10px;border-bottom:1px solid var(--border);font-size:13px}
-      .report-name{font-family:ui-monospace,monospace;font-size:12px;background:transparent;color:inherit;border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-weight:650;min-height:32px;min-width:32px;width:100%;text-align:left}
+      td{padding:8px 10px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+      th:nth-child(1),td:nth-child(1){width:42%}
+      th:nth-child(2),td:nth-child(2){width:13%;white-space:nowrap}
+      th:nth-child(3),td:nth-child(3){width:11%;white-space:nowrap}
+      th:nth-child(4),td:nth-child(4){width:34%}
+      .report-name{font-family:ui-monospace,monospace;font-size:12px;background:transparent;color:inherit;border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-weight:650;min-height:32px;min-width:32px;width:100%;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .report-name[aria-pressed="true"]{background:var(--panel);border-color:var(--accent);outline:2px solid var(--accent);outline-offset:2px}
       .report-name:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
       .report-selection{margin:0 0 12px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;min-width:0}
@@ -36,12 +40,18 @@
       #rereadSelectedReports{min-height:32px;margin-bottom:6px}
       #rereadSelectedReports[aria-disabled="true"]{cursor:default;opacity:.65}
       #rereadSelectedReports:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-      .report-utc{display:block;color:var(--muted);font-size:12px}
+      .report-utc{display:block;color:var(--muted);font-size:12px;white-space:nowrap}
+      td[data-report-time]{white-space:nowrap}
       .report-cleanup summary{cursor:pointer;font-weight:700;color:var(--heading);min-height:32px;display:flex;align-items:center}
       .cleanup-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
       .report-text{white-space:pre-wrap;overflow:auto;max-height:320px;font-size:12px;background:var(--codeBg,transparent);border:1px solid var(--border);border-radius:8px;padding:10px}
       .pagination{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:16px;flex-wrap:wrap}
       .pagination-info{color:var(--muted);font-size:13px;margin-bottom:12px}
+      .report-search{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:0 0 12px}
+      .report-search label{display:grid;gap:4px;flex:1 1 220px;font-size:13px;font-weight:700;color:var(--heading)}
+      .report-search input{min-height:36px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:inherit;font:inherit}
+      .report-search input:focus-visible,.report-search button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+      @media (max-width:899px){#reportSearch,#reportSearchForm button{min-height:44px;font-size:16px}}
       .empty-state{text-align:center;padding:32px 12px;color:var(--muted)}
       @media (max-width:899px){button,.report-name,.report-selection li button,#rereadSelectedReports,.report-cleanup summary{min-height:44px}}
       @media (max-width:560px){
@@ -49,6 +59,9 @@
         thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
         td{padding:6px 0;border-bottom:none}
         tr{padding:8px 0;border-bottom:1px solid var(--border)}
+        table{table-layout:auto}
+        th:nth-child(1),td:nth-child(1),th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3),th:nth-child(4),td:nth-child(4){width:auto}
+        .report-name{white-space:normal;overflow:visible;text-overflow:unset}
       }
     </style>
   
@@ -112,9 +125,9 @@ body[data-page="reports"] .reports-layout > #reportCatalog { align-self: start; 
       }
       body > header { box-shadow: none; }
     </style>
-    <link rel="stylesheet" href="/status/mobile-workspace.css?v=4">
-    <link rel="stylesheet" href="/status/workspace-surfaces.css?v=5">
-    <script defer src="/status/workspace-toolbar.js"></script>
+    <link rel="stylesheet" href="/status/mobile-workspace.css?v=6">
+    <link rel="stylesheet" href="/status/workspace-surfaces.css?v=9">
+    <script defer src="/status/workspace-toolbar.js?v=2"></script>
   </head>
   <body data-page="reports">
     <script>window.addEventListener('DOMContentLoaded', function(){ try{ window.DTP && DTP.attachHeader && DTP.attachHeader('reports'); }catch{} const announcement = document.getElementById('headerRefreshStatus'); if (announcement) document.querySelector('.container').prepend(announcement); try{ window.DTP && DTP.attachCalliope && DTP.attachCalliope(); }catch{} try{ window.DTP && DTP.initTheme && DTP.initTheme(); }catch{} try{ window.DTP && DTP.registerHeaderRefresh && DTP.registerHeaderRefresh({ label: 'Re-read the report list', run: function(status){ return refreshReportList(status); } }); }catch{} });</script>
@@ -123,7 +136,17 @@ body[data-page="reports"] .reports-layout > #reportCatalog { align-self: start; 
     <main class="container">
       <div class="reports-layout">
         <section class="card" id="reportCatalog">
-          <h2>Catalog</h2>
+          <div class="card-heading">
+            <span class="card-heading-icon" aria-hidden="true"><svg class="workspace-icon" aria-hidden="true" focusable="false"><use href="/status/assets/workspace-solar.svg?v=2#list"></use></svg></span>
+            <div class="card-heading-copy"><h2>Catalog</h2><p class="card-heading-desc">Browse and search saved reports.</p></div>
+          </div>
+          <form class="report-search" id="reportSearchForm" role="search">
+            <label for="reportSearch">Search reports
+              <input id="reportSearch" name="q" type="search" maxlength="120" autocomplete="off" placeholder="Filter by file name">
+            </label>
+            <button type="submit">Search</button>
+            <button type="button" id="reportSearchClear">Clear</button>
+          </form>
           <section class="report-selection" aria-labelledby="reportSelectionSummary">
             <h3 id="reportSelectionSummary" tabindex="-1" aria-live="polite">0 of 2 reports selected</h3>
             <p class="scope-note">Choose up to two saved reports. Selecting a third replaces the oldest selection.</p>
@@ -149,20 +172,29 @@ body[data-page="reports"] .reports-layout > #reportCatalog { align-self: start; 
         </section>
         <div>
           <section class="card" id="reportSelected" tabindex="-1" data-report-selected="" data-report-phase="empty">
-            <h2>Selected report</h2>
+            <div class="card-heading">
+              <span class="card-heading-icon" aria-hidden="true"><svg class="workspace-icon" aria-hidden="true" focusable="false"><use href="/status/assets/workspace-solar.svg?v=2#document"></use></svg></span>
+              <div class="card-heading-copy"><h2>Selected report</h2><p class="card-heading-desc">Inspect one saved report.</p></div>
+            </div>
             <button type="button" id="rereadSelectedReports" aria-disabled="true">Re-read selected reports</button>
             <p class="scope-note">Reads saved evidence only, not live health.</p>
             <p data-report-inspection>No report selected. Choose a name in the catalog to inspect that saved observation.</p>
             <pre class="report-text" data-report-text hidden></pre>
           </section>
           <section class="card" id="reportComparison" data-report-comparison="unavailable">
-            <h2>Comparison</h2>
+            <div class="card-heading">
+              <span class="card-heading-icon" aria-hidden="true"><svg class="workspace-icon" aria-hidden="true" focusable="false"><use href="/status/assets/workspace-solar.svg?v=2#checklist"></use></svg></span>
+              <div class="card-heading-copy"><h2>Comparison</h2><p class="card-heading-desc">Compare two like-for-like reports.</p></div>
+            </div>
             <div data-report-comparison-text aria-live="polite"><p class="comparison-note">Comparison is unavailable until two like-for-like reports are selected.</p></div>
           </section>
         </div>
       </div>
       <section class="card" data-report-retention>
-        <h2>Retention</h2>
+        <div class="card-heading">
+          <span class="card-heading-icon" aria-hidden="true"><svg class="workspace-icon" aria-hidden="true" focusable="false"><use href="/status/assets/workspace-solar.svg?v=2#archive"></use></svg></span>
+          <div class="card-heading-copy"><h2>Retention</h2><p class="card-heading-desc">Review cleanup rules before deleting saved reports.</p></div>
+        </div>
         <p class="scope-note">Cleanup is a separate confirmed action. It is not part of reading the catalog.</p>
         <details id="reportCleanup" class="report-cleanup">
           <summary>Clean up old reports</summary>
@@ -178,6 +210,7 @@ body[data-page="reports"] .reports-layout > #reportCatalog { align-self: start; 
 
     <script>
       let currentPage = 1;
+      let currentQuery = '';
       const itemsPerPage = 10;
       let reportRead = 0;
       let selectedNames = [];
@@ -537,11 +570,17 @@ body[data-page="reports"] .reports-layout > #reportCatalog { align-self: start; 
         const read = ++reportRead;
         try {
           currentPage = page;
-          const data = await api(`${window.DTP.config.apiPath('reports/list')}?page=${page}&limit=${itemsPerPage}`);
+          const params = new URLSearchParams({ page: String(page), limit: String(itemsPerPage) });
+          if (currentQuery) params.set('q', currentQuery);
+          const data = await api(`${window.DTP.config.apiPath('reports/list')}?${params.toString()}`);
           if (read !== reportRead) return 'stale';
           const tbody = document.getElementById('rows');
           if (data && data.ok === false) {
-            paintCatalogMessage('failed', 'Could not load reports', String((data && data.error) || 'reports_error'));
+            if (data.code === 'REPORTS_QUERY_INVALID' || data.error === 'reports_query_invalid') {
+              paintCatalogMessage('failed', 'Could not search reports', 'Use a file-name search without path characters. Nothing was changed.');
+            } else {
+              paintCatalogMessage('failed', 'Could not load reports', String((data && data.error) || 'reports_error'));
+            }
             return 'failed';
           }
           const state = classifyCatalog(data, page);
@@ -559,7 +598,11 @@ body[data-page="reports"] .reports-layout > #reportCatalog { align-self: start; 
             return 'out-of-range';
           }
           if (state.kind === 'empty') {
-            paintCatalogMessage('empty', 'No reports found', 'Saved reports will appear here after they are generated. This is not live health.');
+            if (currentQuery) {
+              paintCatalogMessage('empty', 'No matching reports', 'No saved report names contain that search. Nothing was changed.');
+            } else {
+              paintCatalogMessage('empty', 'No reports found', 'Saved reports will appear here after they are generated. This is not live health.');
+            }
             return 'empty';
           }
           const items = state.items;
@@ -583,12 +626,14 @@ body[data-page="reports"] .reports-layout > #reportCatalog { align-self: start; 
             button.setAttribute('data-report-name', nameTd.textContent);
             button.setAttribute('aria-pressed', selectedNames.includes(name) ? 'true' : 'false');
             button.textContent = nameTd.textContent;
+            button.title = nameTd.textContent;
             nameTd.replaceChildren(button);
             if (readableReportName(name)) {
               button.addEventListener('click', () => toggleSelected(name));
             } else {
               button.disabled = true;
               button.textContent += ' (metadata only)';
+              button.title = button.textContent;
               button.removeAttribute('aria-pressed');
             }
             nameTd.appendChild(button);
@@ -614,7 +659,9 @@ body[data-page="reports"] .reports-layout > #reportCatalog { align-self: start; 
           const end = start + items.length - 1;
           document.getElementById('pagination-info').textContent = state.kind === 'partial'
             ? `${items.length} returned ${items.length === 1 ? 'entry' : 'entries'} on this page · ${total} reported total`
-            : `Showing ${start}-${end} of ${total} reports`;
+            : currentQuery
+              ? `Showing ${start}-${end} of ${total} matching reports`
+              : `Showing ${start}-${end} of ${total} reports`;
           const totalPages = Math.ceil(total / itemsPerPage) || 0;
           const controls = document.getElementById('pagination-controls');
           controls.textContent = '';
@@ -728,6 +775,25 @@ body[data-page="reports"] .reports-layout > #reportCatalog { align-self: start; 
         'Delete older saved health and scan reports, keeping the latest per supported kind and protected aliases? Deletion cannot be undone and does not change live health.',
         event.currentTarget
       );
+
+      function reportSearchLooksUnsafe(q){
+        return q.length > 120 || /[/\\]/.test(q) || q.includes('..') || /[\u0000-\u001f\u007f]/.test(q);
+      }
+      document.getElementById('reportSearchForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const q = String(document.getElementById('reportSearch').value || '').trim();
+        if (reportSearchLooksUnsafe(q)) {
+          paintCatalogMessage('failed', 'Could not search reports', 'Use a file-name search without path characters. Nothing was changed.');
+          return;
+        }
+        currentQuery = q;
+        load(1);
+      });
+      document.getElementById('reportSearchClear').addEventListener('click', () => {
+        document.getElementById('reportSearch').value = '';
+        currentQuery = '';
+        load(1);
+      });
 
       load(1);
     </script>
