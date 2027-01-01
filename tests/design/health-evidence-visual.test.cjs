@@ -13,7 +13,7 @@ const end=source.indexOf('      try{ if (window.DTP && DTP.attachCalliope)',star
 assert(start>=0&&end>start,'actual Health renderer required');
 const states=['pending','available','partial','unavailable'];
 const cards=['health-observation-card','routes-report-card','status-snapshot-card'];
-const fields=['observed-health','observed-at','report-available','scan-time','scan-freshness','scan-conflicts','targets','ngrok-url','status-report-time','status-source','status-json','routes-json','health-read-summary','system-health'];
+const fields=['observed-health','observed-at','report-available','scan-time','scan-freshness','scan-conflicts','targets','ngrok-url','status-report-time','status-freshness','status-source','status-json','routes-json','health-read-summary','system-health'];
 function setup(read){
   const node=()=>({dataset:{},textContent:'',className:'',removeAttribute(key){delete this[key]}});
   const ids=Object.fromEntries([...cards,...fields].map(id=>[id,node()]));
@@ -44,7 +44,7 @@ test('pending and partial evidence follow independent lanes',async()=>{
   const data=fixture({partial:true});const h=setup(url=>data[url]);const work=h.refresh();
   assert.deepEqual(h.lanes(),['pending','pending','pending']);await work;
   assert.deepEqual(h.lanes(),['available','available','partial']);
-  assert.equal(h.ids['status-report-time'].textContent,'Unknown');assert.equal(h.main.dataset.healthState,'partial');
+  assert.equal(h.ids['status-report-time'].textContent,'Unknown');assert.equal(h.ids['status-freshness'].textContent,'Unknown');assert.equal(h.main.dataset.healthState,'partial');
   assert.equal(h.ids['system-health'].dataset.systemHealth,'conflict');
 });
 test('available evidence does not mean healthy proxy',async()=>{
@@ -89,6 +89,15 @@ test('system health keeps healthy, partial, unknown, conflict, and reported erro
   assert.doesNotMatch(p.ids['scan-conflicts'].className, /\bok\b/);
   const missing=setup(()=>undefined);await missing.refresh();
   assert.equal(missing.ids['system-health'].dataset.systemHealth,'unknown');
+});
+test('a year-old status snapshot is marked older without changing scan freshness grammar',async()=>{
+  const time=now();
+  const data={'/health.json':{status:'ok'},'/status.json':{ngrok:'https://studio.example.invalid',generatedAt:'2026-01-07T23:21:31.927Z'},'/routes.json':{generatedAt:time,nginxConflicts:{totalConflicts:0},summary:{local:{}}}};
+  const h=setup(url=>data[url]);await h.refresh();
+  assert.equal(h.ids['status-freshness'].textContent,'Older snapshot');
+  assert.equal(h.ids['scan-freshness'].textContent,'Recent scan');
+  assert.match(source,/Saved Status JSON/);
+  assert.doesNotMatch(source,/Latest Status JSON/);
 });
 test('late earlier generation cannot overwrite newer evidence',async()=>{
   const data=fixture();const waits=[];let old=true;

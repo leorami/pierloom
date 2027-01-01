@@ -26,8 +26,12 @@ test('health report-read path does not instruct a scan or invent the current tim
   assert.match(health, /text\('observed-at', at\)/);
   assert.match(health, /const when = reportedTime\(doc \? doc\.generatedAt : null,now\)/);
   assert.match(health, /text\('scan-time',when\)/);
-  assert.match(health, /const when = reportedTime\(doc \? doc\.generatedAt : null\)/);
+  assert.match(health, /const when = reportedTime\(doc \? doc\.generatedAt : null, now\)/);
   assert.match(health, /text\('status-report-time', when\)/);
+  assert.match(health, /id="status-freshness"/);
+  assert.match(health, /Older snapshot/);
+  assert.match(health, /Saved Status JSON/);
+  assert.doesNotMatch(health, /Latest Status JSON/);
   assert.doesNotMatch(health, /text\('(?:scan-time|status-report-time)',\s*at\)/);
   assert.doesNotMatch(health, /No conflicts/);
   assert.match(health, /Last scan only; not live health/);

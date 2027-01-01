@@ -107,6 +107,7 @@ test('browser completion time never replaces either historical timestamp or targ
   assert.ok(observed >= before && observed <= Date.now());
   assert.equal(page.element('scan-time').textContent, routes.generatedAt);
   assert.equal(page.element('status-report-time').textContent, snapshot.generatedAt);
+  assert.equal(page.element('status-freshness').textContent, 'Older snapshot');
   assert.equal(page.element('targets').textContent, 'local-proxy, ngrok');
 
   const partial = loadHealth();
@@ -125,7 +126,49 @@ test('browser completion time never replaces either historical timestamp or targ
   assert.equal(future.element('scan-time').textContent, 'Unknown');
   assert.doesNotMatch(future.element('scan-conflicts').className, /\bok\b/);
   assert.equal(future.element('status-report-time').textContent, snapshot.generatedAt);
+  assert.equal(future.element('status-freshness').textContent, 'Older snapshot');
+  assert.equal(future.element('scan-freshness').textContent, 'Unknown');
   assert.equal(status.classList.has('is-error'), true);
+});
+
+test('status snapshot freshness uses the same 15-minute rule as the scan report', async () => {
+  const recent = new Date(Date.now() - 60 * 1000).toISOString();
+  const older = '2026-01-07T23:21:31.927Z';
+  const page = loadHealth();
+  page.setFetch(respond({
+    '/health.json': { status: 'ok' },
+    '/status.json': { ...report, generatedAt: recent },
+    '/routes.json': { ...routes, generatedAt: recent },
+  }));
+  await page.refresh(element());
+  assert.equal(page.element('status-freshness').textContent, 'Recent snapshot');
+  assert.equal(page.element('scan-freshness').textContent, 'Recent scan');
+
+  const stale = loadHealth();
+  stale.setFetch(respond({
+    '/health.json': { status: 'ok' },
+    '/status.json': { ...report, generatedAt: older },
+    '/routes.json': routes,
+  }));
+  await stale.refresh(element());
+  assert.equal(stale.element('status-report-time').textContent, older);
+  assert.equal(stale.element('status-freshness').textContent, 'Older snapshot');
+  assert.equal(stale.element('scan-freshness').textContent, 'Older scan');
+
+  const missing = loadHealth();
+  missing.setFetch(respond({ '/health.json': { status: 'ok' }, '/status.json': { ngrok: 'https://example.test' }, '/routes.json': routes }));
+  await missing.refresh(element());
+  assert.equal(missing.element('status-freshness').textContent, 'Unknown');
+
+  const future = loadHealth();
+  future.setFetch(respond({
+    '/health.json': { status: 'ok' },
+    '/status.json': { ...report, generatedAt: '2099-01-01T00:00:00.000Z' },
+    '/routes.json': routes,
+  }));
+  await future.refresh(element());
+  assert.equal(future.element('status-report-time').textContent, 'Unknown');
+  assert.equal(future.element('status-freshness').textContent, 'Unknown');
 });
 
 test('HTTP 200 null or array routes stay unavailable and are not a health re-read', async () => {
@@ -180,6 +223,7 @@ test('missing snapshot and scan fields are reported independently without false 
   assert.match(status.textContent, /Conflict count on that scan/);
   assert.match(status.textContent, /Historical target names/);
   assert.equal(page.element('status-source').textContent, '/status.json');
+  assert.equal(page.element('status-freshness').textContent, 'Unknown');
   assert.equal(page.element('main').dataset.healthState, 'partial');
   assert.equal(status.classList.has('is-error'), true);
 });
