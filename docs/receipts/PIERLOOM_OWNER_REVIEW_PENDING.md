@@ -4,6 +4,21 @@ Canonical local app: `http://127.0.0.1:8080`
 
 ## OWNER UAT PASS
 
+### Health marks a stale status snapshot
+
+- Branch: `cto/pierloom-health-snapshot-freshness-20270101`
+- Product commit: `186be4c98e1a9e9ff9f355a76116ae30a01c144a`
+- Receipt commit before closeout: `8770fc05825f1a2415770f1937a43ec68c3d2ca6`
+- Worktree: `/private/tmp/pierloom-health-snapshot-freshness-20270101`
+- Receipt: `docs/receipts/PIERLOOM_HEALTH_SNAPSHOT_FRESHNESS.md`
+- Closeout: `docs/receipts/PIERLOOM_HEALTH_SNAPSHOT_FRESHNESS_CLOSEOUT.md`
+- Owner acceptance: 2027-01-01, “I approve and accept the completed plan.”
+- Scope: this Health snapshot-freshness outcome only
+- Live: Health shows Snapshot time `2026-01-07T23:21:31.927Z` as Older snapshot. The JSON disclosure is titled Saved Status JSON. Scan freshness still reads Older scan.
+- Evidence: `/tmp/pierloom-inspect-20270101/health-closeout-verify.json`
+- Risk: Latest Routes JSON still uses Latest while the scan is from 2026-12-23. Live overlay later dropped the Health icon border; that CSS is not this accepted revision.
+- Rollback: restore `health.html.preimage` from `activation-receipt-health-snapshot-freshness-20270101`
+
 ### Apps show each Origin app’s brand logo and theme
 
 - Branch: `cto/pierloom-brand-catalog-20261231`
@@ -17,15 +32,6 @@ Canonical local app: `http://127.0.0.1:8080`
 - Evidence: `/tmp/pierloom-inspect-20261230/brand-catalog-verify.json`
 - Risk: I Wish, lyra, and MXTK keep the last exported brand because those checkouts are missing; Constitution Timeline has no logo in its brand definition
 - Rollback: restore the catalog and exporter preimages from `activation-receipt-brand-catalog-20261231`
-
-## 0. Health marks a stale status snapshot
-
-- Branch: `cto/pierloom-health-snapshot-freshness-20270101`
-- Commit: `186be4c98e1a9e9ff9f355a76116ae30a01c144a`
-- Base: `cto/pierloom-reports-busy-retry-20261231` `e09432ff1e6945d0287c029efaff6b404dd8c185`
-- Receipt: `docs/receipts/PIERLOOM_HEALTH_SNAPSHOT_FRESHNESS.md`
-- Live: Health shows Snapshot time `2026-01-07T23:21:31.927Z` as Older snapshot. The JSON disclosure is titled Saved Status JSON. Scan freshness still reads Older scan.
-- Status: DEVELOPMENT ACCEPTED. Owner review pending. Not OWNER UAT PASS.
 
 ## Reports catalog retries a busy read
 
@@ -184,6 +190,6 @@ These earlier stacked changes remain DEVELOPMENT ACCEPTED. They are ancestors of
 ## 14. Not done
 
 - Report retention or deletion of the 330,629 saved files
-- OWNER UAT PASS for the earlier stacked workspace changes
+- OWNER UAT PASS for the earlier stacked workspace changes and for Reports busy-retry
 - Merge of PR 501 and the older Designer-I / Experience pull requests
 - Notifications bridge remains offline and was not started

@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Health marks a status snapshot older than 15 minutes as an older snapshot, and the saved JSON disclosure is no longer titled Latest.
 
 ### Accepted
+- Owner UAT PASS for Health snapshot-freshness product `186be4c98e1a9e9ff9f355a76116ae30a01c144a`.
 - Owner UAT PASS for brand-catalog product `1594a851cec0e54a6515123bdd718c2663add1c2`.
 
 ## [1.1.0] - 2026-01-01

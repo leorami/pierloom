@@ -1,6 +1,6 @@
 # Pierloom Health snapshot freshness
 
-**Lifecycle:** DEVELOPMENT ACCEPTED. Owner review pending. Not OWNER UAT PASS.
+**Lifecycle:** OWNER UAT PASS for product `186be4c98e1a9e9ff9f355a76116ae30a01c144a` and receipt `8770fc05825f1a2415770f1937a43ec68c3d2ca6`.
 
 ## Outcome
 
@@ -63,4 +63,4 @@ Restore `health.html.preimage` onto the status overlay and restore file mode 444
 
 ## Owner review
 
-Development accepted. Owner review pending. Do not record OWNER UAT PASS without the owner's actual approval.
+Owner acceptance 2027-01-01: “I approve and accept the completed plan.” OWNER UAT PASS for this Health snapshot-freshness revision only. Closeout: `docs/receipts/PIERLOOM_HEALTH_SNAPSHOT_FRESHNESS_CLOSEOUT.md`.

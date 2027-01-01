@@ -2,9 +2,9 @@
 
 ## December 31, 2026 · Brand catalog accepted
 
-Apps now shows each routed Origin app’s authored name, logo, and theme. Owner UAT PASS is recorded for product `1594a851cec0e54a6515123bdd718c2663add1c2`. Earlier stacked workspace changes remain DEVELOPMENT ACCEPTED. Reports now retries a busy catalog read and keeps all 330,629 saved files. Health now marks a stale status snapshot instead of calling it Latest. Those follow-on changes are DEVELOPMENT ACCEPTED and await owner review.
+Apps now shows each routed Origin app’s authored name, logo, and theme. Owner UAT PASS is recorded for brand-catalog product `1594a851cec0e54a6515123bdd718c2663add1c2`. Health now marks a stale status snapshot instead of calling it Latest. Owner UAT PASS is recorded for Health snapshot-freshness product `186be4c98e1a9e9ff9f355a76116ae30a01c144a`. Earlier stacked workspace changes remain DEVELOPMENT ACCEPTED. Reports retries a busy catalog read and keeps all 330,629 saved files; that follow-on change still awaits owner review.
 
-Evidence: [brand catalog receipt](../receipts/PIERLOOM_BRAND_CATALOG.md), [closeout](../receipts/PIERLOOM_BRAND_CATALOG_CLOSEOUT.md).
+Evidence: [brand catalog closeout](../receipts/PIERLOOM_BRAND_CATALOG_CLOSEOUT.md), [Health snapshot freshness closeout](../receipts/PIERLOOM_HEALTH_SNAPSHOT_FRESHNESS_CLOSEOUT.md).
 
 **Owner direction:** execute the next consequential milestones under CTO-first, GitHub-native, one primary Cursor Engineer-I; source/trust boundaries and owner UAT outrank speed. This is the **priority roadmap**, not authorization to merge, restart live infrastructure, install credentials, publish a package, expose ngrok or spend money.
 
