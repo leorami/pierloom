@@ -706,67 +706,88 @@
     });
   }
 
+  let promptSequence = 0;
   function showPrompt(options = {}) {
     return new Promise((resolve) => {
+      const previousFocus = document.activeElement;
       const overlay = document.createElement('div');
       overlay.className = 'dialog-overlay';
-      
       const modal = document.createElement('div');
-      modal.className = 'dialog-modal';
-      
+      modal.className = 'dialog-modal dtp-prompt';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      const id = `dtp-prompt-${++promptSequence}`;
       const title = document.createElement('h2');
+      title.id = `${id}-title`;
       title.textContent = options.title || 'Prompt';
-      modal.appendChild(title);
-      
+      modal.setAttribute('aria-labelledby', title.id);
       const msg = document.createElement('p');
+      msg.id = `${id}-message`;
       msg.textContent = options.message || '';
-      modal.appendChild(msg);
-      
+      if (msg.textContent) modal.setAttribute('aria-describedby', msg.id);
+      const label = document.createElement('label');
+      label.className = 'prompt-label';
+      label.htmlFor = `${id}-input`;
+      label.textContent = options.inputLabel || 'New value';
       const input = document.createElement('input');
+      input.id = label.htmlFor;
+      input.className = 'prompt-input';
       input.type = 'text';
       input.value = options.value || '';
       input.placeholder = options.placeholder || '';
-      input.style.width = '100%';
-      input.style.padding = '10px';
-      input.style.marginBottom = '20px';
-      input.style.borderRadius = '8px';
-      input.style.border = '1px solid #d1d5db';
-      input.style.color = '#111827';
-      modal.appendChild(input);
-      
       const footer = document.createElement('div');
       footer.className = 'dialog-footer';
-      
       const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
       cancelBtn.className = 'dialog-btn-cancel';
       cancelBtn.textContent = options.cancelText || 'Cancel';
-      cancelBtn.onclick = () => {
-        overlay.remove();
-        resolve(null);
-      };
-      footer.appendChild(cancelBtn);
-      
       const okBtn = document.createElement('button');
+      okBtn.type = 'button';
       okBtn.className = 'dialog-btn-ok';
       okBtn.textContent = options.okText || 'OK';
-      okBtn.onclick = () => {
-        const val = input.value;
+      const isTopmost = () => Array.from(document.querySelectorAll('.dialog-overlay')).at(-1) === overlay;
+      let closed = false;
+      function finish(value) {
+        if (closed) return;
+        closed = true;
+        document.removeEventListener('keydown', onKey, true);
+        document.removeEventListener('focusin', onFocus, true);
+        const wasTopmost = isTopmost();
         overlay.remove();
-        resolve(val);
-      };
-      footer.appendChild(okBtn);
-      
-      modal.appendChild(footer);
+        if (wasTopmost && previousFocus && previousFocus.isConnected) previousFocus.focus();
+        resolve(value);
+      }
+      function onKey(event) {
+        if (!isTopmost() || event.isComposing || event.keyCode === 229) return;
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
+          finish(null);
+        } else if (event.key === 'Enter' && document.activeElement === input) {
+          event.preventDefault();
+          event.stopPropagation();
+          finish(input.value);
+        } else if (event.key === 'Tab') {
+          const active = document.activeElement;
+          if (!modal.contains(active) || (event.shiftKey ? active === input : active === okBtn)) {
+            event.preventDefault();
+            (event.shiftKey ? okBtn : input).focus();
+          }
+        }
+      }
+      function onFocus(event) {
+        if (isTopmost() && !modal.contains(event.target)) input.focus();
+      }
+      cancelBtn.onclick = () => finish(null);
+      okBtn.onclick = () => finish(input.value);
+      footer.append(cancelBtn, okBtn);
+      modal.append(title, msg, label, input, footer);
       overlay.appendChild(modal);
       document.body.appendChild(overlay);
-      
+      document.addEventListener('keydown', onKey, true);
+      document.addEventListener('focusin', onFocus, true);
       input.focus();
       input.select();
-      
-      input.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') okBtn.click();
-        if (e.key === 'Escape') cancelBtn.click();
-      });
     });
   }
 
