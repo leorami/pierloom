@@ -804,6 +804,27 @@ body.ai-open[data-page="reports"] .container {
   background: #1d4ed8;
 }
 
+/* Keyboard-safe shared confirmation and information dialogs. */
+.dialog-modal[role="dialog"] {
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+.dialog-modal[role="dialog"] .dialog-footer { flex-wrap: wrap; }
+.dialog-modal[role="dialog"] .dialog-footer button { min-height: 44px; max-width: 100%; white-space: normal; transition: background .2s, border-color .2s; }
+.dialog-modal[role="dialog"] .dialog-footer button:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 3px;
+}
+@media (max-width: 420px) {
+  .dialog-modal[role="dialog"] { padding: 20px; }
+  .dialog-modal[role="dialog"] .dialog-footer button { flex: 1 1 120px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialog-modal[role="dialog"] .dialog-footer button { transition: none; }
+}
+
 .toast-container {
   position: fixed;
   bottom: 24px;
