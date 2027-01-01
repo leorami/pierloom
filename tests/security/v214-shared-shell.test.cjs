@@ -32,6 +32,8 @@ test('health report-read path does not instruct a scan or invent the current tim
   assert.match(health, /Older snapshot/);
   assert.match(health, /Saved Status JSON/);
   assert.doesNotMatch(health, /Latest Status JSON/);
+  assert.match(health, /Saved Routes JSON/);
+  assert.doesNotMatch(health, /Latest Routes JSON/);
   assert.doesNotMatch(health, /text\('(?:scan-time|status-report-time)',\s*at\)/);
   assert.doesNotMatch(health, /No conflicts/);
   assert.match(health, /Last scan only; not live health/);
