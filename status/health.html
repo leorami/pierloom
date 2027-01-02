@@ -82,7 +82,7 @@
       body[data-page="health"] #scan-caveat{font-size:13px;line-height:1.5}
       body[data-page="health"] .quick-actions-card{grid-column:auto}
       body[data-page="health"] .quick-actions .btn{min-height:32px;display:inline-flex;align-items:center;justify-content:center}
-      body[data-page="health"] .json-panel summary{min-height:32px;padding:0;display:flex}
+      body[data-page="health"] .json-panel summary{min-height:32px;padding:0;display:flex;align-items:flex-start}
       @media(max-width:899px){body[data-page="health"] .json-panel summary{min-height:44px}}
       body[data-page="health"] .json-panel pre{margin:8px 0 0;max-width:100%}
       body[data-page="health"] :is(button,a,summary):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -198,19 +198,19 @@ body[data-page="health"] [data-evidence-label="unavailable"]{border-style:dashed
 
       <div class="split">
         <details class="card json-panel">
-          <summary>
+          <summary aria-labelledby="status-json-title" aria-describedby="status-json-desc">
             <span class="card-heading">
               <span class="card-heading-icon" aria-hidden="true"><svg class="workspace-icon" aria-hidden="true" focusable="false"><use href="/status/assets/workspace-solar.svg?v=2#document"></use></svg></span>
-              <span class="card-heading-copy"><span class="card-heading-title">Saved Status JSON</span><span class="card-heading-desc">Historical status document.</span></span>
+              <span class="card-heading-copy"><span class="card-heading-title" id="status-json-title">Saved Status JSON</span><span class="card-heading-desc" id="status-json-desc">Historical status document.</span></span>
             </span>
           </summary>
           <pre id="status-json">Loading…</pre>
         </details>
         <details class="card json-panel">
-          <summary>
+          <summary aria-labelledby="routes-json-title" aria-describedby="routes-json-desc">
             <span class="card-heading">
               <span class="card-heading-icon" aria-hidden="true"><svg class="workspace-icon" aria-hidden="true" focusable="false"><use href="/status/assets/workspace-solar.svg?v=2#routes"></use></svg></span>
-              <span class="card-heading-copy"><span class="card-heading-title">Saved Routes JSON</span><span class="card-heading-desc">Historical routes document.</span></span>
+              <span class="card-heading-copy"><span class="card-heading-title" id="routes-json-title">Saved Routes JSON</span><span class="card-heading-desc" id="routes-json-desc">Historical routes document.</span></span>
             </span>
           </summary>
           <pre id="routes-json">Loading…</pre>

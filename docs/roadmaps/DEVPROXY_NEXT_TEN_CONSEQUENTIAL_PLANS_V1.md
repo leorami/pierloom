@@ -2,7 +2,7 @@
 
 ## December 31, 2026 · Brand catalog accepted
 
-Apps now shows each routed Origin app’s authored name, logo, and theme. Owner UAT PASS is recorded for brand-catalog product `1594a851cec0e54a6515123bdd718c2663add1c2`. Health now marks a stale status snapshot instead of calling it Latest. Owner UAT PASS is recorded for Health snapshot-freshness product `186be4c98e1a9e9ff9f355a76116ae30a01c144a`. Health also titles the saved routes report Saved Routes JSON; that follow-on change is DEVELOPMENT ACCEPTED until owner review. Earlier stacked workspace changes remain DEVELOPMENT ACCEPTED. Reports retries a busy catalog read and keeps all 330,629 saved files; that follow-on change still awaits owner review.
+Apps now shows each routed Origin app’s authored name, logo, and theme. Owner UAT PASS is recorded for brand-catalog product `1594a851cec0e54a6515123bdd718c2663add1c2`. Health now marks a stale status snapshot instead of calling it Latest. Owner UAT PASS is recorded for Health snapshot-freshness product `186be4c98e1a9e9ff9f355a76116ae30a01c144a`. Health also titles the saved routes report Saved Routes JSON; that follow-on change is DEVELOPMENT ACCEPTED until owner review. Health JSON disclosures now announce only the document title; that accessibility change is DEVELOPMENT ACCEPTED until owner review. Earlier stacked workspace changes remain DEVELOPMENT ACCEPTED. Reports retries a busy catalog read and keeps all 330,629 saved files; that follow-on change still awaits owner review.
 
 Evidence: [brand catalog closeout](../receipts/PIERLOOM_BRAND_CATALOG_CLOSEOUT.md), [Health snapshot freshness closeout](../receipts/PIERLOOM_HEALTH_SNAPSHOT_FRESHNESS_CLOSEOUT.md).
 

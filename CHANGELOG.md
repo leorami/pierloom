@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reports retries a busy catalog read and reuses an unchanged directory listing, so a second open or refresh does not report the catalog unavailable.
 - Health marks a status snapshot older than 15 minutes as an older snapshot, and the saved JSON disclosure is no longer titled Latest.
 - Health titles the saved routes report Saved Routes JSON instead of Latest.
+- Health JSON disclosures announce only the saved document title; the historical description stays visible.
 
 ### Accepted
 - Owner UAT PASS for Health snapshot-freshness product `186be4c98e1a9e9ff9f355a76116ae30a01c144a`.

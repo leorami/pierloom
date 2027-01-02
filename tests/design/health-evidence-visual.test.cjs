@@ -100,6 +100,10 @@ test('a year-old status snapshot is marked older without changing scan freshness
   assert.doesNotMatch(source,/Latest Status JSON/);
   assert.match(source,/Saved Routes JSON/);
   assert.doesNotMatch(source,/Latest Routes JSON/);
+  assert.match(source,/aria-labelledby="status-json-title"/);
+  assert.match(source,/aria-describedby="status-json-desc"/);
+  assert.match(source,/aria-labelledby="routes-json-title"/);
+  assert.match(source,/aria-describedby="routes-json-desc"/);
 });
 test('late earlier generation cannot overwrite newer evidence',async()=>{
   const data=fixture();const waits=[];let old=true;
