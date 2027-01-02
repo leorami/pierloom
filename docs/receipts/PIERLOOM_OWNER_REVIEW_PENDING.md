@@ -33,7 +33,16 @@ Canonical local app: `http://127.0.0.1:8080`
 - Risk: I Wish, lyra, and MXTK keep the last exported brand because those checkouts are missing; Constitution Timeline has no logo in its brand definition
 - Rollback: restore the catalog and exporter preimages from `activation-receipt-brand-catalog-20261231`
 
-## 0. Health titles the saved routes report Saved Routes JSON
+## 0. Health JSON disclosures announce the title only
+
+- Branch: `cto/pierloom-health-json-name-20270101`
+- Commit: `12e7ef99d7778abe1227f5b8a56c0b5d361570a7`
+- Base: `cto/pierloom-saved-routes-json-20270101` `24158a7f5b701fee673a43c397d62da8bf1c6a61`
+- Receipt: `docs/receipts/PIERLOOM_HEALTH_JSON_NAME.md`
+- Live: Health JSON controls announce Saved Status JSON and Saved Routes JSON. Descriptions stay visible. Scan and snapshot freshness are unchanged.
+- Status: DEVELOPMENT ACCEPTED. Owner review pending. Not OWNER UAT PASS.
+
+## Health titles the saved routes report Saved Routes JSON
 
 - Branch: `cto/pierloom-saved-routes-json-20270101`
 - Commit: `e8b7aa8fd6c3cf5dd359f9f5d19ff054d5dc130f`
